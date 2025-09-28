@@ -9,15 +9,18 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Separator } from "@/components/ui/separator";
 import { Link, useNavigate } from "react-router-dom";
-import { ArrowLeft, MessageSquare } from "lucide-react"; // Changed Whatsapp to MessageSquare
+import { ArrowLeft, MessageSquare } from "lucide-react";
 import { toast } from "sonner";
 
 const CheckoutPage = () => {
   const { cartItems, getTotalPrice, clearCart } = useCart();
   const navigate = useNavigate();
   const [customerName, setCustomerName] = useState('');
-  const [customerAddress, setCustomerAddress] = useState('');
   const [customerPhone, setCustomerPhone] = useState('');
+  const [customerStreet, setCustomerStreet] = useState('');
+  const [customerNumber, setCustomerNumber] = useState('');
+  const [customerNeighborhood, setCustomerNeighborhood] = useState('');
+  const [customerCity, setCustomerCity] = useState('');
   const [notes, setNotes] = useState('');
 
   const handleSendOrder = () => {
@@ -25,15 +28,18 @@ const CheckoutPage = () => {
       toast.error("Seu carrinho está vazio. Adicione itens antes de finalizar.");
       return;
     }
-    if (!customerName || !customerAddress || !customerPhone) {
-      toast.error("Por favor, preencha seu nome, endereço e telefone.");
+    if (!customerName || !customerPhone || !customerStreet || !customerNumber || !customerNeighborhood || !customerCity) {
+      toast.error("Por favor, preencha todos os detalhes de contato e endereço.");
       return;
     }
 
     let orderDetails = `*Novo Pedido de Pizza!* 🍕\n\n`;
     orderDetails += `*Cliente:* ${customerName}\n`;
-    orderDetails += `*Endereço:* ${customerAddress}\n`;
-    orderDetails += `*Telefone:* ${customerPhone}\n\n`;
+    orderDetails += `*Telefone:* ${customerPhone}\n`;
+    orderDetails += `*Endereço de Entrega:*\n`;
+    orderDetails += `  Rua: ${customerStreet}, Nº ${customerNumber}\n`;
+    orderDetails += `  Bairro: ${customerNeighborhood}\n`;
+    orderDetails += `  Cidade: ${customerCity}\n\n`;
     orderDetails += `*Itens do Pedido:*\n`;
     cartItems.forEach((item) => {
       orderDetails += `- ${item.quantity}x ${item.name} (R$ ${(item.price * item.quantity).toFixed(2)})\n`;
@@ -117,22 +123,54 @@ const CheckoutPage = () => {
               />
             </div>
             <div>
-              <Label htmlFor="address">Endereço de Entrega</Label>
-              <Input
-                id="address"
-                placeholder="Rua, Número, Bairro, Cidade"
-                value={customerAddress}
-                onChange={(e) => setCustomerAddress(e.target.value)}
-                required
-              />
-            </div>
-            <div>
               <Label htmlFor="phone">Telefone (WhatsApp)</Label>
               <Input
                 id="phone"
                 placeholder="(XX) XXXXX-XXXX"
                 value={customerPhone}
                 onChange={(e) => setCustomerPhone(e.target.value)}
+                required
+              />
+            </div>
+            <div className="grid grid-cols-2 gap-4">
+              <div>
+                <Label htmlFor="street">Rua</Label>
+                <Input
+                  id="street"
+                  placeholder="Nome da Rua"
+                  value={customerStreet}
+                  onChange={(e) => setCustomerStreet(e.target.value)}
+                  required
+                />
+              </div>
+              <div>
+                <Label htmlFor="number">Número</Label>
+                <Input
+                  id="number"
+                  placeholder="Número"
+                  value={customerNumber}
+                  onChange={(e) => setCustomerNumber(e.target.value)}
+                  required
+                />
+              </div>
+            </div>
+            <div>
+              <Label htmlFor="neighborhood">Bairro</Label>
+              <Input
+                id="neighborhood"
+                placeholder="Nome do Bairro"
+                value={customerNeighborhood}
+                onChange={(e) => setCustomerNeighborhood(e.target.value)}
+                required
+              />
+            </div>
+            <div>
+              <Label htmlFor="city">Cidade</Label>
+              <Input
+                id="city"
+                placeholder="Nome da Cidade"
+                value={customerCity}
+                onChange={(e) => setCustomerCity(e.target.value)}
                 required
               />
             </div>
