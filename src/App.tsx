@@ -7,10 +7,6 @@ import Index from "./pages/Index";
 import NotFound from "./pages/NotFound";
 import CheckoutPage from "./pages/CheckoutPage";
 import { CartProvider } from "@/context/CartContext";
-import { SessionContextProvider } from "@/context/SessionContext"; // Import SessionContextProvider
-import Login from "./pages/Login"; // Import Login page
-import AdminPage from "./pages/AdminPage"; // Import AdminPage
-import AuthGuard from "./components/AuthGuard"; // Import AuthGuard
 
 const queryClient = new QueryClient();
 
@@ -20,25 +16,14 @@ const App = () => (
       <Toaster />
       <Sonner />
       <BrowserRouter>
-        <SessionContextProvider> {/* Wrap the entire app with SessionContextProvider */}
-          <CartProvider>
-            <Routes>
-              <Route path="/" element={<Index />} />
-              <Route path="/checkout" element={<CheckoutPage />} />
-              <Route path="/login" element={<Login />} /> {/* Add login route */}
-              <Route
-                path="/admin"
-                element={
-                  <AuthGuard adminOnly> {/* Protect admin route */}
-                    <AdminPage />
-                  </AuthGuard>
-                }
-              />
-              {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
-              <Route path="*" element={<NotFound />} />
-            </Routes>
-          </CartProvider>
-        </SessionContextProvider>
+        <CartProvider>
+          <Routes>
+            <Route path="/" element={<Index />} />
+            <Route path="/checkout" element={<CheckoutPage />} />
+            {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
+            <Route path="*" element={<NotFound />} />
+          </Routes>
+        </CartProvider>
       </BrowserRouter>
     </TooltipProvider>
   </QueryClientProvider>

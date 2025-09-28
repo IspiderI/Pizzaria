@@ -13,13 +13,11 @@ import { ArrowLeft, MessageSquare } from "lucide-react";
 import { toast } from "sonner";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { supabase } from '@/integrations/supabase/client';
-import { useSession } from '@/context/SessionContext';
 
 const CheckoutPage = () => {
   const { cartItems, getTotalPrice, clearCart } = useCart();
-  const { user } = useSession(); // Obter o usuário logado
   const navigate = useNavigate();
-  const [customerName, setCustomerName] = useState(user?.user_metadata?.first_name || '');
+  const [customerName, setCustomerName] = useState(''); // Removido user?.user_metadata?.first_name
   const [customerPhone, setCustomerPhone] = useState('');
   const [deliveryOption, setDeliveryOption] = useState<'delivery' | 'pickup'>('delivery');
   const [customerStreet, setCustomerStreet] = useState('');
@@ -27,7 +25,7 @@ const CheckoutPage = () => {
   const [customerNeighborhood, setCustomerNeighborhood] = useState('');
   const [customerCity, setCustomerCity] = useState('');
   const [notes, setNotes] = useState('');
-  const [paymentMethod, setPaymentMethod] = useState<'cash' | 'credit_card' | 'debit_card'>('cash'); // Novo estado para método de pagamento
+  const [paymentMethod, setPaymentMethod] = useState<'cash' | 'credit_card' | 'debit_card'>('cash');
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   const handleSendOrder = async () => {
@@ -56,15 +54,15 @@ const CheckoutPage = () => {
       const { data: orderData, error: orderError } = await supabase
         .from('orders')
         .insert({
-          user_id: user?.id || null,
+          user_id: null, // user_id será sempre nulo sem login
           customer_name: customerName,
           customer_phone: customerPhone,
           delivery_option: deliveryOption,
           delivery_address: deliveryAddress,
           notes: notes,
           total_price: getTotalPrice(),
-          status: 'pending', // Status inicial
-          payment_method: paymentMethod, // Salva o método de pagamento
+          status: 'pending',
+          payment_method: paymentMethod,
         })
         .select()
         .single();
@@ -110,7 +108,7 @@ const CheckoutPage = () => {
         orderDetails += `- ${item.quantity}x ${item.name} ${item.selectedSize ? `(${item.selectedSize})` : ''} (R$ ${(item.price * item.quantity).toFixed(2)})\n`;
       });
       orderDetails += `\n*Total:* R$ ${getTotalPrice().toFixed(2)}\n`;
-      orderDetails += `*Forma de Pagamento:* ${paymentMethod === 'cash' ? 'Dinheiro' : paymentMethod === 'credit_card' ? 'Cartão de Crédito' : 'Cartão de Débito'}\n`; // Adiciona forma de pagamento
+      orderDetails += `*Forma de Pagamento:* ${paymentMethod === 'cash' ? 'Dinheiro' : paymentMethod === 'credit_card' ? 'Cartão de Crédito' : 'Cartão de Débito'}\n`;
       if (notes) {
         orderDetails += `*Observações:* ${notes}\n`;
       }
