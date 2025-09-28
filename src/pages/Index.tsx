@@ -8,6 +8,9 @@ import CartSheet from "@/components/CartSheet";
 import SidebarMenu from "@/components/SidebarMenu";
 import { Input } from "@/components/ui/input";
 import { Menu } from "lucide-react";
+import PastelItem from "@/components/PastelItem";
+import PortionItem from "@/components/PortionItem";
+import AddOnItem from "@/components/AddOnItem";
 
 // Helper para criar objetos de pizza com tamanhos e preços padronizados
 const createPizza = (idPrefix: string, name: string, description: string, basePrices: { broto: number, pequena: number, media: number, grande: number, familia: number }, imageSeed: string) => {
@@ -26,10 +29,13 @@ const createPizza = (idPrefix: string, name: string, description: string, basePr
   };
 };
 
-// Preços base para pizzas tradicionais
+// Preços base para pizzas tradicionais (mantidos, pois não foram substituídos na imagem)
 const traditionalPizzaPrices = { broto: 38.00, pequena: 46.00, media: 58.00, grande: 78.00, familia: 88.00 };
 // Preços base para pizzas especiais
 const specialPizzaPrices = { broto: 43.00, pequena: 53.00, media: 68.00, grande: 88.00, familia: 100.00 };
+// Preços base para pizzas doces (usando os mesmos da especial por enquanto, pois não há indicação de preços diferentes por tamanho na imagem)
+const dessertPizzaPrices = { broto: 43.00, pequena: 53.00, media: 68.00, grande: 88.00, familia: 100.00 };
+
 
 const traditionalPizzas = [
   createPizza("t", "Alho e Óleo", "Molho, Alho e Óleo, Mussarela e Orégano", traditionalPizzaPrices, "alho-oleo"),
@@ -64,79 +70,158 @@ const traditionalPizzas = [
 ];
 
 const specialPizzas = [
-  createPizza("s", "Siciliana", "Molho, mussarela, bacon, provolone, palmito e champignon", specialPizzaPrices, "siciliana"),
-  createPizza("s", "Super", "Molho, mussarela, presunto, palmito, champignon, cebola e lombo", specialPizzaPrices, "super"),
-  createPizza("s", "Bolonhesa", "Molho, mussarela, carne moída, tomate cereja", specialPizzaPrices, "bolonhesa"),
-  createPizza("s", "Bolonhesa com ovos", "Molho, mussarela, carne moída, ovos, orégano", specialPizzaPrices, "bolonhesa-ovos"),
-  createPizza("s", "Moda pizzaiola", "Molho, mussarela, lombo, goiabada, orégano", specialPizzaPrices, "moda-pizzaiola"),
-  createPizza("s", "Abobrinha", "Molho muçarela, abobrinha, tomate, orégano", specialPizzaPrices, "abobrinha"),
-  createPizza("s", "Abobrinha com Bacon", "Molho, mussarela Abobrinha, Bacon, orégano", specialPizzaPrices, "abobrinha-bacon"),
-  createPizza("s", "Brócolis especial", "Molho, mussarela, tomate, brócolis, Bacon, catupiry, orégano", specialPizzaPrices, "brocolis-especial"),
-  createPizza("s", "Da casa", "Molho, mussarela, presunto, tomate, cebola, orégano", specialPizzaPrices, "da-casa"),
-  createPizza("s", "Venezuela", "Molho, mussarela, calabresa, cebola, champiom, azeitonas, milho, orégano", specialPizzaPrices, "venezuela"),
-  createPizza("s", "Paraguai", "Molho, mussarela, presunto, calabresa, palmito, tomate, ervilha, orégano", specialPizzaPrices, "paraguai"),
-  createPizza("s", "Frangolito", "Molho, mussarela, frango, Bacon, parmesão, pimentão, orégano", specialPizzaPrices, "frangolito"),
-  createPizza("s", "Lombo com cebola", "Molho, mussarela, lombo cebola, orégano", specialPizzaPrices, "lombo-cebola"),
-  createPizza("s", "Calabresa acebolada Especial", "Molho, mussarela, calabresa, cebola, orégano", specialPizzaPrices, "calabresa-acebolada-special"), // Renomeado para evitar conflito de ID e indicar que é uma versão especial
-  createPizza("s", "Ovobresa", "Molho, calabresa, ovo cebola, mussarela", specialPizzaPrices, "ovobresa"),
-  createPizza("s", "Banana com Bacon", "Molho, mussarela, banana, Bacon.", specialPizzaPrices, "banana-bacon"),
-  createPizza("s", "Do cowboy", "Molho, mussarela, palmito, cebola, Bacon, parmesão, tomate, creme de leite, orégano", specialPizzaPrices, "do-cowboy"),
-  createPizza("s", "Croocante", "Molho, mussarela, Bacon e batata palha", specialPizzaPrices, "croocante"),
+  createPizza("s", "Strogonoff de Carne", "Molho, Strogonoff de Carne, Champignon e Batata Palha", specialPizzaPrices, "strogonoff-carne"),
+  createPizza("s", "Peperoni", "Mussarela, Peperoni e Orégano", specialPizzaPrices, "peperoni"),
+  createPizza("s", "Blumenau", "Mussarela e Linguiça Blumenau", specialPizzaPrices, "blumenau"),
+  createPizza("s", "Coração com Alho e Óleo", "Mussarela, Coração, Alho e Óleo e Orégano", specialPizzaPrices, "coracao-alho-oleo"),
+  createPizza("s", "Coração com Cebola", "Mussarela, Coração, Cebola e Orégano", specialPizzaPrices, "coracao-cebola"),
+  createPizza("s", "Gaúcha", "Mussarela, Filé, Molho, Cebola, Molho barbecue e Orégano", specialPizzaPrices, "gaucha"),
+  createPizza("s", "Camarão", "Molho, Mussarela, Camarão, catupiry e orégano", specialPizzaPrices, "camarao"),
+  createPizza("s", "Alho poró", "Molho, Mussarela, Tomate, Parmesão, Provolone, Alho Pró e Orégano", specialPizzaPrices, "alho-poro"),
+  createPizza("s", "Strogonoff de Frango", "Molho, Strogonoff de Frango, Champignon e Batata Palha", specialPizzaPrices, "strogonoff-frango"),
+  createPizza("s", "Atum", "Mussarela, Atum e Orégano", specialPizzaPrices, "atum"),
+  createPizza("s", "4 Queijos com Bacon", "Molho, Mussarela, Parmesão, Provolone, Catupiry, Bacon e Orégano", specialPizzaPrices, "4-queijos-bacon"),
+  createPizza("s", "4 Queijos", "Molho, Mussarela, Parmesão, Provolone, Catupiry e Orégano", specialPizzaPrices, "4-queijos"),
+  createPizza("s", "5 Queijos", "Molho, Mussarela, Parmesão, Provolone, Gorgonzola, Catupiry e Orégano", specialPizzaPrices, "5-queijos"),
+  createPizza("s", "6 Queijos", "Molho, Mussarela, Parmesão, Provolone, Catupiry, Cheddar, Gorgonzola e Orégano", specialPizzaPrices, "6-queijos"),
+  createPizza("s", "Gorgonzola", "Molho, Mussarela, Lombo, Catupiry, Cebola, Bacon, Gorgonzola e Orégano", specialPizzaPrices, "gorgonzola"),
+  createPizza("s", "7 Queijos", "Molho, 4 queijos provolone cheddar e cream cheese, Catupiry, orégano", specialPizzaPrices, "7-queijos"),
+  createPizza("s", "Filé com cheddar", "Molho, Filé, mussarela, orégano e cheddar", specialPizzaPrices, "file-cheddar"),
+  createPizza("s", "Filé 4 queijos", "Molho, Filé 4 queijos, orégano", specialPizzaPrices, "file-4-queijos"),
+  createPizza("s", "Gauchesça", "Molho, mussarela, calabresa, frango, suíno, Filé, pimentão, orégano e batata frita", specialPizzaPrices, "gauchesa"),
+  createPizza("s", "Troiana", "Molho, mussarela, cebola, parmesão, Bacon, cream cheese, tomate cereja, orégano", specialPizzaPrices, "troiana"),
+  createPizza("s", "Camarão alho e óleo", "Molho, mussarela, alho e óleo, camarão", specialPizzaPrices, "camarao-alho-oleo"),
+  createPizza("s", "Tomate seco", "Molho mussarela, tomate seco, Champion, Orégano", specialPizzaPrices, "tomate-seco-special"),
+  createPizza("s", "Tomate seco com rúcula", "Molho ,mussarela, tomate seco ,rúcula,", specialPizzaPrices, "tomate-seco-rucula"),
+  createPizza("s", "Atum acebolado", "Molho, mussarela, atum, cebola e orégano", specialPizzaPrices, "atum-acebolado"),
+  createPizza("s", "Mexicana", "Molho , carne moída, pimenta calabresa, chedaar e doritos", specialPizzaPrices, "mexicana"),
+  createPizza("s", "Entrevero", "Molho, mussarela, calabresa, frango, suíno, Filé, pimentão, e orégano", specialPizzaPrices, "entrevero"),
+  createPizza("s", "Frango Especial", "Molho, mussarela, frango, catupiry, bacon, milho, alho e creme de leite", specialPizzaPrices, "frango-especial"),
+  createPizza("s", "Strogonoff vegano", "Molho, mussarela. Strogonoff com brócolis, milho, palmito, champignon, orégano e batata palha", specialPizzaPrices, "strogonoff-vegano"),
+  createPizza("s", "Borda Pãozinho", "Borda recheada com calabresa, ralada, presunto, mussarela, frango Catupiry. Acréscimo de R$ 25,00", specialPizzaPrices, "borda-paozinho"),
+  createPizza("s", "A SUPER Queijo ao molho pesto", "Queijo ao molho pesto. Consultar Valores", specialPizzaPrices, "a-super-pesto"),
+];
+
+const dessertPizzas = [
+  createPizza("d", "Confete", "Mussarela, Creme de Leite Chocolate Preto e Confete", dessertPizzaPrices, "confete"),
+  createPizza("d", "2 Amores", "Mussarela, Creme de Leite e Chocolate Branco ou Preto", dessertPizzaPrices, "2-amores"),
+  createPizza("d", "Charge", "Chocolate Preto e Amendoim", dessertPizzaPrices, "charge"),
+  createPizza("d", "Banana especial", "Creme de leite, banana, leite condensado e chocolate (preto ou branco)", dessertPizzaPrices, "banana-especial"),
+  createPizza("d", "Sensação", "Mussarela, Creme de Leite, Chocolate Branco ou Preto e Morango", dessertPizzaPrices, "sensacao"),
+  createPizza("d", "Romeu e Julieta", "Mussarela, Goiabada", dessertPizzaPrices, "romeu-julieta-doce"),
+  createPizza("d", "Sonho de Valsa", "Creme de leite, mussarela chocolate preto e bombom Sonho de Valsa", dessertPizzaPrices, "sonho-de-valsa"),
+  createPizza("d", "Banana com Canela", "Mussarela, Creme de Leite Chocolate, Banana e Canela", dessertPizzaPrices, "banana-canela-doce"),
+  createPizza("d", "Prestígio", "Chocolate Preto, Coco Ralado e Leite Condensado", dessertPizzaPrices, "prestigio"),
+  createPizza("d", "Nutela", "Creme de leite, creme de avelã e morangos", dessertPizzaPrices, "nutela"),
+  createPizza("d", "Ovo maltine", "Chocolate, ovo maltine", dessertPizzaPrices, "ovo-maltine"),
+  createPizza("d", "Floresta negra", "Chocolate preto, Leite condensado e cerejas", dessertPizzaPrices, "floresta-negra"),
 ];
 
 const drinkMenu = [
   {
     id: "d1",
-    name: "Coca-Cola Lata",
-    price: 6.00,
-    image: "https://picsum.photos/seed/drink1/200/200",
+    name: "Coca cola 2L",
+    price: 15.00,
+    image: "https://picsum.photos/seed/cocacola2l/200/200",
   },
   {
     id: "d2",
-    name: "Guaraná Antarctica Lata",
-    price: 5.50,
-    image: "https://picsum.photos/seed/drink2/200/200",
+    name: "Guaraná 2L",
+    price: 12.00,
+    image: "https://picsum.photos/seed/guarana2l/200/200",
   },
   {
     id: "d3",
-    name: "Água Mineral sem Gás",
-    price: 4.00,
-    image: "https://picsum.photos/seed/drink3/200/200",
+    name: "Coca 600ml",
+    price: 8.50,
+    image: "https://picsum.photos/seed/coca600ml/200/200",
   },
   {
     id: "d4",
-    name: "Cerveja Long Neck",
-    price: 12.00,
-    image: "https://picsum.photos/seed/drink4/200/200",
+    name: "Água 500ml c/s Gás",
+    price: 4.00,
+    image: "https://picsum.photos/seed/agua500ml/200/200",
   },
 ];
 
-const promotionsMenu = [
+const pastelsMenu = [
   {
-    id: "p1",
-    name: "Combo Família",
-    description: "1 Pizza (qualquer sabor) + Coca-Cola 2L. Escolha o tamanho da pizza!",
-    sizes: [
-      { size: "Pequena", price: 60.00 },
-      { size: "Média", price: 68.00 },
-      { size: "Grande", price: 75.00 },
-      { size: "Família", price: 85.00 }, // Ajustado para ter preço de família
-    ],
-    image: "https://picsum.photos/seed/promo1/400/300",
+    id: "pa1",
+    name: "Pastel Tradicional Pequeno",
+    description: "15 cm. Sabores tradicionais.",
+    price: 18.00,
+    image: "https://picsum.photos/seed/pastel-trad-p/200/200",
   },
   {
-    id: "p2",
-    name: "Pizza do Dia",
-    description: "Sabor especial do dia com 20% de desconto! Consulte o sabor.",
-    sizes: [
-      { size: "Broto", price: 30.40 }, // 20% off de 38.00
-      { size: "Pequena", price: 36.80 }, // 20% off de 46.00
-      { size: "Média", price: 46.40 }, // 20% off de 58.00
-      { size: "Grande", price: 62.40 }, // 20% off de 78.00
-      { size: "Família", price: 70.40 }, // 20% off de 88.00
-    ],
-    image: "https://picsum.photos/seed/promo2/400/300",
+    id: "pa2",
+    name: "Pastel Tradicional Médio",
+    description: "23 cm. Sabores tradicionais.",
+    price: 22.00,
+    image: "https://picsum.photos/seed/pastel-trad-m/200/200",
   },
+  {
+    id: "pa3",
+    name: "Pastel Tradicional Grande",
+    description: "28 cm. Sabores tradicionais.",
+    price: 25.00,
+    image: "https://picsum.photos/seed/pastel-trad-g/200/200",
+  },
+  {
+    id: "pa4",
+    name: "Pastel Especial Pequeno",
+    description: "15 cm. Sabores especiais. Acréscimo de R$ 8,00.",
+    price: 18.00 + 8.00,
+    image: "https://picsum.photos/seed/pastel-esp-p/200/200",
+  },
+  {
+    id: "pa5",
+    name: "Pastel Especial Médio",
+    description: "23 cm. Sabores especiais. Acréscimo de R$ 8,00.",
+    price: 22.00 + 8.00,
+    image: "https://picsum.photos/seed/pastel-esp-m/200/200",
+  },
+  {
+    id: "pa6",
+    name: "Pastel Especial Grande",
+    description: "28 cm. Sabores especiais. Acréscimo de R$ 8,00.",
+    price: 25.00 + 8.00,
+    image: "https://picsum.photos/seed/pastel-esp-g/200/200",
+  },
+];
+
+const portionsMenu = [
+  {
+    id: "po1",
+    name: "Batata Pequena 200 gramas",
+    description: "Acompanha queijo e Bacon.",
+    price: 14.50,
+    image: "https://picsum.photos/seed/batata-p/200/200",
+  },
+  {
+    id: "po2",
+    name: "Batata Média 400 gramas",
+    description: "Acompanha queijo e Bacon.",
+    price: 26.50,
+    image: "https://picsum.photos/seed/batata-m/200/200",
+  },
+  {
+    id: "po3",
+    name: "Batata Grande 500 gramas",
+    description: "Acompanha queijo e Bacon.",
+    price: 35.00,
+    image: "https://picsum.photos/seed/batata-g/200/200",
+  },
+];
+
+const addOnsMenu = [
+  { id: "ad1", name: "Catupiry", price: 12.00, image: "https://picsum.photos/seed/catupiry/100/100" },
+  { id: "ad2", name: "Cheddar", price: 12.00, image: "https://picsum.photos/seed/cheddar/100/100" },
+  { id: "ad3", name: "Goiabada", price: 12.00, image: "https://picsum.photos/seed/goiabada/100/100" },
+  { id: "ad4", name: "Doce de leite", price: 12.00, image: "https://picsum.photos/seed/doce-leite/100/100" },
+  { id: "ad5", name: "Cream cheese", price: 15.00, image: "https://picsum.photos/seed/cream-cheese/100/100" },
+  { id: "ad6", name: "Mussarela", price: 15.00, image: "https://picsum.photos/seed/mussarela-add/100/100" },
+  { id: "ad7", name: "Chocolate branco", price: 15.00, image: "https://picsum.photos/seed/choc-branco/100/100" },
+  { id: "ad8", name: "Chocolate preto", price: 15.00, image: "https://picsum.photos/seed/choc-preto/100/100" },
 ];
 
 const Index = () => {
@@ -156,16 +241,33 @@ const Index = () => {
     (pizza.description && pizza.description.toLowerCase().includes(searchTerm.toLowerCase()))
   );
 
+  const filteredDessertPizzas = dessertPizzas.filter(pizza =>
+    pizza.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
+    (pizza.description && pizza.description.toLowerCase().includes(searchTerm.toLowerCase()))
+  );
+
   const filteredDrinks = drinkMenu.filter(drink =>
     drink.name.toLowerCase().includes(searchTerm.toLowerCase())
   );
 
-  const filteredPromotions = promotionsMenu.filter(promo =>
-    promo.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
-    (promo.description && promo.description.toLowerCase().includes(searchTerm.toLowerCase()))
+  const filteredPastels = pastelsMenu.filter(pastel =>
+    pastel.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
+    (pastel.description && pastel.description.toLowerCase().includes(searchTerm.toLowerCase()))
   );
 
-  const allPizzasFiltered = filteredTraditionalPizzas.length > 0 || filteredSpecialPizzas.length > 0;
+  const filteredPortions = portionsMenu.filter(portion =>
+    portion.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
+    (portion.description && portion.description.toLowerCase().includes(searchTerm.toLowerCase()))
+  );
+
+  const filteredAddOns = addOnsMenu.filter(addOn =>
+    addOn.name.toLowerCase().includes(searchTerm.toLowerCase())
+  );
+
+  const allItemsFiltered = filteredTraditionalPizzas.length > 0 || filteredSpecialPizzas.length > 0 ||
+                           filteredDessertPizzas.length > 0 || filteredDrinks.length > 0 ||
+                           filteredPastels.length > 0 || filteredPortions.length > 0 ||
+                           filteredAddOns.length > 0;
 
   return (
     <div className="min-h-screen bg-gray-50 dark:bg-gray-900">
@@ -190,25 +292,6 @@ const Index = () => {
 
       <main className="container mx-auto p-4 py-8">
         <h2 className="text-4xl font-extrabold text-center mb-10 text-foreground">Nosso Cardápio Delicioso</h2>
-
-        {filteredPromotions.length > 0 && (
-          <section id="promotions-section" className="mb-12">
-            <h3 className="text-3xl font-bold text-center mb-8 text-foreground">Promoções</h3>
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
-              {filteredPromotions.map((promo) => (
-                <MenuItem
-                  key={promo.id}
-                  id={promo.id}
-                  name={promo.name}
-                  description={promo.description}
-                  // Removido price={promo.price} pois promoções com 'sizes' não têm 'price' no nível superior
-                  sizes={promo.sizes}
-                  image={promo.image}
-                />
-              ))}
-            </div>
-          </section>
-        )}
 
         {filteredTraditionalPizzas.length > 0 && (
           <section id="traditional-pizzas-section" className="mb-12">
@@ -246,6 +329,77 @@ const Index = () => {
           </section>
         )}
 
+        {filteredDessertPizzas.length > 0 && (
+          <section id="dessert-pizzas-section" className="mb-12">
+            <h3 className="text-3xl font-bold text-center mb-8 text-foreground">Pizzas Doces</h3>
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+              {filteredDessertPizzas.map((pizza) => (
+                <MenuItem
+                  key={pizza.id}
+                  id={pizza.id}
+                  name={pizza.name}
+                  description={pizza.description}
+                  sizes={pizza.sizes}
+                  image={pizza.image}
+                />
+              ))}
+            </div>
+          </section>
+        )}
+
+        {filteredPastels.length > 0 && (
+          <section id="pastels-section" className="mb-12">
+            <h3 className="text-3xl font-bold text-center mb-8 text-foreground">Pastéis</h3>
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+              {filteredPastels.map((pastel) => (
+                <PastelItem
+                  key={pastel.id}
+                  id={pastel.id}
+                  name={pastel.name}
+                  description={pastel.description}
+                  price={pastel.price}
+                  image={pastel.image}
+                />
+              ))}
+            </div>
+          </section>
+        )}
+
+        {filteredPortions.length > 0 && (
+          <section id="portions-section" className="mb-12">
+            <h3 className="text-3xl font-bold text-center mb-8 text-foreground">Porções</h3>
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+              {filteredPortions.map((portion) => (
+                <PortionItem
+                  key={portion.id}
+                  id={portion.id}
+                  name={portion.name}
+                  description={portion.description}
+                  price={portion.price}
+                  image={portion.image}
+                />
+              ))}
+            </div>
+          </section>
+        )}
+
+        {filteredAddOns.length > 0 && (
+          <section id="add-ons-section" className="mb-12">
+            <h3 className="text-3xl font-bold text-center mb-8 text-foreground">Adicionais</h3>
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+              {filteredAddOns.map((addOn) => (
+                <AddOnItem
+                  key={addOn.id}
+                  id={addOn.id}
+                  name={addOn.name}
+                  price={addOn.price}
+                  image={addOn.image}
+                />
+              ))}
+            </div>
+          </section>
+        )}
+
         {filteredDrinks.length > 0 && (
           <section id="drinks-section">
             <h3 className="text-3xl font-bold text-center mb-8 text-foreground">Bebidas</h3>
@@ -263,7 +417,7 @@ const Index = () => {
           </section>
         )}
 
-        {filteredPromotions.length === 0 && !allPizzasFiltered && filteredDrinks.length === 0 && (
+        {!allItemsFiltered && (
           <p className="text-center text-muted-foreground text-lg mt-10">Nenhum item encontrado para "{searchTerm}".</p>
         )}
       </main>

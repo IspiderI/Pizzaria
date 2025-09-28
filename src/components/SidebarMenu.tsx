@@ -32,14 +32,23 @@ const SidebarMenu = ({ onNavigate }: SidebarMenuProps) => {
         </SheetHeader>
         <Separator className="my-4" />
         <div className="flex flex-col gap-2">
-          <Button variant="ghost" className="justify-start" onClick={() => handleNavigationClick("promotions-section")}>
-            Promoções
-          </Button>
           <Button variant="ghost" className="justify-start" onClick={() => handleNavigationClick("traditional-pizzas-section")}>
             Pizzas Tradicionais
           </Button>
           <Button variant="ghost" className="justify-start" onClick={() => handleNavigationClick("special-pizzas-section")}>
             Pizzas Especiais
+          </Button>
+          <Button variant="ghost" className="justify-start" onClick={() => handleNavigationClick("dessert-pizzas-section")}>
+            Pizzas Doces
+          </Button>
+          <Button variant="ghost" className="justify-start" onClick={() => handleNavigationClick("pastels-section")}>
+            Pastéis
+          </Button>
+          <Button variant="ghost" className="justify-start" onClick={() => handleNavigationClick("portions-section")}>
+            Porções
+          </Button>
+          <Button variant="ghost" className="justify-start" onClick={() => handleNavigationClick("add-ons-section")}>
+            Adicionais
           </Button>
           <Button variant="ghost" className="justify-start" onClick={() => handleNavigationClick("drinks-section")}>
             Bebidas
