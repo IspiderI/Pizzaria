@@ -87,6 +87,8 @@ const FinancialControlPage = () => {
   const cancelledOrders = filteredOrders.filter(order => order.status === 'cancelled');
 
   const totalRevenue = completedOrders.reduce((sum, order) => sum + order.total_price, 0);
+  const totalPendingRevenue = pendingOrders.reduce((sum, order) => sum + order.total_price, 0);
+  const totalCancelledRevenue = cancelledOrders.reduce((sum, order) => sum + order.total_price, 0);
 
   return (
     <div className="container mx-auto p-4">
@@ -114,8 +116,8 @@ const FinancialControlPage = () => {
       <div className="mb-6 p-4 bg-card rounded-lg shadow-sm">
         <h2 className="text-xl font-semibold mb-2">Resumo Financeiro</h2>
         <p className="text-lg">Total de Pedidos Concluídos: <span className="font-bold text-green-600">R$ {totalRevenue.toFixed(2)}</span></p>
-        <p className="text-lg">Pedidos Pendentes: <span className="font-bold text-yellow-600">{pendingOrders.length}</span></p>
-        <p className="text-lg">Pedidos Cancelados: <span className="font-bold text-red-600">{cancelledOrders.length}</span></p>
+        <p className="text-lg">Total de Pedidos Pendentes: <span className="font-bold text-yellow-600">R$ {totalPendingRevenue.toFixed(2)}</span></p>
+        <p className="text-lg">Total de Pedidos Cancelados: <span className="font-bold text-red-600">R$ {totalCancelledRevenue.toFixed(2)}</span></p>
       </div>
 
       <Tabs defaultValue="pending" className="w-full">
