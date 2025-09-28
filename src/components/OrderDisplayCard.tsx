@@ -1,14 +1,17 @@
 "use client";
 
-import React, { useState } from 'react';
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
+import React, { useState, useRef } from 'react'; // Importar useRef
+import { Card, CardContent, CardHeader, CardTitle, CardDescription, CardFooter } from "@/components/ui/card"; // Importar CardFooter
 import { Badge } from "@/components/ui/badge";
 import { Separator } from "@/components/ui/separator";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Button } from "@/components/ui/button";
 import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
-import { Label } from "@/components/ui/label"; // Importação adicionada
+import { Label } from "@/components/ui/label";
+import { Printer } from 'lucide-react'; // Importar ícone de impressora
+import html2canvas from 'html2canvas'; // Importar html2canvas
+import jsPDF from 'jspdf'; // Importar jsPDF
 
 interface OrderItem {
   id: string;
@@ -41,6 +44,8 @@ interface OrderDisplayCardProps {
 const OrderDisplayCard = ({ order, onStatusChange }: OrderDisplayCardProps) => {
   const [currentStatus, setCurrentStatus] = useState<Order['status']>(order.status);
   const [isUpdating, setIsUpdating] = useState(false);
+  const [isPrinting, setIsPrinting] = useState(false); // Estado para o botão de impressão
+  const cardRef = useRef<HTMLDivElement>(null); // Ref para o card que será impresso
 
   const handleStatusUpdate = async (newStatus: Order['status']) => {
     setIsUpdating(true);
@@ -60,12 +65,51 @@ const OrderDisplayCard = ({ order, onStatusChange }: OrderDisplayCardProps) => {
     setIsUpdating(false);
   };
 
+  const handlePrintPdf = async () => {
+    if (!cardRef.current) {
+      toast.error("Não foi possível encontrar o conteúdo do pedido para imprimir.");
+      return;
+    }
+
+    setIsPrinting(true);
+    toast.loading("Gerando PDF do pedido...", { id: 'pdf-toast' });
+
+    try {
+      const canvas = await html2canvas(cardRef.current, { scale: 2 }); // Aumentar a escala para melhor qualidade
+      const imgData = canvas.toDataURL('image/png');
+      const pdf = new jsPDF('p', 'mm', 'a4'); // 'p' for portrait, 'mm' for millimeters, 'a4' for A4 size
+      const imgWidth = 210; // A4 width in mm
+      const pageHeight = 297; // A4 height in mm
+      const imgHeight = canvas.height * imgWidth / canvas.width;
+      let heightLeft = imgHeight;
+      let position = 0;
+
+      pdf.addImage(imgData, 'PNG', 0, position, imgWidth, imgHeight);
+      heightLeft -= pageHeight;
+
+      while (heightLeft >= 0) {
+        position = heightLeft - imgHeight;
+        pdf.addPage();
+        pdf.addImage(imgData, 'PNG', 0, position, imgWidth, imgHeight);
+        heightLeft -= pageHeight;
+      }
+
+      pdf.save(`pedido_${order.id.substring(0, 8)}.pdf`);
+      toast.success("PDF gerado com sucesso!", { id: 'pdf-toast' });
+    } catch (error) {
+      console.error("Erro ao gerar PDF:", error);
+      toast.error("Falha ao gerar PDF do pedido.", { id: 'pdf-toast' });
+    } finally {
+      setIsPrinting(false);
+    }
+  };
+
   const getStatusVariant = (status: Order['status']) => {
     switch (status) {
       case 'pending':
         return 'default';
       case 'completed':
-        return 'secondary'; // Alterado de 'success' para 'secondary'
+        return 'secondary';
       case 'cancelled':
         return 'destructive';
       default:
@@ -83,7 +127,7 @@ const OrderDisplayCard = ({ order, onStatusChange }: OrderDisplayCardProps) => {
   };
 
   return (
-    <Card className="w-full shadow-lg">
+    <Card ref={cardRef} className="w-full shadow-lg"> {/* Adicionar ref aqui */}
       <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
         <CardTitle className="text-xl font-bold">Pedido #{order.id.substring(0, 8)}...</CardTitle>
         <Badge variant={getStatusVariant(currentStatus)}>{currentStatus.toUpperCase()}</Badge>
@@ -140,8 +184,9 @@ const OrderDisplayCard = ({ order, onStatusChange }: OrderDisplayCardProps) => {
           <span>Total:</span>
           <span>R$ {order.total_price.toFixed(2)}</span>
         </div>
-
-        <div className="flex items-center gap-2">
+      </CardContent>
+      <CardFooter className="flex flex-col gap-2 pt-4"> {/* Usar CardFooter para os botões */}
+        <div className="flex items-center gap-2 w-full">
           <Label htmlFor={`status-select-${order.id}`} className="sr-only">Atualizar Status</Label>
           <Select value={currentStatus} onValueChange={handleStatusUpdate} disabled={isUpdating}>
             <SelectTrigger id={`status-select-${order.id}`} className="w-full">
@@ -154,7 +199,10 @@ const OrderDisplayCard = ({ order, onStatusChange }: OrderDisplayCardProps) => {
             </SelectContent>
           </Select>
         </div>
-      </CardContent>
+        <Button onClick={handlePrintPdf} disabled={isPrinting} className="w-full mt-2">
+          <Printer className="mr-2 h-4 w-4" /> {isPrinting ? 'Gerando PDF...' : 'Imprimir Pedido'}
+        </Button>
+      </CardFooter>
     </Card>
   );
 };
