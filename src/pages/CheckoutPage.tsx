@@ -27,6 +27,7 @@ const CheckoutPage = () => {
   const [customerNeighborhood, setCustomerNeighborhood] = useState('');
   const [customerCity, setCustomerCity] = useState('');
   const [notes, setNotes] = useState('');
+  const [paymentMethod, setPaymentMethod] = useState<'cash' | 'credit_card' | 'debit_card'>('cash'); // Novo estado para método de pagamento
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   const handleSendOrder = async () => {
@@ -63,6 +64,7 @@ const CheckoutPage = () => {
           notes: notes,
           total_price: getTotalPrice(),
           status: 'pending', // Status inicial
+          payment_method: paymentMethod, // Salva o método de pagamento
         })
         .select()
         .single();
@@ -108,6 +110,7 @@ const CheckoutPage = () => {
         orderDetails += `- ${item.quantity}x ${item.name} ${item.selectedSize ? `(${item.selectedSize})` : ''} (R$ ${(item.price * item.quantity).toFixed(2)})\n`;
       });
       orderDetails += `\n*Total:* R$ ${getTotalPrice().toFixed(2)}\n`;
+      orderDetails += `*Forma de Pagamento:* ${paymentMethod === 'cash' ? 'Dinheiro' : paymentMethod === 'credit_card' ? 'Cartão de Crédito' : 'Cartão de Débito'}\n`; // Adiciona forma de pagamento
       if (notes) {
         orderDetails += `*Observações:* ${notes}\n`;
       }
@@ -266,6 +269,29 @@ const CheckoutPage = () => {
                 </div>
               </>
             )}
+
+            <div className="space-y-2">
+              <Label>Forma de Pagamento</Label>
+              <RadioGroup
+                defaultValue="cash"
+                value={paymentMethod}
+                onValueChange={(value: 'cash' | 'credit_card' | 'debit_card') => setPaymentMethod(value)}
+                className="flex flex-col gap-2"
+              >
+                <div className="flex items-center space-x-2">
+                  <RadioGroupItem value="cash" id="cash" />
+                  <Label htmlFor="cash">Dinheiro</Label>
+                </div>
+                <div className="flex items-center space-x-2">
+                  <RadioGroupItem value="credit_card" id="credit_card" />
+                  <Label htmlFor="credit_card">Cartão de Crédito</Label>
+                </div>
+                <div className="flex items-center space-x-2">
+                  <RadioGroupItem value="debit_card" id="debit_card" />
+                  <Label htmlFor="debit_card">Cartão de Débito</Label>
+                </div>
+              </RadioGroup>
+            </div>
 
             <div>
               <Label htmlFor="notes">Observações (Opcional)</Label>

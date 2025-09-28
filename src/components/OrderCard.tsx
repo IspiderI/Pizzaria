@@ -27,6 +27,7 @@ interface Order {
   total_price: number;
   status: string;
   created_at: string;
+  payment_method?: string; // Adiciona o método de pagamento
   order_items: OrderItem[];
 }
 
@@ -42,11 +43,24 @@ const getStatusVariant = (status: string) => {
     case 'preparing':
       return 'secondary';
     case 'delivered':
-      return 'secondary'; // Alterado de 'success' para 'secondary'
+      return 'secondary';
     case 'cancelled':
       return 'destructive';
     default:
       return 'default';
+  }
+};
+
+const formatPaymentMethod = (method?: string) => {
+  switch (method) {
+    case 'cash':
+      return 'Dinheiro';
+    case 'credit_card':
+      return 'Cartão de Crédito';
+    case 'debit_card':
+      return 'Cartão de Débito';
+    default:
+      return 'Não especificado';
   }
 };
 
@@ -78,6 +92,7 @@ const OrderCard = ({ order, onUpdateStatus }: OrderCardProps) => {
         {order.notes && (
           <p className="text-sm text-muted-foreground">Obs: {order.notes}</p>
         )}
+        <p className="text-sm text-muted-foreground">Pagamento: {formatPaymentMethod(order.payment_method)}</p> {/* Exibe o método de pagamento */}
 
         <Separator className="my-4" />
 
