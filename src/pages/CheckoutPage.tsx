@@ -42,7 +42,7 @@ const CheckoutPage = () => {
     orderDetails += `  Cidade: ${customerCity}\n\n`;
     orderDetails += `*Itens do Pedido:*\n`;
     cartItems.forEach((item) => {
-      orderDetails += `- ${item.quantity}x ${item.name} (R$ ${(item.price * item.quantity).toFixed(2)})\n`;
+      orderDetails += `- ${item.quantity}x ${item.name} ${item.selectedSize ? `(${item.selectedSize})` : ''} (R$ ${(item.price * item.quantity).toFixed(2)})\n`;
     });
     orderDetails += `\n*Total:* R$ ${getTotalPrice().toFixed(2)}\n`;
     if (notes) {
@@ -93,8 +93,8 @@ const CheckoutPage = () => {
           <CardContent>
             <div className="space-y-3">
               {cartItems.map((item) => (
-                <div key={item.id} className="flex justify-between items-center">
-                  <span>{item.quantity}x {item.name}</span>
+                <div key={`${item.id}-${item.selectedSize || ''}`} className="flex justify-between items-center">
+                  <span>{item.quantity}x {item.name} {item.selectedSize && `(${item.selectedSize})`}</span>
                   <span>R$ ${(item.price * item.quantity).toFixed(2)}</span>
                 </div>
               ))}

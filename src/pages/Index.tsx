@@ -14,210 +14,330 @@ const pizzaMenu = [
     id: "1",
     name: "Pizza Margherita",
     description: "Molho de tomate, mussarela e manjericão fresco.",
-    price: 45.00,
+    sizes: [
+      { size: "Pequena", price: 35.00 },
+      { size: "Média", price: 45.00 },
+      { size: "Grande", price: 55.00 },
+    ],
     image: "https://picsum.photos/seed/pizza1/400/300",
   },
   {
     id: "2",
     name: "Pizza Calabresa",
     description: "Molho de tomate, mussarela, calabresa fatiada e cebola.",
-    price: 50.00,
+    sizes: [
+      { size: "Pequena", price: 40.00 },
+      { size: "Média", price: 50.00 },
+      { size: "Grande", price: 60.00 },
+    ],
     image: "https://picsum.photos/seed/pizza2/400/300",
   },
   {
     id: "3",
     name: "Pizza Frango com Catupiry",
     description: "Molho de tomate, mussarela, frango desfiado e catupiry.",
-    price: 55.00,
+    sizes: [
+      { size: "Pequena", price: 45.00 },
+      { size: "Média", price: 55.00 },
+      { size: "Grande", price: 65.00 },
+    ],
     image: "https://picsum.photos/seed/pizza3/400/300",
   },
   {
     id: "4",
     name: "Pizza Portuguesa",
     description: "Molho de tomate, mussarela, presunto, ovos, cebola e azeitonas.",
-    price: 58.00,
+    sizes: [
+      { size: "Pequena", price: 48.00 },
+      { size: "Média", price: 58.00 },
+      { size: "Grande", price: 68.00 },
+    ],
     image: "https://picsum.photos/seed/pizza4/400/300",
   },
   {
     id: "5",
     name: "Pizza Quatro Queijos",
     description: "Molho de tomate, mussarela, provolone, parmesão e gorgonzola.",
-    price: 60.00,
+    sizes: [
+      { size: "Pequena", price: 50.00 },
+      { size: "Média", price: 60.00 },
+      { size: "Grande", price: 70.00 },
+    ],
     image: "https://picsum.photos/seed/pizza5/400/300",
   },
   {
     id: "6",
     name: "Pizza Pepperoni",
     description: "Molho de tomate, mussarela e pepperoni.",
-    price: 52.00,
+    sizes: [
+      { size: "Pequena", price: 42.00 },
+      { size: "Média", price: 52.00 },
+      { size: "Grande", price: 62.00 },
+    ],
     image: "https://picsum.photos/seed/pizza6/400/300",
   },
   {
     id: "7",
     name: "Pizza Baiana",
     description: "Molho de tomate, mussarela, calabresa moída, pimenta e cebola.",
-    price: 53.00,
+    sizes: [
+      { size: "Pequena", price: 43.00 },
+      { size: "Média", price: 53.00 },
+      { size: "Grande", price: 63.00 },
+    ],
     image: "https://picsum.photos/seed/pizza7/400/300",
   },
   {
     id: "8",
     name: "Pizza Atum",
     description: "Molho de tomate, mussarela, atum sólido e cebola.",
-    price: 56.00,
+    sizes: [
+      { size: "Pequena", price: 46.00 },
+      { size: "Média", price: 56.00 },
+      { size: "Grande", price: 66.00 },
+    ],
     image: "https://picsum.photos/seed/pizza8/400/300",
   },
   {
     id: "9",
     name: "Pizza Bacon",
     description: "Molho de tomate, mussarela e fatias crocantes de bacon.",
-    price: 54.00,
+    sizes: [
+      { size: "Pequena", price: 44.00 },
+      { size: "Média", price: 54.00 },
+      { size: "Grande", price: 64.00 },
+    ],
     image: "https://picsum.photos/seed/pizza9/400/300",
   },
   {
     id: "10",
     name: "Pizza Brócolis com Bacon",
     description: "Molho de tomate, mussarela, brócolis e bacon.",
-    price: 57.00,
+    sizes: [
+      { size: "Pequena", price: 47.00 },
+      { size: "Média", price: 57.00 },
+      { size: "Grande", price: 67.00 },
+    ],
     image: "https://picsum.photos/seed/pizza10/400/300",
   },
   {
     id: "11",
     name: "Pizza Vegetariana",
     description: "Molho de tomate, mussarela, pimentão, cebola, azeitona e champignon.",
-    price: 55.00,
+    sizes: [
+      { size: "Pequena", price: 45.00 },
+      { size: "Média", price: 55.00 },
+      { size: "Grande", price: 65.00 },
+    ],
     image: "https://picsum.photos/seed/pizza11/400/300",
   },
   {
     id: "12",
     name: "Pizza Rúcula com Tomate Seco",
     description: "Molho de tomate, mussarela, rúcula fresca e tomate seco.",
-    price: 59.00,
+    sizes: [
+      { size: "Pequena", price: 49.00 },
+      { size: "Média", price: 59.00 },
+      { size: "Grande", price: 69.00 },
+    ],
     image: "https://picsum.photos/seed/pizza12/400/300",
   },
   {
     id: "13",
     name: "Pizza Camarão",
     description: "Molho de tomate, mussarela e camarões selecionados.",
-    price: 70.00,
+    sizes: [
+      { size: "Pequena", price: 60.00 },
+      { size: "Média", price: 70.00 },
+      { size: "Grande", price: 80.00 },
+    ],
     image: "https://picsum.photos/seed/pizza13/400/300",
   },
   {
     id: "14",
     name: "Pizza Strogonoff de Carne",
     description: "Molho de tomate, mussarela, strogonoff de carne e batata palha.",
-    price: 62.00,
+    sizes: [
+      { size: "Pequena", price: 52.00 },
+      { size: "Média", price: 62.00 },
+      { size: "Grande", price: 72.00 },
+    ],
     image: "https://picsum.photos/seed/pizza14/400/300",
   },
   {
     id: "15",
     name: "Pizza Strogonoff de Frango",
     description: "Molho de tomate, mussarela, strogonoff de frango e batata palha.",
-    price: 60.00,
+    sizes: [
+      { size: "Pequena", price: 50.00 },
+      { size: "Média", price: 60.00 },
+      { size: "Grande", price: 70.00 },
+    ],
     image: "https://picsum.photos/seed/pizza15/400/300",
   },
   {
     id: "16",
     name: "Pizza Romeu e Julieta",
     description: "Mussarela, goiabada e queijo catupiry.",
-    price: 50.00,
+    sizes: [
+      { size: "Pequena", price: 40.00 },
+      { size: "Média", price: 50.00 },
+      { size: "Grande", price: 60.00 },
+    ],
     image: "https://picsum.photos/seed/pizza16/400/300",
   },
   {
     id: "17",
     name: "Pizza Chocolate com Morango",
     description: "Chocolate ao leite e morangos frescos.",
-    price: 58.00,
+    sizes: [
+      { size: "Pequena", price: 48.00 },
+      { size: "Média", price: 58.00 },
+      { size: "Grande", price: 68.00 },
+    ],
     image: "https://picsum.photos/seed/pizza17/400/300",
   },
   {
     id: "18",
     name: "Pizza Banana com Canela",
     description: "Mussarela, banana fatiada, açúcar e canela.",
-    price: 48.00,
+    sizes: [
+      { size: "Pequena", price: 38.00 },
+      { size: "Média", price: 48.00 },
+      { size: "Grande", price: 58.00 },
+    ],
     image: "https://picsum.photos/seed/pizza18/400/300",
   },
   {
     id: "19",
     name: "Pizza Doce de Leite com Coco",
     description: "Doce de leite cremoso e coco ralado.",
-    price: 52.00,
+    sizes: [
+      { size: "Pequena", price: 42.00 },
+      { size: "Média", price: 52.00 },
+      { size: "Grande", price: 62.00 },
+    ],
     image: "https://picsum.photos/seed/pizza19/400/300",
   },
   {
     id: "20",
     name: "Pizza Mexicana",
     description: "Molho de tomate, mussarela, carne moída, pimentão, cebola e pimenta jalapeño.",
-    price: 63.00,
+    sizes: [
+      { size: "Pequena", price: 53.00 },
+      { size: "Média", price: 63.00 },
+      { size: "Grande", price: 73.00 },
+    ],
     image: "https://picsum.photos/seed/pizza20/400/300",
   },
   {
     id: "21",
     name: "Pizza Siciliana",
     description: "Molho de tomate, mussarela, champignon, bacon e azeitonas.",
-    price: 57.00,
+    sizes: [
+      { size: "Pequena", price: 47.00 },
+      { size: "Média", price: 57.00 },
+      { size: "Grande", price: 67.00 },
+    ],
     image: "https://picsum.photos/seed/pizza21/400/300",
   },
   {
     id: "22",
     name: "Pizza Americana",
     description: "Molho de tomate, mussarela, presunto, bacon e ovos.",
-    price: 59.00,
+    sizes: [
+      { size: "Pequena", price: 49.00 },
+      { size: "Média", price: 59.00 },
+      { size: "Grande", price: 69.00 },
+    ],
     image: "https://picsum.photos/seed/pizza22/400/300",
   },
   {
     id: "23",
     name: "Pizza Carbonara",
     description: "Molho branco, mussarela, bacon, ovos e parmesão.",
-    price: 61.00,
+    sizes: [
+      { size: "Pequena", price: 51.00 },
+      { size: "Média", price: 61.00 },
+      { size: "Grande", price: 71.00 },
+    ],
     image: "https://picsum.photos/seed/pizza23/400/300",
   },
   {
     id: "24",
     name: "Pizza Peito de Peru com Cream Cheese",
     description: "Molho de tomate, mussarela, peito de peru e cream cheese.",
-    price: 60.00,
+    sizes: [
+      { size: "Pequena", price: 50.00 },
+      { size: "Média", price: 60.00 },
+      { size: "Grande", price: 70.00 },
+    ],
     image: "https://picsum.photos/seed/pizza24/400/300",
   },
   {
     id: "25",
     name: "Pizza Alho e Óleo",
     description: "Molho de tomate, mussarela, alho frito e azeite.",
-    price: 48.00,
+    sizes: [
+      { size: "Pequena", price: 38.00 },
+      { size: "Média", price: 48.00 },
+      { size: "Grande", price: 58.00 },
+    ],
     image: "https://picsum.photos/seed/pizza25/400/300",
   },
   {
     id: "26",
     name: "Pizza Escarola",
     description: "Molho de tomate, mussarela, escarola refogada e bacon.",
-    price: 54.00,
+    sizes: [
+      { size: "Pequena", price: 44.00 },
+      { size: "Média", price: 54.00 },
+      { size: "Grande", price: 64.00 },
+    ],
     image: "https://picsum.photos/seed/pizza26/400/300",
   },
   {
     id: "27",
     name: "Pizza Palmito",
     description: "Molho de tomate, mussarela e palmito picado.",
-    price: 56.00,
+    sizes: [
+      { size: "Pequena", price: 46.00 },
+      { size: "Média", price: 56.00 },
+      { size: "Grande", price: 66.00 },
+    ],
     image: "https://picsum.photos/seed/pizza27/400/300",
   },
   {
     id: "28",
     name: "Pizza Tomate Seco com Manjericão",
     description: "Molho de tomate, mussarela, tomate seco e manjericão fresco.",
-    price: 58.00,
+    sizes: [
+      { size: "Pequena", price: 48.00 },
+      { size: "Média", price: 58.00 },
+      { size: "Grande", price: 68.00 },
+    ],
     image: "https://picsum.photos/seed/pizza28/400/300",
   },
   {
     id: "29",
     name: "Pizza Milho com Bacon",
     description: "Molho de tomate, mussarela, milho e bacon crocante.",
-    price: 55.00,
+    sizes: [
+      { size: "Pequena", price: 45.00 },
+      { size: "Média", price: 55.00 },
+      { size: "Grande", price: 65.00 },
+    ],
     image: "https://picsum.photos/seed/pizza29/400/300",
   },
   {
     id: "30",
     name: "Pizza Filé Mignon com Cheddar",
     description: "Molho de tomate, mussarela, tiras de filé mignon e cheddar cremoso.",
-    price: 75.00,
+    sizes: [
+      { size: "Pequena", price: 65.00 },
+      { size: "Média", price: 75.00 },
+      { size: "Grande", price: 85.00 },
+    ],
     image: "https://picsum.photos/seed/pizza30/400/300",
   },
 ];
@@ -275,7 +395,7 @@ const Index = () => {
 
   const filteredPizzas = pizzaMenu.filter(pizza =>
     pizza.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
-    pizza.description.toLowerCase().includes(searchTerm.toLowerCase())
+    (pizza.description && pizza.description.toLowerCase().includes(searchTerm.toLowerCase()))
   );
 
   const filteredDrinks = drinkMenu.filter(drink =>
@@ -284,7 +404,7 @@ const Index = () => {
 
   const filteredPromotions = promotionsMenu.filter(promo =>
     promo.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
-    promo.description.toLowerCase().includes(searchTerm.toLowerCase())
+    (promo.description && promo.description.toLowerCase().includes(searchTerm.toLowerCase()))
   );
 
   return (
@@ -321,7 +441,7 @@ const Index = () => {
                   id={promo.id}
                   name={promo.name}
                   description={promo.description}
-                  price={promo.price}
+                  price={promo.price} // Promoções têm preço fixo
                   image={promo.image}
                 />
               ))}
@@ -339,7 +459,7 @@ const Index = () => {
                   id={pizza.id}
                   name={pizza.name}
                   description={pizza.description}
-                  price={pizza.price}
+                  sizes={pizza.sizes} // Pizzas agora recebem o array de tamanhos
                   image={pizza.image}
                 />
               ))}

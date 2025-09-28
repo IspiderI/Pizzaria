@@ -35,10 +35,10 @@ const CartSheet = () => {
           ) : (
             <div className="space-y-4">
               {cartItems.map((item) => (
-                <div key={item.id} className="flex items-center gap-4">
+                <div key={`${item.id}-${item.selectedSize || ''}`} className="flex items-center gap-4">
                   <img src={item.image} alt={item.name} className="w-16 h-16 object-cover rounded-md" />
                   <div className="flex-1">
-                    <h4 className="font-medium">{item.name}</h4>
+                    <h4 className="font-medium">{item.name} {item.selectedSize && <span className="text-sm text-muted-foreground">({item.selectedSize})</span>}</h4>
                     <p className="text-sm text-muted-foreground">R$ {item.price.toFixed(2)}</p>
                   </div>
                   <div className="flex items-center gap-2">
@@ -46,7 +46,7 @@ const CartSheet = () => {
                       variant="outline"
                       size="icon"
                       className="h-7 w-7"
-                      onClick={() => updateQuantity(item.id, item.quantity - 1)}
+                      onClick={() => updateQuantity(item.id, item.quantity - 1, item.selectedSize)}
                     >
                       <Minus className="h-4 w-4" />
                     </Button>
@@ -55,7 +55,7 @@ const CartSheet = () => {
                       variant="outline"
                       size="icon"
                       className="h-7 w-7"
-                      onClick={() => updateQuantity(item.id, item.quantity + 1)}
+                      onClick={() => updateQuantity(item.id, item.quantity + 1, item.selectedSize)}
                     >
                       <Plus className="h-4 w-4" />
                     </Button>
@@ -63,7 +63,7 @@ const CartSheet = () => {
                       variant="destructive"
                       size="icon"
                       className="h-7 w-7"
-                      onClick={() => removeFromCart(item.id)}
+                      onClick={() => removeFromCart(item.id, item.selectedSize)}
                     >
                       <Trash2 className="h-4 w-4" />
                     </Button>

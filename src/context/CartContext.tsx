@@ -3,22 +3,31 @@
 import React, { createContext, useState, useContext, ReactNode } from 'react';
 import { toast } from 'sonner';
 
+interface PizzaSizeOption {
+  size: string;
+  price: number;
+}
+
 interface PizzaItem {
   id: string;
   name: string;
-  price: number;
+  description?: string;
   image: string;
+  sizes?: PizzaSizeOption[]; // Agora pizzas terão um array de tamanhos
+  price?: number; // Preço opcional para itens que não são pizza (como bebidas)
 }
 
 interface CartItem extends PizzaItem {
   quantity: number;
+  selectedSize?: string; // Adiciona o tamanho selecionado ao item do carrinho
+  price: number; // O preço no carrinho será o preço do tamanho selecionado
 }
 
 interface CartContextType {
   cartItems: CartItem[];
-  addToCart: (item: PizzaItem) => void;
-  removeFromCart: (id: string) => void;
-  updateQuantity: (id: string, quantity: number) => void;
+  addToCart: (item: PizzaItem, selectedSizeOption?: PizzaSizeOption) => void; // Atualiza a assinatura
+  removeFromCart: (id: string, selectedSize?: string) => void; // Adiciona selectedSize para remover item específico
+  updateQuantity: (id: string, quantity: number, selectedSize?: string) => void; // Adiciona selectedSize para atualizar item específico
   clearCart: () => void;
   getTotalItems: () => number;
   getTotalPrice: () => number;
@@ -29,40 +38,46 @@ const CartContext = createContext<CartContextType | undefined>(undefined);
 export const CartProvider = ({ children }: { children: ReactNode }) => {
   const [cartItems, setCartItems] = useState<CartItem[]>([]);
 
-  const addToCart = (item: PizzaItem) => {
+  const addToCart = (item: PizzaItem, selectedSizeOption?: PizzaSizeOption) => {
     setCartItems((prevItems) => {
-      const existingItem = prevItems.find((cartItem) => cartItem.id === item.id);
-      if (existingItem) {
-        toast.success(`${item.name} adicionado ao carrinho!`);
-        return prevItems.map((cartItem) =>
-          cartItem.id === item.id
+      const itemPrice = selectedSizeOption ? selectedSizeOption.price : (item.price || 0);
+      const itemSelectedSize = selectedSizeOption ? selectedSizeOption.size : undefined;
+
+      const existingItemIndex = prevItems.findIndex(
+        (cartItem) => cartItem.id === item.id && cartItem.selectedSize === itemSelectedSize
+      );
+
+      if (existingItemIndex > -1) {
+        toast.success(`${item.name} (${itemSelectedSize || ''}) adicionado ao carrinho!`);
+        return prevItems.map((cartItem, index) =>
+          index === existingItemIndex
             ? { ...cartItem, quantity: cartItem.quantity + 1 }
             : cartItem
         );
       } else {
-        toast.success(`${item.name} adicionado ao carrinho!`);
-        return [...prevItems, { ...item, quantity: 1 }];
+        toast.success(`${item.name} (${itemSelectedSize || ''}) adicionado ao carrinho!`);
+        return [...prevItems, { ...item, quantity: 1, price: itemPrice, selectedSize: itemSelectedSize }];
       }
     });
   };
 
-  const removeFromCart = (id: string) => {
+  const removeFromCart = (id: string, selectedSize?: string) => {
     setCartItems((prevItems) => {
-      const itemToRemove = prevItems.find(item => item.id === id);
+      const itemToRemove = prevItems.find(item => item.id === id && item.selectedSize === selectedSize);
       if (itemToRemove) {
-        toast.info(`${itemToRemove.name} removido do carrinho.`);
+        toast.info(`${itemToRemove.name} (${itemToRemove.selectedSize || ''}) removido do carrinho.`);
       }
-      return prevItems.filter((item) => item.id !== id);
+      return prevItems.filter((item) => !(item.id === id && item.selectedSize === selectedSize));
     });
   };
 
-  const updateQuantity = (id: string, quantity: number) => {
+  const updateQuantity = (id: string, quantity: number, selectedSize?: string) => {
     setCartItems((prevItems) => {
       if (quantity <= 0) {
-        return prevItems.filter((item) => item.id !== id);
+        return prevItems.filter((item) => !(item.id === id && item.selectedSize === selectedSize));
       }
       return prevItems.map((item) =>
-        item.id === id ? { ...item, quantity } : item
+        (item.id === id && item.selectedSize === selectedSize) ? { ...item, quantity } : item
       );
     });
   };
