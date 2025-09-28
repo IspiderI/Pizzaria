@@ -1,9 +1,11 @@
 "use client";
 
+import React, { useState } from 'react'; // Import useState
 import { MadeWithDyad } from "@/components/made-with-dyad";
 import MenuItem from "@/components/MenuItem";
 import DrinkItem from "@/components/DrinkItem";
 import CartSheet from "@/components/CartSheet";
+import { Input } from "@/components/ui/input"; // Import Input component
 
 const pizzaMenu = [
   {
@@ -109,64 +111,99 @@ const promotionsMenu = [
 ];
 
 const Index = () => {
+  const [searchTerm, setSearchTerm] = useState('');
+
+  const filteredPizzas = pizzaMenu.filter(pizza =>
+    pizza.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
+    pizza.description.toLowerCase().includes(searchTerm.toLowerCase())
+  );
+
+  const filteredDrinks = drinkMenu.filter(drink =>
+    drink.name.toLowerCase().includes(searchTerm.toLowerCase())
+  );
+
+  const filteredPromotions = promotionsMenu.filter(promo =>
+    promo.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
+    promo.description.toLowerCase().includes(searchTerm.toLowerCase())
+  );
+
   return (
     <div className="min-h-screen bg-gray-50 dark:bg-gray-900">
       <header className="sticky top-0 z-40 w-full border-b bg-background/80 backdrop-blur-sm">
         <div className="container flex h-16 items-center justify-between">
           <h1 className="text-2xl font-bold text-primary">Pizzaria Dyad</h1>
-          <CartSheet />
+          <div className="flex items-center gap-4">
+            <Input
+              type="text"
+              placeholder="Buscar no cardápio..."
+              className="max-w-xs"
+              value={searchTerm}
+              onChange={(e) => setSearchTerm(e.target.value)}
+            />
+            <CartSheet />
+          </div>
         </div>
       </header>
 
       <main className="container mx-auto p-4 py-8">
         <h2 className="text-4xl font-extrabold text-center mb-10 text-foreground">Nosso Cardápio Delicioso</h2>
 
-        <section className="mb-12">
-          <h3 className="text-3xl font-bold text-center mb-8 text-foreground">Promoções</h3>
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
-            {promotionsMenu.map((promo) => (
-              <MenuItem
-                key={promo.id}
-                id={promo.id}
-                name={promo.name}
-                description={promo.description}
-                price={promo.price}
-                image={promo.image}
-              />
-            ))}
-          </div>
-        </section>
+        {filteredPromotions.length > 0 && (
+          <section className="mb-12">
+            <h3 className="text-3xl font-bold text-center mb-8 text-foreground">Promoções</h3>
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+              {filteredPromotions.map((promo) => (
+                <MenuItem
+                  key={promo.id}
+                  id={promo.id}
+                  name={promo.name}
+                  description={promo.description}
+                  price={promo.price}
+                  image={promo.image}
+                />
+              ))}
+            </div>
+          </section>
+        )}
 
-        <section className="mb-12">
-          <h3 className="text-3xl font-bold text-center mb-8 text-foreground">Pizzas</h3>
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
-            {pizzaMenu.map((pizza) => (
-              <MenuItem
-                key={pizza.id}
-                id={pizza.id}
-                name={pizza.name}
-                description={pizza.description}
-                price={pizza.price}
-                image={pizza.image}
-              />
-            ))}
-          </div>
-        </section>
+        {filteredPizzas.length > 0 && (
+          <section className="mb-12">
+            <h3 className="text-3xl font-bold text-center mb-8 text-foreground">Pizzas</h3>
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+              {filteredPizzas.map((pizza) => (
+                <MenuItem
+                  key={pizza.id}
+                  id={pizza.id}
+                  name={pizza.name}
+                  description={pizza.description}
+                  price={pizza.price}
+                  image={pizza.image}
+                />
+              ))}
+            </div>
+          </section>
+        )}
 
-        <section>
-          <h3 className="text-3xl font-bold text-center mb-8 text-foreground">Bebidas</h3>
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
-            {drinkMenu.map((drink) => (
-              <DrinkItem
-                key={drink.id}
-                id={drink.id}
-                name={drink.name}
-                price={drink.price}
-                image={drink.image}
-              />
-            ))}
-          </div>
-        </section>
+        {filteredDrinks.length > 0 && (
+          <section>
+            <h3 className="text-3xl font-bold text-center mb-8 text-foreground">Bebidas</h3>
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+              {filteredDrinks.map((drink) => (
+                <DrinkItem
+                  key={drink.id}
+                  id={drink.id}
+                  name={drink.name}
+                  price={drink.price}
+                  image={drink.image}
+                />
+              ))}
+            </div>
+          </section>
+        )}
+
+        {filteredPromotions.length === 0 && filteredPizzas.length === 0 && filteredDrinks.length === 0 && (
+          <p className="text-center text-muted-foreground text-lg mt-10">Nenhum item encontrado para "{searchTerm}".</p>
+        )}
       </main>
       <MadeWithDyad />
     </div>
