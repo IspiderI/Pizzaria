@@ -10,8 +10,8 @@ import { useNavigate } from 'react-router-dom';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Input } from "@/components/ui/input";
 import { Skeleton } from "@/components/ui/skeleton";
-import { DatePicker } from '@/components/DatePicker'; // Importar o DatePicker
-import { format, startOfDay, endOfDay } from 'date-fns'; // Importar funções de data
+import { DatePicker } from '@/components/DatePicker';
+import { format, startOfDay, endOfDay } from 'date-fns';
 
 interface OrderItem {
   id: string;
@@ -31,7 +31,7 @@ interface Order {
   delivery_address?: string;
   notes?: string;
   total_price: number;
-  status: 'pending' | 'completed' | 'cancelled';
+  status: 'pending' | 'in_preparation' | 'completed' | 'cancelled'; // Adicionar 'in_preparation'
   payment_method: 'cash' | 'credit_card' | 'debit_card';
   created_at: string;
   order_items: OrderItem[];
@@ -97,11 +97,13 @@ const FinancialControlPage = () => {
   );
 
   const pendingOrders = filteredOrders.filter(order => order.status === 'pending');
+  const inPreparationOrders = filteredOrders.filter(order => order.status === 'in_preparation'); // Nova lista
   const completedOrders = filteredOrders.filter(order => order.status === 'completed');
   const cancelledOrders = filteredOrders.filter(order => order.status === 'cancelled');
 
   const totalRevenue = completedOrders.reduce((sum, order) => sum + order.total_price, 0);
   const totalPendingRevenue = pendingOrders.reduce((sum, order) => sum + order.total_price, 0);
+  const totalInPreparationRevenue = inPreparationOrders.reduce((sum, order) => sum + order.total_price, 0); // Novo total
   const totalCancelledRevenue = cancelledOrders.reduce((sum, order) => sum + order.total_price, 0);
 
   return (
@@ -142,13 +144,15 @@ const FinancialControlPage = () => {
       <div className="mb-6 p-4 bg-card rounded-lg shadow-sm">
         <h2 className="text-xl font-semibold mb-2">Resumo Financeiro</h2>
         <p className="text-lg">Total de Pedidos Concluídos: <span className="font-bold text-green-600">R$ {totalRevenue.toFixed(2)}</span></p>
+        <p className="text-lg">Total de Pedidos Em Preparação: <span className="font-bold text-blue-600">R$ {totalInPreparationRevenue.toFixed(2)}</span></p> {/* Novo resumo */}
         <p className="text-lg">Total de Pedidos Pendentes: <span className="font-bold text-yellow-600">R$ {totalPendingRevenue.toFixed(2)}</span></p>
         <p className="text-lg">Total de Pedidos Cancelados: <span className="font-bold text-red-600">R$ {totalCancelledRevenue.toFixed(2)}</span></p>
       </div>
 
       <Tabs defaultValue="pending" className="w-full">
-        <TabsList className="grid w-full grid-cols-3">
+        <TabsList className="grid w-full grid-cols-4"> {/* Ajustar para 4 colunas */}
           <TabsTrigger value="pending">Pendentes ({pendingOrders.length})</TabsTrigger>
+          <TabsTrigger value="in_preparation">Em Preparação ({inPreparationOrders.length})</TabsTrigger> {/* Nova aba */}
           <TabsTrigger value="completed">Concluídos ({completedOrders.length})</TabsTrigger>
           <TabsTrigger value="cancelled">Cancelados ({cancelledOrders.length})</TabsTrigger>
         </TabsList>
@@ -164,6 +168,23 @@ const FinancialControlPage = () => {
           ) : (
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
               {pendingOrders.map((order) => (
+                <OrderDisplayCard key={order.id} order={order} onStatusChange={handleStatusChange} />
+              ))}
+            </div>
+          )}
+        </TabsContent>
+        <TabsContent value="in_preparation" className="mt-6"> {/* Novo conteúdo da aba */}
+          {isLoading ? (
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+              {[...Array(3)].map((_, i) => (
+                <Skeleton key={i} className="h-[300px] w-full rounded-lg" />
+              ))}
+            </div>
+          ) : inPreparationOrders.length === 0 ? (
+            <p className="text-center text-muted-foreground">Nenhum pedido em preparação encontrado.</p>
+          ) : (
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+              {inPreparationOrders.map((order) => (
                 <OrderDisplayCard key={order.id} order={order} onStatusChange={handleStatusChange} />
               ))}
             </div>

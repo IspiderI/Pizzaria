@@ -31,7 +31,7 @@ interface Order {
   delivery_address?: string;
   notes?: string;
   total_price: number;
-  status: 'pending' | 'completed' | 'cancelled';
+  status: 'pending' | 'in_preparation' | 'completed' | 'cancelled'; // Adicionar 'in_preparation'
   payment_method: 'cash' | 'credit_card' | 'debit_card';
   created_at: string;
   order_items: OrderItem[];
@@ -167,6 +167,8 @@ const OrderDisplayCard = ({ order, onStatusChange }: OrderDisplayCardProps) => {
     switch (status) {
       case 'pending':
         return 'default';
+      case 'in_preparation': // Novo status
+        return 'outline'; // Ou outra variante que desejar, como 'secondary' ou uma cor customizada
       case 'completed':
         return 'secondary';
       case 'cancelled':
@@ -197,7 +199,7 @@ const OrderDisplayCard = ({ order, onStatusChange }: OrderDisplayCardProps) => {
     <Card ref={cardRef} className="w-full shadow-lg">
       <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
         <CardTitle className="text-xl font-bold">Pedido #{order.id.substring(0, 8)}...</CardTitle>
-        <Badge variant={getStatusVariant(currentStatus)}>{currentStatus.toUpperCase()}</Badge>
+        <Badge variant={getStatusVariant(currentStatus)}>{currentStatus.toUpperCase().replace('_', ' ')}</Badge>
       </CardHeader>
       <CardContent className="space-y-4">
         <div className="grid grid-cols-2 gap-2 text-sm">
@@ -272,6 +274,7 @@ const OrderDisplayCard = ({ order, onStatusChange }: OrderDisplayCardProps) => {
             </SelectTrigger>
             <SelectContent>
               <SelectItem value="pending">Pendente</SelectItem>
+              <SelectItem value="in_preparation">Em Preparação</SelectItem> {/* Novo SelectItem */}
               <SelectItem value="completed">Concluído</SelectItem>
               <SelectItem value="cancelled">Cancelado</SelectItem>
             </SelectContent>
