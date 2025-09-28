@@ -69,25 +69,25 @@ const drinkMenu = [
     id: "d1",
     name: "Coca-Cola Lata",
     price: 6.00,
-    image: "https://images.unsplash.com/photo-1625861000000-000000000000?q=80&w=1974&auto=format&fit=crop&ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D", // Placeholder image
+    image: "https://images.unsplash.com/photo-1553456552-0b770770327e?q=80&w=1974&auto=format&fit=crop&ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D",
   },
   {
     id: "d2",
     name: "Guaraná Antarctica Lata",
     price: 5.50,
-    image: "https://images.unsplash.com/photo-1625861000000-000000000000?q=80&w=1974&auto=format&fit=crop&ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D", // Placeholder image
+    image: "https://images.unsplash.com/photo-1625861000000-000000000000?q=80&w=1974&auto=format&fit=crop&ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D",
   },
   {
     id: "d3",
     name: "Água Mineral sem Gás",
     price: 4.00,
-    image: "https://images.unsplash.com/photo-1625861000000-000000000000?q=80&w=1974&auto=format&fit=crop&ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D", // Placeholder image
+    image: "https://images.unsplash.com/photo-1593560708920-61dd98c46a47?q=80&w=1935&auto=format&fit=crop&ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D",
   },
   {
     id: "d4",
     name: "Cerveja Long Neck",
     price: 12.00,
-    image: "https://images.unsplash.com/photo-1625861000000-000000000000?q=80&w=1974&auto=format&fit=crop&ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D", // Placeholder image
+    image: "https://images.unsplash.com/photo-1593560708920-61dd98c46a47?q=80&w=1935&auto=format&fit=crop&ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D",
   },
 ];
 
