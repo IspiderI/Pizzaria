@@ -17,6 +17,7 @@ interface OrderItem {
   id: string;
   name: string;
   selected_size?: string;
+  selected_border?: string; // Adicionar borda selecionada aqui
   quantity: number;
   price: number;
   image?: string;
@@ -31,7 +32,7 @@ interface Order {
   delivery_address?: string;
   notes?: string;
   total_price: number;
-  status: 'pending' | 'in_preparation' | 'completed' | 'cancelled'; // Adicionar 'in_preparation'
+  status: 'pending' | 'in_preparation' | 'completed' | 'cancelled';
   payment_method: 'cash' | 'credit_card' | 'debit_card';
   created_at: string;
   order_items: OrderItem[];
@@ -245,7 +246,11 @@ const OrderDisplayCard = ({ order, onStatusChange }: OrderDisplayCardProps) => {
             {order.order_items.map((item) => (
               <li key={item.id} className="flex flex-col">
                 <div className="flex justify-between">
-                  <span>{item.quantity}x {item.name} {item.selected_size && `(${item.selected_size})`}</span>
+                  <span>
+                    {item.quantity}x {item.name}
+                    {item.selected_size && ` (${item.selected_size})`}
+                    {item.selected_border && item.selected_border !== "Sem Borda" && ` (Borda: ${item.selected_border})`}
+                  </span>
                   <span>R$ ${(item.price * item.quantity).toFixed(2)}</span>
                 </div>
                 {item.description && (

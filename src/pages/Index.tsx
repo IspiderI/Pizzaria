@@ -36,6 +36,15 @@ const specialPizzaPrices = { broto: 43.00, pequena: 53.00, media: 68.00, grande:
 // Preços base para pizzas doces (usando os mesmos da especial por enquanto, pois não há indicação de preços diferentes por tamanho na imagem)
 const dessertPizzaPrices = { broto: 43.00, pequena: 53.00, media: 68.00, grande: 88.00, familia: 100.00 };
 
+const pizzaBorderOptions = [
+  { name: "Sem Borda", price: 0.00 },
+  { name: "Chocolate Preto", price: 12.00 },
+  { name: "Chocolate Branco", price: 12.00 },
+  { name: "Calabresa", price: 10.00 },
+  { name: "Catupiry", price: 10.00 },
+  { name: "Cheddar", price: 10.00 },
+];
+
 
 const traditionalPizzas = [
   createPizza("t", "Alho e Óleo", "Molho, Alho e Óleo, Mussarela e Orégano", traditionalPizzaPrices, "alho-oleo"),
@@ -67,7 +76,7 @@ const traditionalPizzas = [
   createPizza("t", "Firenze", "Mussarela, Alho, Palmito e Peito de Peru", traditionalPizzaPrices, "firenze"),
   createPizza("t", "Grécia", "Mussarela, Bacon, Ovo, Parmesão e Orégano", traditionalPizzaPrices, "grecia"),
   createPizza("t", "Romanesca", "Mussarela, Presunto, Palmito, Ervilha Creme de Leite e Orégano", traditionalPizzaPrices, "romanesca"),
-];
+].map(pizza => ({ ...pizza, borderOptions: pizzaBorderOptions })); // Adicionar opções de borda
 
 const specialPizzas = [
   createPizza("s", "Strogonoff de Carne", "Molho, Strogonoff de Carne, Champignon e Batata Palha", specialPizzaPrices, "strogonoff-carne"),
@@ -100,7 +109,7 @@ const specialPizzas = [
   createPizza("s", "Strogonoff vegano", "Molho, mussarela. Strogonoff com brócolis, milho, palmito, champignon, orégano e batata palha", specialPizzaPrices, "strogonoff-vegano"),
   createPizza("s", "Borda Pãozinho", "Borda recheada com calabresa, ralada, presunto, mussarela, frango Catupiry. Acréscimo de R$ 25,00", specialPizzaPrices, "borda-paozinho"),
   createPizza("s", "A SUPER Queijo ao molho pesto", "Queijo ao molho pesto. Consultar Valores", specialPizzaPrices, "a-super-pesto"),
-];
+].map(pizza => ({ ...pizza, borderOptions: pizzaBorderOptions })); // Adicionar opções de borda
 
 const dessertPizzas = [
   createPizza("d", "Confete", "Mussarela, Creme de Leite Chocolate Preto e Confete", dessertPizzaPrices, "confete"),
@@ -115,7 +124,7 @@ const dessertPizzas = [
   createPizza("d", "Nutela", "Creme de leite, creme de avelã e morangos", dessertPizzaPrices, "nutela"),
   createPizza("d", "Ovo maltine", "Chocolate, ovo maltine", dessertPizzaPrices, "ovo-maltine"),
   createPizza("d", "Floresta negra", "Chocolate preto, Leite condensado e cerejas", dessertPizzaPrices, "floresta-negra"),
-];
+].map(pizza => ({ ...pizza, borderOptions: pizzaBorderOptions })); // Adicionar opções de borda
 
 const drinkMenu = [
   {
@@ -304,6 +313,7 @@ const Index = () => {
                   name={pizza.name}
                   description={pizza.description}
                   sizes={pizza.sizes}
+                  borderOptions={pizza.borderOptions}
                   image={pizza.image}
                 />
               ))}
@@ -322,6 +332,7 @@ const Index = () => {
                   name={pizza.name}
                   description={pizza.description}
                   sizes={pizza.sizes}
+                  borderOptions={pizza.borderOptions}
                   image={pizza.image}
                 />
               ))}
@@ -340,6 +351,7 @@ const Index = () => {
                   name={pizza.name}
                   description={pizza.description}
                   sizes={pizza.sizes}
+                  borderOptions={pizza.borderOptions}
                   image={pizza.image}
                 />
               ))}

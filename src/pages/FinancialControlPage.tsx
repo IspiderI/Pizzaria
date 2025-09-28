@@ -17,6 +17,7 @@ interface OrderItem {
   id: string;
   name: string;
   selected_size?: string;
+  selected_border?: string; // Adicionar borda selecionada aqui
   quantity: number;
   price: number;
   image?: string;
@@ -52,7 +53,7 @@ const FinancialControlPage = () => {
       .select(`
         *,
         order_items (
-          id, item_id, name, selected_size, quantity, price, image, description
+          id, item_id, name, selected_size, selected_border, quantity, price, image, description
         )
       `)
       .order('created_at', { ascending: false });

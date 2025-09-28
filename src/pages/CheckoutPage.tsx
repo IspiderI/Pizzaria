@@ -71,16 +71,17 @@ const CheckoutPage = () => {
         throw orderError;
       }
 
-      // 2. Salvar os itens do pedido, incluindo a descrição
+      // 2. Salvar os itens do pedido, incluindo a descrição e a borda
       const orderItemsToInsert = cartItems.map(item => ({
         order_id: orderData.id,
         item_id: item.id,
         name: item.name,
         selected_size: item.selectedSize,
+        selected_border: item.selectedBorder?.name, // Adicionar a borda selecionada aqui
         quantity: item.quantity,
         price: item.price,
         image: item.image,
-        description: item.description, // Adicionar a descrição aqui
+        description: item.description,
       }));
 
       const { error: orderItemsError } = await supabase
@@ -106,7 +107,10 @@ const CheckoutPage = () => {
       
       orderDetails += `*Itens do Pedido:*\n`;
       cartItems.forEach((item) => {
-        orderDetails += `- ${item.quantity}x ${item.name} ${item.selectedSize ? `(${item.selectedSize})` : ''} (R$ ${(item.price * item.quantity).toFixed(2)})\n`;
+        orderDetails += `- ${item.quantity}x ${item.name}`;
+        if (item.selectedSize) orderDetails += ` (${item.selectedSize})`;
+        if (item.selectedBorder && item.selectedBorder.name !== "Sem Borda") orderDetails += ` (Borda: ${item.selectedBorder.name})`;
+        orderDetails += ` (R$ ${(item.price * item.quantity).toFixed(2)})\n`;
         if (item.description) {
           orderDetails += `  _Ingredientes: ${item.description}_\n`;
         }
@@ -166,8 +170,12 @@ const CheckoutPage = () => {
           <CardContent>
             <div className="space-y-3">
               {cartItems.map((item) => (
-                <div key={`${item.id}-${item.selectedSize || ''}`} className="flex justify-between items-center">
-                  <span>{item.quantity}x {item.name} {item.selectedSize && `(${item.selectedSize})`}</span>
+                <div key={`${item.id}-${item.selectedSize || ''}-${item.selectedBorder?.name || ''}`} className="flex justify-between items-center">
+                  <span>
+                    {item.quantity}x {item.name}
+                    {item.selectedSize && ` (${item.selectedSize})`}
+                    {item.selectedBorder && item.selectedBorder.name !== "Sem Borda" && ` (Borda: ${item.selectedBorder.name})`}
+                  </span>
                   <span>R$ ${(item.price * item.quantity).toFixed(2)}</span>
                 </div>
               ))}
