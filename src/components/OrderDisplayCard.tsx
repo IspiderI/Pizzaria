@@ -9,7 +9,7 @@ import { Button } from "@/components/ui/button";
 import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
 import { Label } from "@/components/ui/label";
-import { Printer, Download } from 'lucide-react'; // Importar ícones de impressora e download
+import { Printer, Download } from 'lucide-react';
 import html2canvas from 'html2canvas';
 import jsPDF from 'jspdf';
 
@@ -20,7 +20,7 @@ interface OrderItem {
   quantity: number;
   price: number;
   image?: string;
-  description?: string; // Adicionar descrição aqui
+  description?: string;
 }
 
 interface Order {
@@ -45,8 +45,8 @@ interface OrderDisplayCardProps {
 const OrderDisplayCard = ({ order, onStatusChange }: OrderDisplayCardProps) => {
   const [currentStatus, setCurrentStatus] = useState<Order['status']>(order.status);
   const [isUpdating, setIsUpdating] = useState(false);
-  const [isSavingPdf, setIsSavingPdf] = useState(false); // Estado para o botão de salvar PDF
-  const cardRef = useRef<HTMLDivElement>(null); // Ref para o card que será impresso/salvo
+  const [isSavingPdf, setIsSavingPdf] = useState(false);
+  const cardRef = useRef<HTMLDivElement>(null);
 
   const handleStatusUpdate = async (newStatus: Order['status']) => {
     setIsUpdating(true);
@@ -67,8 +67,54 @@ const OrderDisplayCard = ({ order, onStatusChange }: OrderDisplayCardProps) => {
   };
 
   const handlePrintBrowser = () => {
-    // Abre a caixa de diálogo de impressão do navegador
-    window.print();
+    if (!cardRef.current) {
+      toast.error("Não foi possível encontrar o conteúdo do pedido para imprimir.");
+      return;
+    }
+
+    const printContent = cardRef.current.innerHTML;
+    const printWindow = window.open('', '_blank', 'width=800,height=600');
+
+    if (printWindow) {
+      printWindow.document.write(`
+        <!DOCTYPE html>
+        <html>
+        <head>
+          <title>Imprimir Pedido ${order.id.substring(0, 8)}</title>
+          <link rel="stylesheet" href="/src/globals.css">
+          <style>
+            body { margin: 20px; font-family: sans-serif; }
+            .card { border: 1px solid #e2e8f0; border-radius: 0.5rem; padding: 1.5rem; box-shadow: none; }
+            .card-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem; }
+            .card-title { font-size: 1.25rem; font-weight: bold; }
+            .badge { padding: 0.25rem 0.5rem; border-radius: 0.25rem; font-size: 0.75rem; font-weight: 600; }
+            .separator { border-top: 1px dashed #e2e8f0; margin: 1rem 0; }
+            .font-medium { font-weight: 500; }
+            .italic { font-style: italic; }
+            .text-muted-foreground { color: #64748b; }
+            .text-xs { font-size: 0.75rem; }
+            .text-lg { font-size: 1.125rem; }
+            .font-bold { font-weight: bold; }
+            /* Hide controls for printing */
+            .print-hide { display: none !important; }
+          </style>
+        </head>
+        <body>
+          <div class="card">
+            ${printContent}
+          </div>
+        </body>
+        </html>
+      `);
+      printWindow.document.close();
+      printWindow.focus();
+      printWindow.onload = () => {
+        printWindow.print();
+        printWindow.close();
+      };
+    } else {
+      toast.error("Não foi possível abrir a janela de impressão. Verifique as configurações de pop-up.");
+    }
   };
 
   const handleSavePdf = async () => {
@@ -81,11 +127,15 @@ const OrderDisplayCard = ({ order, onStatusChange }: OrderDisplayCardProps) => {
     toast.loading("Gerando PDF do pedido...", { id: 'pdf-toast' });
 
     try {
-      const canvas = await html2canvas(cardRef.current, { scale: 2 }); // Aumentar a escala para melhor qualidade
+      // Temporarily hide elements that shouldn't be in the PDF (like the status select and buttons)
+      const elementsToHide = cardRef.current.querySelectorAll('.print-hide');
+      elementsToHide.forEach(el => (el as HTMLElement).style.display = 'none');
+
+      const canvas = await html2canvas(cardRef.current, { scale: 2 });
       const imgData = canvas.toDataURL('image/png');
-      const pdf = new jsPDF('p', 'mm', 'a4'); // 'p' for portrait, 'mm' for millimeters, 'a4' for A4 size
-      const imgWidth = 210; // A4 width in mm
-      const pageHeight = 297; // A4 height in mm
+      const pdf = new jsPDF('p', 'mm', 'a4');
+      const imgWidth = 210;
+      const pageHeight = 297;
       const imgHeight = canvas.height * imgWidth / canvas.width;
       let heightLeft = imgHeight;
       let position = 0;
@@ -106,6 +156,9 @@ const OrderDisplayCard = ({ order, onStatusChange }: OrderDisplayCardProps) => {
       console.error("Erro ao gerar PDF:", error);
       toast.error("Falha ao gerar PDF do pedido.", { id: 'pdf-toast' });
     } finally {
+      // Restore hidden elements
+      const elementsToHide = cardRef.current.querySelectorAll('.print-hide');
+      elementsToHide.forEach(el => (el as HTMLElement).style.display = '');
       setIsSavingPdf(false);
     }
   };
@@ -176,7 +229,7 @@ const OrderDisplayCard = ({ order, onStatusChange }: OrderDisplayCardProps) => {
           <h4 className="font-semibold mb-2">Itens:</h4>
           <ul className="space-y-1 text-sm">
             {order.order_items.map((item) => (
-              <li key={item.id} className="flex flex-col"> {/* Alterado para flex-col para a descrição */}
+              <li key={item.id} className="flex flex-col">
                 <div className="flex justify-between">
                   <span>{item.quantity}x {item.name} {item.selected_size && `(${item.selected_size})`}</span>
                   <span>R$ ${(item.price * item.quantity).toFixed(2)}</span>
@@ -198,7 +251,7 @@ const OrderDisplayCard = ({ order, onStatusChange }: OrderDisplayCardProps) => {
           <span>R$ {order.total_price.toFixed(2)}</span>
         </div>
       </CardContent>
-      <CardFooter className="flex flex-col gap-2 pt-4">
+      <CardFooter className="flex flex-col gap-2 pt-4 print-hide"> {/* Adicionar classe para esconder na impressão */}
         <div className="flex items-center gap-2 w-full">
           <Label htmlFor={`status-select-${order.id}`} className="sr-only">Atualizar Status</Label>
           <Select value={currentStatus} onValueChange={handleStatusUpdate} disabled={isUpdating}>
