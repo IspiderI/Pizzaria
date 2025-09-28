@@ -44,8 +44,8 @@ const CheckoutPage = () => {
     }
     orderDetails += `\n_Este pedido foi gerado pelo sistema de cardápio online._`;
 
-    // Replace with the actual pizzeria's WhatsApp number
-    const pizzeriaWhatsappNumber = "5547988967108"; // Example: +55 11 99999-9999 (Brazil)
+    // Altere este número para o número de WhatsApp da pizzaria (código do país + DDD + número, sem espaços ou caracteres especiais)
+    const pizzeriaWhatsappNumber = "5511999999999"; // Exemplo: +55 11 99999-9999 (Brasil)
     const whatsappUrl = `https://wa.me/${pizzeriaWhatsappNumber}?text=${encodeURIComponent(orderDetails)}`;
 
     window.open(whatsappUrl, '_blank');
@@ -89,7 +89,7 @@ const CheckoutPage = () => {
               {cartItems.map((item) => (
                 <div key={item.id} className="flex justify-between items-center">
                   <span>{item.quantity}x {item.name}</span>
-                  <span>R$ {(item.price * item.quantity).toFixed(2)}</span>
+                  <span>R$ ${(item.price * item.quantity).toFixed(2)}</span>
                 </div>
               ))}
             </div>
