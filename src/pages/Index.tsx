@@ -381,7 +381,11 @@ const promotionsMenu = [
     id: "p2",
     name: "Pizza do Dia",
     description: "Sabor especial do dia com 20% de desconto! Consulte o sabor.",
-    price: 48.00,
+    sizes: [
+      { size: "Pequena", price: 32.00 }, // 20% off de 40.00
+      { size: "Média", price: 40.00 }, // 20% off de 50.00
+      { size: "Grande", price: 48.00 }, // 20% off de 60.00
+    ],
     image: "https://picsum.photos/seed/promo2/400/300",
   },
 ];
@@ -441,7 +445,8 @@ const Index = () => {
                   id={promo.id}
                   name={promo.name}
                   description={promo.description}
-                  price={promo.price} // Promoções têm preço fixo
+                  price={promo.price} // Promoções com preço fixo
+                  sizes={promo.sizes} // Promoções com tamanhos (como 'Pizza do Dia')
                   image={promo.image}
                 />
               ))}
