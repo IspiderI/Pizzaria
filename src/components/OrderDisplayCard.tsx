@@ -185,6 +185,14 @@ const OrderDisplayCard = ({ order, onStatusChange }: OrderDisplayCardProps) => {
     }
   };
 
+  const formattedDate = new Date(order.created_at).toLocaleDateString('pt-BR', {
+    day: '2-digit',
+    month: '2-digit',
+    year: 'numeric',
+    hour: '2-digit',
+    minute: '2-digit',
+  });
+
   return (
     <Card ref={cardRef} className="w-full shadow-lg">
       <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
@@ -221,6 +229,10 @@ const OrderDisplayCard = ({ order, onStatusChange }: OrderDisplayCardProps) => {
               <p className="text-muted-foreground italic">{order.notes}</p>
             </div>
           )}
+          <div className="col-span-2">
+            <p className="font-medium">Data/Hora do Pedido:</p>
+            <p>{formattedDate}</p>
+          </div>
         </div>
 
         <Separator />
@@ -251,7 +263,7 @@ const OrderDisplayCard = ({ order, onStatusChange }: OrderDisplayCardProps) => {
           <span>R$ {order.total_price.toFixed(2)}</span>
         </div>
       </CardContent>
-      <CardFooter className="flex flex-col gap-2 pt-4 print-hide"> {/* Adicionar classe para esconder na impressão */}
+      <CardFooter className="flex flex-col gap-2 pt-4 print-hide">
         <div className="flex items-center gap-2 w-full">
           <Label htmlFor={`status-select-${order.id}`} className="sr-only">Atualizar Status</Label>
           <Select value={currentStatus} onValueChange={handleStatusUpdate} disabled={isUpdating}>

@@ -10,6 +10,8 @@ import { useNavigate } from 'react-router-dom';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Input } from "@/components/ui/input";
 import { Skeleton } from "@/components/ui/skeleton";
+import { DatePicker } from '@/components/DatePicker'; // Importar o DatePicker
+import { format, startOfDay, endOfDay } from 'date-fns'; // Importar funções de data
 
 interface OrderItem {
   id: string;
@@ -18,7 +20,7 @@ interface OrderItem {
   quantity: number;
   price: number;
   image?: string;
-  description?: string; // Adicionar descrição aqui
+  description?: string;
 }
 
 interface Order {
@@ -39,11 +41,13 @@ const FinancialControlPage = () => {
   const [orders, setOrders] = useState<Order[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [searchTerm, setSearchTerm] = useState('');
+  const [startDate, setStartDate] = useState<Date | undefined>(undefined);
+  const [endDate, setEndDate] = useState<Date | undefined>(undefined);
   const navigate = useNavigate();
 
   const fetchOrders = async () => {
     setIsLoading(true);
-    const { data, error } = await supabase
+    let query = supabase
       .from('orders')
       .select(`
         *,
@@ -52,6 +56,15 @@ const FinancialControlPage = () => {
         )
       `)
       .order('created_at', { ascending: false });
+
+    if (startDate) {
+      query = query.gte('created_at', format(startOfDay(startDate), "yyyy-MM-dd'T'HH:mm:ss.SSSxxx"));
+    }
+    if (endDate) {
+      query = query.lte('created_at', format(endOfDay(endDate), "yyyy-MM-dd'T'HH:mm:ss.SSSxxx"));
+    }
+
+    const { data, error } = await query;
 
     if (error) {
       console.error("Erro ao buscar pedidos:", error);
@@ -66,7 +79,7 @@ const FinancialControlPage = () => {
 
   useEffect(() => {
     fetchOrders();
-  }, []);
+  }, [startDate, endDate]); // Refetch orders when dates change
 
   const handleStatusChange = (orderId: string, newStatus: Order['status']) => {
     setOrders(prevOrders =>
@@ -104,13 +117,25 @@ const FinancialControlPage = () => {
         </Button>
       </div>
 
-      <div className="mb-6">
+      <div className="mb-6 flex flex-col md:flex-row gap-4">
         <Input
           type="text"
           placeholder="Buscar por nome, telefone, ID do pedido ou item..."
           value={searchTerm}
           onChange={(e) => setSearchTerm(e.target.value)}
-          className="max-w-full"
+          className="flex-1"
+        />
+        <DatePicker
+          date={startDate}
+          setDate={setStartDate}
+          placeholder="Data Inicial"
+          className="w-full md:w-auto"
+        />
+        <DatePicker
+          date={endDate}
+          setDate={setEndDate}
+          placeholder="Data Final"
+          className="w-full md:w-auto"
         />
       </div>
 
