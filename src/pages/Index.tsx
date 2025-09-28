@@ -39,7 +39,7 @@ const pizzaMenu = [
     name: "Pizza Quatro Queijos",
     description: "Molho de tomate, mussarela, provolone, parmesão e gorgonzola.",
     price: 60.00,
-    image: "https://images.unsplash.com/photo-1593560708920-61dd98c46a47?q=80&w=1935&auto=format&fit=crop&ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D",
+    image: "https://images.unsplash.com/photo-1617470710607-f40121517c86?q=80&w=2070&auto=format&fit=crop&ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D",
   },
   {
     id: "6",
@@ -53,14 +53,14 @@ const pizzaMenu = [
     name: "Pizza Baiana",
     description: "Molho de tomate, mussarela, calabresa moída, pimenta e cebola.",
     price: 53.00,
-    image: "https://images.unsplash.com/photo-1593560708920-61dd98c46a47?q=80&w=1935&auto=format&fit=crop&ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D",
+    image: "https://images.unsplash.com/photo-1590947132387-d89e1c6b7021?q=80&w=2070&auto=format&fit=crop&ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D", // Imagem de pizza com pimenta
   },
   {
     id: "8",
     name: "Pizza Atum",
     description: "Molho de tomate, mussarela, atum sólido e cebola.",
     price: 56.00,
-    image: "https://images.unsplash.com/photo-1593560708920-61dd98c46a47?q=80&w=1935&auto=format&fit=crop&ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D",
+    image: "https://images.unsplash.com/photo-1513104890138-7c749659a591?q=80&w=2070&auto=format&fit=crop&ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D", // Imagem de pizza genérica diferente
   },
 ];
 
@@ -75,19 +75,19 @@ const drinkMenu = [
     id: "d2",
     name: "Guaraná Antarctica Lata",
     price: 5.50,
-    image: "https://images.unsplash.com/photo-1625861000000-000000000000?q=80&w=1974&auto=format&fit=crop&ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D",
+    image: "https://images.unsplash.com/photo-1543253687-f1a119675329?q=80&w=1974&auto=format&fit=crop&ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D", // Imagem de lata de refrigerante verde
   },
   {
     id: "d3",
     name: "Água Mineral sem Gás",
     price: 4.00,
-    image: "https://images.unsplash.com/photo-1593560708920-61dd98c46a47?q=80&w=1935&auto=format&fit=crop&ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D",
+    image: "https://images.unsplash.com/photo-1546484396-fb322f52d167?q=80&w=1974&auto=format&fit=crop&ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D", // Imagem de garrafa de água
   },
   {
     id: "d4",
     name: "Cerveja Long Neck",
     price: 12.00,
-    image: "https://images.unsplash.com/photo-1593560708920-61dd98c46a47?q=80&w=1935&auto=format&fit=crop&ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D",
+    image: "https://images.unsplash.com/photo-1589156191108-e7b577970214?q=80&w=1974&auto=format&fit=crop&ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D", // Imagem de garrafa de cerveja long neck
   },
 ];
 
