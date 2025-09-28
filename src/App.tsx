@@ -6,7 +6,8 @@ import { BrowserRouter, Routes, Route } from "react-router-dom";
 import Index from "./pages/Index";
 import NotFound from "./pages/NotFound";
 import CheckoutPage from "./pages/CheckoutPage";
-import FinancialControlPage from "./pages/FinancialControlPage"; // Importar a nova página
+import FinancialControlPage from "./pages/FinancialControlPage";
+import PasswordProtectedRoute from "./components/PasswordProtectedRoute"; // Importar o novo componente
 import { CartProvider } from "@/context/CartContext";
 
 const queryClient = new QueryClient();
@@ -21,7 +22,15 @@ const App = () => (
           <Routes>
             <Route path="/" element={<Index />} />
             <Route path="/checkout" element={<CheckoutPage />} />
-            <Route path="/financial-control" element={<FinancialControlPage />} /> {/* Nova rota */}
+            {/* Proteger a rota de controle financeiro com senha */}
+            <Route
+              path="/financial-control"
+              element={
+                <PasswordProtectedRoute>
+                  <FinancialControlPage />
+                </PasswordProtectedRoute>
+              }
+            />
             {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
             <Route path="*" element={<NotFound />} />
           </Routes>
