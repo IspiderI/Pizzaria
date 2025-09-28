@@ -21,7 +21,7 @@ const SidebarMenu = ({ onNavigate }: SidebarMenuProps) => {
   return (
     <Sheet open={isOpen} onOpenChange={setIsOpen}>
       <SheetTrigger asChild>
-        <Button variant="ghost" size="icon"> {/* Removido 'lg:hidden' para que o menu seja sempre visível */}
+        <Button variant="ghost" size="icon">
           <Menu className="h-6 w-6" />
           <span className="sr-only">Abrir menu</span>
         </Button>
@@ -35,8 +35,11 @@ const SidebarMenu = ({ onNavigate }: SidebarMenuProps) => {
           <Button variant="ghost" className="justify-start" onClick={() => handleNavigationClick("promotions-section")}>
             Promoções
           </Button>
-          <Button variant="ghost" className="justify-start" onClick={() => handleNavigationClick("pizzas-section")}>
-            Pizzas
+          <Button variant="ghost" className="justify-start" onClick={() => handleNavigationClick("traditional-pizzas-section")}>
+            Pizzas Tradicionais
+          </Button>
+          <Button variant="ghost" className="justify-start" onClick={() => handleNavigationClick("special-pizzas-section")}>
+            Pizzas Especiais
           </Button>
           <Button variant="ghost" className="justify-start" onClick={() => handleNavigationClick("drinks-section")}>
             Bebidas
