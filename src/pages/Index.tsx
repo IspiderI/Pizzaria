@@ -2,7 +2,7 @@
 
 import { MadeWithDyad } from "@/components/made-with-dyad";
 import MenuItem from "@/components/MenuItem";
-import DrinkItem from "@/components/DrinkItem"; // Import the new DrinkItem component
+import DrinkItem from "@/components/DrinkItem";
 import CartSheet from "@/components/CartSheet";
 
 const pizzaMenu = [
@@ -53,14 +53,14 @@ const pizzaMenu = [
     name: "Pizza Baiana",
     description: "Molho de tomate, mussarela, calabresa moída, pimenta e cebola.",
     price: 53.00,
-    image: "https://images.unsplash.com/photo-1590947132387-d89e1c6b7021?q=80&w=2070&auto=format&fit=crop&ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D", // Imagem de pizza com pimenta
+    image: "https://images.unsplash.com/photo-1590947132387-d89e1c6b7021?q=80&w=2070&auto=format&fit=crop&ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D",
   },
   {
     id: "8",
     name: "Pizza Atum",
     description: "Molho de tomate, mussarela, atum sólido e cebola.",
     price: 56.00,
-    image: "https://images.unsplash.com/photo-1513104890138-7c749659a591?q=80&w=2070&auto=format&fit=crop&ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D", // Imagem de pizza genérica diferente
+    image: "https://images.unsplash.com/photo-1513104890138-7c749659a591?q=80&w=2070&auto=format&fit=crop&ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D",
   },
 ];
 
@@ -75,19 +75,36 @@ const drinkMenu = [
     id: "d2",
     name: "Guaraná Antarctica Lata",
     price: 5.50,
-    image: "https://images.unsplash.com/photo-1543253687-f1a119675329?q=80&w=1974&auto=format&fit=crop&ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D", // Imagem de lata de refrigerante verde
+    image: "https://images.unsplash.com/photo-1543253687-f1a119675329?q=80&w=1974&auto=format&fit=crop&ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D",
   },
   {
     id: "d3",
     name: "Água Mineral sem Gás",
     price: 4.00,
-    image: "https://images.unsplash.com/photo-1546484396-fb322f52d167?q=80&w=1974&auto=format&fit=crop&ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D", // Imagem de garrafa de água
+    image: "https://images.unsplash.com/photo-1546484396-fb322f52d167?q=80&w=1974&auto=format&fit=crop&ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D",
   },
   {
     id: "d4",
     name: "Cerveja Long Neck",
     price: 12.00,
-    image: "https://images.unsplash.com/photo-1589156191108-e7b577970214?q=80&w=1974&auto=format&fit=crop&ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D", // Imagem de garrafa de cerveja long neck
+    image: "https://images.unsplash.com/photo-1589156191108-e7b577970214?q=80&w=1974&auto=format&fit=crop&ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D",
+  },
+];
+
+const promotionsMenu = [
+  {
+    id: "p1",
+    name: "Combo Família",
+    description: "1 Pizza Grande (qualquer sabor) + Coca-Cola 2L por R$ 75.00",
+    price: 75.00,
+    image: "https://images.unsplash.com/photo-1513104890138-7c749659a591?q=80&w=2070&auto=format&fit=crop&ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D", // Imagem de combo pizza + refri
+  },
+  {
+    id: "p2",
+    name: "Pizza do Dia",
+    description: "Sabor especial do dia com 20% de desconto! Consulte o sabor.",
+    price: 48.00,
+    image: "https://images.unsplash.com/photo-1593560708920-61dd98c46a47?q=80&w=1935&auto=format&fit=crop&ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D", // Imagem de pizza em destaque
   },
 ];
 
@@ -103,6 +120,22 @@ const Index = () => {
 
       <main className="container mx-auto p-4 py-8">
         <h2 className="text-4xl font-extrabold text-center mb-10 text-foreground">Nosso Cardápio Delicioso</h2>
+
+        <section className="mb-12">
+          <h3 className="text-3xl font-bold text-center mb-8 text-foreground">Promoções</h3>
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+            {promotionsMenu.map((promo) => (
+              <MenuItem
+                key={promo.id}
+                id={promo.id}
+                name={promo.name}
+                description={promo.description}
+                price={promo.price}
+                image={promo.image}
+              />
+            ))}
+          </div>
+        </section>
 
         <section className="mb-12">
           <h3 className="text-3xl font-bold text-center mb-8 text-foreground">Pizzas</h3>
