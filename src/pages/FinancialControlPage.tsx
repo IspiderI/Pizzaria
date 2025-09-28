@@ -18,6 +18,7 @@ interface OrderItem {
   quantity: number;
   price: number;
   image?: string;
+  description?: string; // Adicionar descrição aqui
 }
 
 interface Order {
@@ -47,7 +48,7 @@ const FinancialControlPage = () => {
       .select(`
         *,
         order_items (
-          id, item_id, name, selected_size, quantity, price, image
+          id, item_id, name, selected_size, quantity, price, image, description
         )
       `)
       .order('created_at', { ascending: false });

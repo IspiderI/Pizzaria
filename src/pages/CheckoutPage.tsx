@@ -17,7 +17,7 @@ import { supabase } from '@/integrations/supabase/client';
 const CheckoutPage = () => {
   const { cartItems, getTotalPrice, clearCart } = useCart();
   const navigate = useNavigate();
-  const [customerName, setCustomerName] = useState(''); // Removido user?.user_metadata?.first_name
+  const [customerName, setCustomerName] = useState('');
   const [customerPhone, setCustomerPhone] = useState('');
   const [deliveryOption, setDeliveryOption] = useState<'delivery' | 'pickup'>('delivery');
   const [customerStreet, setCustomerStreet] = useState('');
@@ -54,7 +54,7 @@ const CheckoutPage = () => {
       const { data: orderData, error: orderError } = await supabase
         .from('orders')
         .insert({
-          user_id: null, // user_id será sempre nulo sem login
+          user_id: null,
           customer_name: customerName,
           customer_phone: customerPhone,
           delivery_option: deliveryOption,
@@ -71,7 +71,7 @@ const CheckoutPage = () => {
         throw orderError;
       }
 
-      // 2. Salvar os itens do pedido
+      // 2. Salvar os itens do pedido, incluindo a descrição
       const orderItemsToInsert = cartItems.map(item => ({
         order_id: orderData.id,
         item_id: item.id,
@@ -80,6 +80,7 @@ const CheckoutPage = () => {
         quantity: item.quantity,
         price: item.price,
         image: item.image,
+        description: item.description, // Adicionar a descrição aqui
       }));
 
       const { error: orderItemsError } = await supabase
@@ -106,6 +107,9 @@ const CheckoutPage = () => {
       orderDetails += `*Itens do Pedido:*\n`;
       cartItems.forEach((item) => {
         orderDetails += `- ${item.quantity}x ${item.name} ${item.selectedSize ? `(${item.selectedSize})` : ''} (R$ ${(item.price * item.quantity).toFixed(2)})\n`;
+        if (item.description) {
+          orderDetails += `  _Ingredientes: ${item.description}_\n`;
+        }
       });
       orderDetails += `\n*Total:* R$ ${getTotalPrice().toFixed(2)}\n`;
       orderDetails += `*Forma de Pagamento:* ${paymentMethod === 'cash' ? 'Dinheiro' : paymentMethod === 'credit_card' ? 'Cartão de Crédito' : 'Cartão de Débito'}\n`;

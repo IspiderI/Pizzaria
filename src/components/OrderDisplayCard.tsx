@@ -20,6 +20,7 @@ interface OrderItem {
   quantity: number;
   price: number;
   image?: string;
+  description?: string; // Adicionar descrição aqui
 }
 
 interface Order {
@@ -175,9 +176,16 @@ const OrderDisplayCard = ({ order, onStatusChange }: OrderDisplayCardProps) => {
           <h4 className="font-semibold mb-2">Itens:</h4>
           <ul className="space-y-1 text-sm">
             {order.order_items.map((item) => (
-              <li key={item.id} className="flex justify-between">
-                <span>{item.quantity}x {item.name} {item.selected_size && `(${item.selected_size})`}</span>
-                <span>R$ ${(item.price * item.quantity).toFixed(2)}</span>
+              <li key={item.id} className="flex flex-col"> {/* Alterado para flex-col para a descrição */}
+                <div className="flex justify-between">
+                  <span>{item.quantity}x {item.name} {item.selected_size && `(${item.selected_size})`}</span>
+                  <span>R$ ${(item.price * item.quantity).toFixed(2)}</span>
+                </div>
+                {item.description && (
+                  <p className="text-xs text-muted-foreground italic ml-4">
+                    Ingredientes: {item.description}
+                  </p>
+                )}
               </li>
             ))}
           </ul>
