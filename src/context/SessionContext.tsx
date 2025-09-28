@@ -21,39 +21,46 @@ export const SessionContextProvider = ({ children }: { children: ReactNode }) =>
   useEffect(() => {
     const getSession = async () => {
       console.log("SessionContext: Iniciando getSession...");
-      const { data: { session: currentSession }, error } = await supabase.auth.getSession();
-      
-      if (error) {
-        console.error("SessionContext: Erro ao obter sessão:", error);
-        toast.error("Erro ao carregar sessão.");
-        setIsLoading(false); // Garante que isLoading seja false mesmo em caso de erro
-        return; // Sai da função em caso de erro
-      }
-      
-      console.log("SessionContext: Resultado de getSession - currentSession:", currentSession ? "presente" : "ausente");
-      setSession(currentSession);
+      try {
+        const { data, error } = await supabase.auth.getSession();
+        
+        console.log("SessionContext: Resultado de supabase.auth.getSession() -> data:", data, "error:", error);
 
-      if (currentSession) {
-        console.log("SessionContext: Sessão encontrada, buscando perfil para user ID:", currentSession.user.id);
-        const { data: profileData, error: profileError } = await supabase
-          .from('profiles')
-          .select('role')
-          .eq('id', currentSession.user.id)
-          .single();
-
-        if (profileError && profileError.code !== 'PGRST116') { // PGRST116 significa 'no rows found'
-          console.error("SessionContext: Erro ao buscar papel do usuário:", profileError);
-          toast.error("Erro ao carregar perfil do usuário.");
+        if (error) {
+          console.error("SessionContext: Erro ao obter sessão:", error);
+          toast.error("Erro ao carregar sessão.");
+          return; // Sai da função em caso de erro
         }
-        const userWithRole = { ...currentSession.user, role: profileData?.role || 'user' };
-        setUser(userWithRole);
-        console.log("SessionContext: Usuário com papel:", userWithRole);
-      } else {
-        setUser(null);
-        console.log("SessionContext: Nenhuma sessão ativa.");
+        
+        const currentSession = data.session;
+        setSession(currentSession);
+
+        if (currentSession) {
+          console.log("SessionContext: Sessão encontrada, buscando perfil para user ID:", currentSession.user.id);
+          const { data: profileData, error: profileError } = await supabase
+            .from('profiles')
+            .select('role')
+            .eq('id', currentSession.user.id)
+            .single();
+
+          if (profileError && profileError.code !== 'PGRST116') { // PGRST116 significa 'no rows found'
+            console.error("SessionContext: Erro ao buscar papel do usuário:", profileError);
+            toast.error("Erro ao carregar perfil do usuário.");
+          }
+          const userWithRole = { ...currentSession.user, role: profileData?.role || 'user' };
+          setUser(userWithRole);
+          console.log("SessionContext: Usuário com papel:", userWithRole);
+        } else {
+          setUser(null);
+          console.log("SessionContext: Nenhuma sessão ativa.");
+        }
+      } catch (e) {
+        console.error("SessionContext: Erro inesperado em getSession:", e);
+        toast.error("Erro inesperado ao carregar sessão.");
+      } finally {
+        setIsLoading(false);
+        console.log("SessionContext: getSession concluído, isLoading:", false);
       }
-      setIsLoading(false);
-      console.log("SessionContext: getSession concluído, isLoading:", false);
     };
 
     getSession();
