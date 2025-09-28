@@ -15,18 +15,28 @@ const AuthGuard = ({ children, adminOnly = false }: AuthGuardProps) => {
   const navigate = useNavigate();
 
   useEffect(() => {
-    if (isLoading) return;
+    console.log("AuthGuard: isLoading:", isLoading, "session:", !!session, "user role:", user?.role, "adminOnly:", adminOnly);
+
+    if (isLoading) {
+      console.log("AuthGuard: Ainda carregando sessão...");
+      return;
+    }
 
     if (!session) {
+      console.log("AuthGuard: Nenhuma sessão encontrada, redirecionando para login.");
       toast.error("Você precisa estar logado para acessar esta página.");
       navigate('/login');
     } else if (adminOnly && user?.role !== 'admin') {
+      console.log("AuthGuard: Usuário não é admin, redirecionando para home.");
       toast.error("Você não tem permissão para acessar esta área.");
       navigate('/'); // Redireciona para a home ou outra página
+    } else {
+      console.log("AuthGuard: Acesso permitido.");
     }
   }, [session, user, isLoading, navigate, adminOnly]);
 
   if (isLoading || !session || (adminOnly && user?.role !== 'admin')) {
+    console.log("AuthGuard: Renderizando mensagem de carregamento/verificação.");
     return (
       <div className="min-h-screen flex items-center justify-center">
         <p>Carregando ou verificando permissões...</p>
@@ -34,6 +44,7 @@ const AuthGuard = ({ children, adminOnly = false }: AuthGuardProps) => {
     );
   }
 
+  console.log("AuthGuard: Renderizando children.");
   return <>{children}</>;
 };
 
