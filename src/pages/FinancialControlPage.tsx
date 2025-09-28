@@ -114,6 +114,8 @@ const FinancialControlPage = () => {
       <div className="mb-6 p-4 bg-card rounded-lg shadow-sm">
         <h2 className="text-xl font-semibold mb-2">Resumo Financeiro</h2>
         <p className="text-lg">Total de Pedidos Concluídos: <span className="font-bold text-green-600">R$ {totalRevenue.toFixed(2)}</span></p>
+        <p className="text-lg">Pedidos Pendentes: <span className="font-bold text-yellow-600">{pendingOrders.length}</span></p>
+        <p className="text-lg">Pedidos Cancelados: <span className="font-bold text-red-600">{cancelledOrders.length}</span></p>
       </div>
 
       <Tabs defaultValue="pending" className="w-full">
