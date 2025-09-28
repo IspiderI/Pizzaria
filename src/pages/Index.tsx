@@ -1,11 +1,11 @@
 "use client";
 
-import React, { useState } from 'react'; // Import useState
+import React, { useState } from 'react';
 import { MadeWithDyad } from "@/components/made-with-dyad";
 import MenuItem from "@/components/MenuItem";
 import DrinkItem from "@/components/DrinkItem";
 import CartSheet from "@/components/CartSheet";
-import { Input } from "@/components/ui/input"; // Import Input component
+import { Input } from "@/components/ui/input";
 
 const pizzaMenu = [
   {
@@ -63,6 +63,160 @@ const pizzaMenu = [
     description: "Molho de tomate, mussarela, atum sólido e cebola.",
     price: 56.00,
     image: "https://images.unsplash.com/photo-1513104890138-7c749659a591?q=80&w=2070&auto=format&fit=crop&ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D",
+  },
+  {
+    id: "9",
+    name: "Pizza Bacon",
+    description: "Molho de tomate, mussarela e fatias crocantes de bacon.",
+    price: 54.00,
+    image: "https://images.unsplash.com/photo-1565299624946-b28f40a04229?q=80&w=1980&auto=format&fit=crop&ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D",
+  },
+  {
+    id: "10",
+    name: "Pizza Brócolis com Bacon",
+    description: "Molho de tomate, mussarela, brócolis e bacon.",
+    price: 57.00,
+    image: "https://images.unsplash.com/photo-1593560708920-61dd98c46a47?q=80&w=1935&auto=format&fit=crop&ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D",
+  },
+  {
+    id: "11",
+    name: "Pizza Vegetariana",
+    description: "Molho de tomate, mussarela, pimentão, cebola, azeitona e champignon.",
+    price: 55.00,
+    image: "https://images.unsplash.com/photo-1593560708920-61dd98c46a47?q=80&w=1935&auto=format&fit=crop&ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D",
+  },
+  {
+    id: "12",
+    name: "Pizza Rúcula com Tomate Seco",
+    description: "Molho de tomate, mussarela, rúcula fresca e tomate seco.",
+    price: 59.00,
+    image: "https://images.unsplash.com/photo-1593560708920-61dd98c46a47?q=80&w=1935&auto=format&fit=crop&ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D",
+  },
+  {
+    id: "13",
+    name: "Pizza Camarão",
+    description: "Molho de tomate, mussarela e camarões selecionados.",
+    price: 70.00,
+    image: "https://images.unsplash.com/photo-1593560708920-61dd98c46a47?q=80&w=1935&auto=format&fit=crop&ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D",
+  },
+  {
+    id: "14",
+    name: "Pizza Strogonoff de Carne",
+    description: "Molho de tomate, mussarela, strogonoff de carne e batata palha.",
+    price: 62.00,
+    image: "https://images.unsplash.com/photo-1593560708920-61dd98c46a47?q=80&w=1935&auto=format&fit=crop&ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D",
+  },
+  {
+    id: "15",
+    name: "Pizza Strogonoff de Frango",
+    description: "Molho de tomate, mussarela, strogonoff de frango e batata palha.",
+    price: 60.00,
+    image: "https://images.unsplash.com/photo-1593560708920-61dd98c46a47?q=80&w=1935&auto=format&fit=crop&ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D",
+  },
+  {
+    id: "16",
+    name: "Pizza Romeu e Julieta",
+    description: "Mussarela, goiabada e queijo catupiry.",
+    price: 50.00,
+    image: "https://images.unsplash.com/photo-1593560708920-61dd98c46a47?q=80&w=1935&auto=format&fit=crop&ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D",
+  },
+  {
+    id: "17",
+    name: "Pizza Chocolate com Morango",
+    description: "Chocolate ao leite e morangos frescos.",
+    price: 58.00,
+    image: "https://images.unsplash.com/photo-1593560708920-61dd98c46a47?q=80&w=1935&auto=format&fit=crop&ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D",
+  },
+  {
+    id: "18",
+    name: "Pizza Banana com Canela",
+    description: "Mussarela, banana fatiada, açúcar e canela.",
+    price: 48.00,
+    image: "https://images.unsplash.com/photo-1593560708920-61dd98c46a47?q=80&w=1935&auto=format&fit=crop&ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D",
+  },
+  {
+    id: "19",
+    name: "Pizza Doce de Leite com Coco",
+    description: "Doce de leite cremoso e coco ralado.",
+    price: 52.00,
+    image: "https://images.unsplash.com/photo-1593560708920-61dd98c46a47?q=80&w=1935&auto=format&fit=crop&ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D",
+  },
+  {
+    id: "20",
+    name: "Pizza Mexicana",
+    description: "Molho de tomate, mussarela, carne moída, pimentão, cebola e pimenta jalapeño.",
+    price: 63.00,
+    image: "https://images.unsplash.com/photo-1593560708920-61dd98c46a47?q=80&w=1935&auto=format&fit=crop&ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D",
+  },
+  {
+    id: "21",
+    name: "Pizza Siciliana",
+    description: "Molho de tomate, mussarela, champignon, bacon e azeitonas.",
+    price: 57.00,
+    image: "https://images.unsplash.com/photo-1593560708920-61dd98c46a47?q=80&w=1935&auto=format&fit=crop&ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D",
+  },
+  {
+    id: "22",
+    name: "Pizza Americana",
+    description: "Molho de tomate, mussarela, presunto, bacon e ovos.",
+    price: 59.00,
+    image: "https://images.unsplash.com/photo-1593560708920-61dd98c46a47?q=80&w=1935&auto=format&fit=crop&ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D",
+  },
+  {
+    id: "23",
+    name: "Pizza Carbonara",
+    description: "Molho branco, mussarela, bacon, ovos e parmesão.",
+    price: 61.00,
+    image: "https://images.unsplash.com/photo-1593560708920-61dd98c46a47?q=80&w=1935&auto=format&fit=crop&ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D",
+  },
+  {
+    id: "24",
+    name: "Pizza Peito de Peru com Cream Cheese",
+    description: "Molho de tomate, mussarela, peito de peru e cream cheese.",
+    price: 60.00,
+    image: "https://images.unsplash.com/photo-1593560708920-61dd98c46a47?q=80&w=1935&auto=format&fit=crop&ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D",
+  },
+  {
+    id: "25",
+    name: "Pizza Alho e Óleo",
+    description: "Molho de tomate, mussarela, alho frito e azeite.",
+    price: 48.00,
+    image: "https://images.unsplash.com/photo-1593560708920-61dd98c46a47?q=80&w=1935&auto=format&fit=crop&ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D",
+  },
+  {
+    id: "26",
+    name: "Pizza Escarola",
+    description: "Molho de tomate, mussarela, escarola refogada e bacon.",
+    price: 54.00,
+    image: "https://images.unsplash.com/photo-1593560708920-61dd98c46a47?q=80&w=1935&auto=format&fit=crop&ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D",
+  },
+  {
+    id: "27",
+    name: "Pizza Palmito",
+    description: "Molho de tomate, mussarela e palmito picado.",
+    price: 56.00,
+    image: "https://images.unsplash.com/photo-1593560708920-61dd98c46a47?q=80&w=1935&auto=format&fit=crop&ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D",
+  },
+  {
+    id: "28",
+    name: "Pizza Tomate Seco com Manjericão",
+    description: "Molho de tomate, mussarela, tomate seco e manjericão fresco.",
+    price: 58.00,
+    image: "https://images.unsplash.com/photo-1593560708920-61dd98c46a47?q=80&w=1935&auto=format&fit=crop&ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D",
+  },
+  {
+    id: "29",
+    name: "Pizza Milho com Bacon",
+    description: "Molho de tomate, mussarela, milho e bacon crocante.",
+    price: 55.00,
+    image: "https://images.unsplash.com/photo-1593560708920-61dd98c46a47?q=80&w=1935&auto=format&fit=crop&ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D",
+  },
+  {
+    id: "30",
+    name: "Pizza Filé Mignon com Cheddar",
+    description: "Molho de tomate, mussarela, tiras de filé mignon e cheddar cremoso.",
+    price: 75.00,
+    image: "https://images.unsplash.com/photo-1593560708920-61dd98c46a47?q=80&w=1935&auto=format&fit=crop&ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D",
   },
 ];
 
