@@ -3,7 +3,7 @@
 import React, { createContext, useContext, useState, useEffect, ReactNode } from 'react';
 import { Session, User } from '@supabase/supabase-js';
 import { supabase } from '@/integrations/supabase/client';
-import { toast } from 'sonner';
+import { toast } from 'sonner'; // Correção aqui
 
 interface SessionContextType {
   session: Session | null;
@@ -29,7 +29,7 @@ export const SessionContextProvider = ({ children }: { children: ReactNode }) =>
         if (error) {
           console.error("SessionContext: Erro ao obter sessão:", error);
           toast.error("Erro ao carregar sessão.");
-          return; // Sai da função em caso de erro
+          return; 
         }
         
         const currentSession = data.session;
@@ -37,17 +37,30 @@ export const SessionContextProvider = ({ children }: { children: ReactNode }) =>
 
         if (currentSession) {
           console.log("SessionContext: Sessão encontrada, buscando perfil para user ID:", currentSession.user.id);
-          const { data: profileData, error: profileError } = await supabase
-            .from('profiles')
-            .select('role')
-            .eq('id', currentSession.user.id)
-            .single();
+          let userRole = 'user'; // Default role
+          try {
+            const { data: profileData, error: profileError } = await supabase
+              .from('profiles')
+              .select('role')
+              .eq('id', currentSession.user.id)
+              .single();
 
-          if (profileError && profileError.code !== 'PGRST116') { // PGRST116 significa 'no rows found'
-            console.error("SessionContext: Erro ao buscar papel do usuário:", profileError);
-            toast.error("Erro ao carregar perfil do usuário.");
+            if (profileError) {
+              if (profileError.code === 'PGRST116') { // No rows found
+                console.warn("SessionContext: Perfil não encontrado para o usuário. Usando papel padrão 'user'.", currentSession.user.id);
+              } else {
+                console.error("SessionContext: Erro ao buscar papel do usuário:", profileError);
+                toast.error("Erro ao carregar perfil do usuário.");
+              }
+            } else {
+              userRole = profileData?.role || 'user';
+              console.log("SessionContext: Profile data fetched:", profileData);
+            }
+          } catch (e) {
+            console.error("SessionContext: Erro inesperado ao buscar perfil:", e);
+            toast.error("Erro inesperado ao carregar perfil do usuário.");
           }
-          const userWithRole = { ...currentSession.user, role: profileData?.role || 'user' };
+          const userWithRole = { ...currentSession.user, role: userRole };
           setUser(userWithRole);
           console.log("SessionContext: Usuário com papel:", userWithRole);
         } else {
@@ -68,28 +81,47 @@ export const SessionContextProvider = ({ children }: { children: ReactNode }) =>
     const { data: { subscription } } = supabase.auth.onAuthStateChange(
       async (event, currentSession) => {
         console.log("SessionContext: onAuthStateChange event:", event, "session:", currentSession ? "presente" : "ausente");
-        setSession(currentSession);
-        if (currentSession) {
-          console.log("SessionContext: onAuthStateChange - Sessão encontrada, buscando perfil para user ID:", currentSession.user.id);
-          const { data: profileData, error: profileError } = await supabase
-            .from('profiles')
-            .select('role')
-            .eq('id', currentSession.user.id)
-            .single();
+        try { // Wrap the entire callback content in try-catch
+          setSession(currentSession);
+          let userRole = 'user'; // Default role
+          if (currentSession) {
+            console.log("SessionContext: onAuthStateChange - Sessão encontrada, buscando perfil para user ID:", currentSession.user.id);
+            try {
+              const { data: profileData, error: profileError } = await supabase
+                .from('profiles')
+                .select('role')
+                .eq('id', currentSession.user.id)
+                .single();
 
-          if (profileError && profileError.code !== 'PGRST116') {
-            console.error("SessionContext: onAuthStateChange - Erro ao buscar papel do usuário:", profileError);
-            toast.error("Erro ao carregar perfil do usuário.");
+              if (profileError) {
+                if (profileError.code === 'PGRST116') { // No rows found
+                  console.warn("SessionContext: onAuthStateChange - Perfil não encontrado para o usuário. Usando papel padrão 'user'.", currentSession.user.id);
+                } else {
+                  console.error("SessionContext: onAuthStateChange - Erro ao buscar papel do usuário:", profileError);
+                  toast.error("Erro ao carregar perfil do usuário.");
+                }
+              } else {
+                userRole = profileData?.role || 'user';
+                console.log("SessionContext: onAuthStateChange - Profile data fetched:", profileData);
+              }
+            } catch (e) {
+              console.error("SessionContext: onAuthStateChange - Erro inesperado ao buscar perfil:", e);
+              toast.error("Erro inesperado ao carregar perfil do usuário.");
+            }
+            const userWithRole = { ...currentSession.user, role: userRole };
+            setUser(userWithRole);
+            console.log("SessionContext: onAuthStateChange - Usuário com papel:", userWithRole);
+          } else {
+            setUser(null);
+            console.log("SessionContext: onAuthStateChange - Nenhuma sessão ativa.");
           }
-          const userWithRole = { ...currentSession.user, role: profileData?.role || 'user' };
-          setUser(userWithRole);
-          console.log("SessionContext: onAuthStateChange - Usuário com papel:", userWithRole);
-        } else {
-          setUser(null);
-          console.log("SessionContext: onAuthStateChange - Nenhuma sessão ativa.");
+        } catch (e) {
+          console.error("SessionContext: Erro inesperado no onAuthStateChange callback:", e);
+          toast.error("Erro inesperado no processo de autenticação.");
+        } finally { // Ensure isLoading is set to false here
+          setIsLoading(false);
+          console.log("SessionContext: onAuthStateChange concluído, isLoading:", false);
         }
-        setIsLoading(false);
-        console.log("SessionContext: onAuthStateChange concluído, isLoading:", false);
       }
     );
 
