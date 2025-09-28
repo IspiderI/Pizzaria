@@ -22,11 +22,17 @@ export const SessionContextProvider = ({ children }: { children: ReactNode }) =>
     const getSession = async () => {
       console.log("SessionContext: Iniciando getSession...");
       const { data: { session: currentSession }, error } = await supabase.auth.getSession();
+      
       if (error) {
         console.error("SessionContext: Erro ao obter sessão:", error);
         toast.error("Erro ao carregar sessão.");
+        setIsLoading(false); // Garante que isLoading seja false mesmo em caso de erro
+        return; // Sai da função em caso de erro
       }
+      
+      console.log("SessionContext: Resultado de getSession - currentSession:", currentSession ? "presente" : "ausente");
       setSession(currentSession);
+
       if (currentSession) {
         console.log("SessionContext: Sessão encontrada, buscando perfil para user ID:", currentSession.user.id);
         const { data: profileData, error: profileError } = await supabase
@@ -35,7 +41,7 @@ export const SessionContextProvider = ({ children }: { children: ReactNode }) =>
           .eq('id', currentSession.user.id)
           .single();
 
-        if (profileError && profileError.code !== 'PGRST116') { // PGRST116 means no rows found
+        if (profileError && profileError.code !== 'PGRST116') { // PGRST116 significa 'no rows found'
           console.error("SessionContext: Erro ao buscar papel do usuário:", profileError);
           toast.error("Erro ao carregar perfil do usuário.");
         }
@@ -54,7 +60,7 @@ export const SessionContextProvider = ({ children }: { children: ReactNode }) =>
 
     const { data: { subscription } } = supabase.auth.onAuthStateChange(
       async (event, currentSession) => {
-        console.log("SessionContext: onAuthStateChange event:", event, "session:", currentSession);
+        console.log("SessionContext: onAuthStateChange event:", event, "session:", currentSession ? "presente" : "ausente");
         setSession(currentSession);
         if (currentSession) {
           console.log("SessionContext: onAuthStateChange - Sessão encontrada, buscando perfil para user ID:", currentSession.user.id);
