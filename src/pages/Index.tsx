@@ -1,16 +1,79 @@
-// Update this page (the content is just a fallback if you fail to update the page)
+"use client";
 
 import { MadeWithDyad } from "@/components/made-with-dyad";
+import MenuItem from "@/components/MenuItem";
+import CartSheet from "@/components/CartSheet";
+
+const pizzaMenu = [
+  {
+    id: "1",
+    name: "Pizza Margherita",
+    description: "Molho de tomate, mussarela e manjericão fresco.",
+    price: 45.00,
+    image: "https://images.unsplash.com/photo-1574126154517-d1e0d89ef098?q=80&w=2070&auto=format&fit=crop&ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D",
+  },
+  {
+    id: "2",
+    name: "Pizza Calabresa",
+    description: "Molho de tomate, mussarela, calabresa fatiada e cebola.",
+    price: 50.00,
+    image: "https://images.unsplash.com/photo-1628840042765-356c62f2f684?q=80&w=1974&auto=format&fit=crop&ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D",
+  },
+  {
+    id: "3",
+    name: "Pizza Frango com Catupiry",
+    description: "Molho de tomate, mussarela, frango desfiado e catupiry.",
+    price: 55.00,
+    image: "https://images.unsplash.com/photo-1594007654729-407edc19256f?q=80&w=2070&auto=format&fit=crop&ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D",
+  },
+  {
+    id: "4",
+    name: "Pizza Portuguesa",
+    description: "Molho de tomate, mussarela, presunto, ovos, cebola e azeitonas.",
+    price: 58.00,
+    image: "https://images.unsplash.com/photo-1565299624946-b28f40a04229?q=80&w=1980&auto=format&fit=crop&ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D",
+  },
+  {
+    id: "5",
+    name: "Pizza Quatro Queijos",
+    description: "Molho de tomate, mussarela, provolone, parmesão e gorgonzola.",
+    price: 60.00,
+    image: "https://images.unsplash.com/photo-1593560708920-61dd98c46a47?q=80&w=1935&auto=format&fit=crop&ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D",
+  },
+  {
+    id: "6",
+    name: "Pizza Pepperoni",
+    description: "Molho de tomate, mussarela e pepperoni.",
+    price: 52.00,
+    image: "https://images.unsplash.com/photo-1604382354936-07c5d9983bd3?q=80&w=2070&auto=format&fit=crop&ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D",
+  },
+];
 
 const Index = () => {
   return (
-    <div className="min-h-screen flex items-center justify-center bg-gray-100">
-      <div className="text-center">
-        <h1 className="text-4xl font-bold mb-4">Welcome to Your Blank App</h1>
-        <p className="text-xl text-gray-600">
-          Start building your amazing project here!
-        </p>
-      </div>
+    <div className="min-h-screen bg-gray-50 dark:bg-gray-900">
+      <header className="sticky top-0 z-40 w-full border-b bg-background/80 backdrop-blur-sm">
+        <div className="container flex h-16 items-center justify-between">
+          <h1 className="text-2xl font-bold text-primary">Pizzaria Dyad</h1>
+          <CartSheet />
+        </div>
+      </header>
+
+      <main className="container mx-auto p-4 py-8">
+        <h2 className="text-4xl font-extrabold text-center mb-10 text-foreground">Nosso Cardápio Delicioso</h2>
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+          {pizzaMenu.map((pizza) => (
+            <MenuItem
+              key={pizza.id}
+              id={pizza.id}
+              name={pizza.name}
+              description={pizza.description}
+              price={pizza.price}
+              image={pizza.image}
+            />
+          ))}
+        </div>
+      </main>
       <MadeWithDyad />
     </div>
   );
