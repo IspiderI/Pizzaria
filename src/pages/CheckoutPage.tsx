@@ -11,21 +11,25 @@ import { Separator } from "@/components/ui/separator";
 import { Link, useNavigate } from "react-router-dom";
 import { ArrowLeft, MessageSquare } from "lucide-react";
 import { toast } from "sonner";
-import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group"; // Import RadioGroup
+import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
+import { supabase } from '@/integrations/supabase/client';
+import { useSession } from '@/context/SessionContext';
 
 const CheckoutPage = () => {
   const { cartItems, getTotalPrice, clearCart } = useCart();
+  const { user } = useSession(); // Obter o usuário logado
   const navigate = useNavigate();
-  const [customerName, setCustomerName] = useState('');
+  const [customerName, setCustomerName] = useState(user?.user_metadata?.first_name || '');
   const [customerPhone, setCustomerPhone] = useState('');
-  const [deliveryOption, setDeliveryOption] = useState<'delivery' | 'pickup'>('delivery'); // Novo estado para opção de entrega
+  const [deliveryOption, setDeliveryOption] = useState<'delivery' | 'pickup'>('delivery');
   const [customerStreet, setCustomerStreet] = useState('');
   const [customerNumber, setCustomerNumber] = useState('');
   const [customerNeighborhood, setCustomerNeighborhood] = useState('');
   const [customerCity, setCustomerCity] = useState('');
   const [notes, setNotes] = useState('');
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
-  const handleSendOrder = () => {
+  const handleSendOrder = async () => {
     if (cartItems.length === 0) {
       toast.error("Seu carrinho está vazio. Adicione itens antes de finalizar.");
       return;
@@ -40,38 +44,88 @@ const CheckoutPage = () => {
       return;
     }
 
-    let orderDetails = `*Novo Pedido de Pizza!* 🍕\n\n`;
-    orderDetails += `*Cliente:* ${customerName}\n`;
-    orderDetails += `*Telefone:* ${customerPhone}\n`;
-    orderDetails += `*Opção:* ${deliveryOption === 'delivery' ? 'Entrega' : 'Retirada'}\n`;
+    setIsSubmitting(true);
 
-    if (deliveryOption === 'delivery') {
-      orderDetails += `*Endereço de Entrega:*\n`;
-      orderDetails += `  Rua: ${customerStreet}, Nº ${customerNumber}\n`;
-      orderDetails += `  Bairro: ${customerNeighborhood}\n`;
-      orderDetails += `  Cidade: ${customerCity}\n\n`;
-    } else {
-      orderDetails += `\n*Retirada no Local*\n\n`;
+    const deliveryAddress = deliveryOption === 'delivery'
+      ? `Rua: ${customerStreet}, Nº ${customerNumber}, Bairro: ${customerNeighborhood}, Cidade: ${customerCity}`
+      : null;
+
+    try {
+      // 1. Salvar o pedido no Supabase
+      const { data: orderData, error: orderError } = await supabase
+        .from('orders')
+        .insert({
+          user_id: user?.id || null,
+          customer_name: customerName,
+          customer_phone: customerPhone,
+          delivery_option: deliveryOption,
+          delivery_address: deliveryAddress,
+          notes: notes,
+          total_price: getTotalPrice(),
+          status: 'pending', // Status inicial
+        })
+        .select()
+        .single();
+
+      if (orderError) {
+        throw orderError;
+      }
+
+      // 2. Salvar os itens do pedido
+      const orderItemsToInsert = cartItems.map(item => ({
+        order_id: orderData.id,
+        item_id: item.id,
+        name: item.name,
+        selected_size: item.selectedSize,
+        quantity: item.quantity,
+        price: item.price,
+        image: item.image,
+      }));
+
+      const { error: orderItemsError } = await supabase
+        .from('order_items')
+        .insert(orderItemsToInsert);
+
+      if (orderItemsError) {
+        throw orderItemsError;
+      }
+
+      // 3. Gerar e enviar mensagem para o WhatsApp
+      let orderDetails = `*Novo Pedido de Pizza!* 🍕\n\n`;
+      orderDetails += `*Cliente:* ${customerName}\n`;
+      orderDetails += `*Telefone:* ${customerPhone}\n`;
+      orderDetails += `*Opção:* ${deliveryOption === 'delivery' ? 'Entrega' : 'Retirada'}\n`;
+
+      if (deliveryOption === 'delivery' && deliveryAddress) {
+        orderDetails += `*Endereço de Entrega:*\n`;
+        orderDetails += `  ${deliveryAddress}\n\n`;
+      } else {
+        orderDetails += `\n*Retirada no Local*\n\n`;
+      }
+      
+      orderDetails += `*Itens do Pedido:*\n`;
+      cartItems.forEach((item) => {
+        orderDetails += `- ${item.quantity}x ${item.name} ${item.selectedSize ? `(${item.selectedSize})` : ''} (R$ ${(item.price * item.quantity).toFixed(2)})\n`;
+      });
+      orderDetails += `\n*Total:* R$ ${getTotalPrice().toFixed(2)}\n`;
+      if (notes) {
+        orderDetails += `*Observações:* ${notes}\n`;
+      }
+      orderDetails += `\n_Este pedido foi gerado pelo sistema de cardápio online._`;
+
+      const pizzeriaWhatsappNumber = "5511999999999"; // Altere para o número de WhatsApp da pizzaria
+      const whatsappUrl = `https://wa.me/${pizzeriaWhatsappNumber}?text=${encodeURIComponent(orderDetails)}`;
+
+      window.open(whatsappUrl, '_blank');
+      clearCart();
+      toast.success("Pedido enviado e salvo! Aguarde a confirmação da pizzaria.");
+      navigate('/'); // Redirect to home after sending
+    } catch (error: any) {
+      console.error("Erro ao finalizar pedido:", error);
+      toast.error(`Erro ao finalizar pedido: ${error.message || 'Tente novamente.'}`);
+    } finally {
+      setIsSubmitting(false);
     }
-    
-    orderDetails += `*Itens do Pedido:*\n`;
-    cartItems.forEach((item) => {
-      orderDetails += `- ${item.quantity}x ${item.name} ${item.selectedSize ? `(${item.selectedSize})` : ''} (R$ ${(item.price * item.quantity).toFixed(2)})\n`;
-    });
-    orderDetails += `\n*Total:* R$ ${getTotalPrice().toFixed(2)}\n`;
-    if (notes) {
-      orderDetails += `*Observações:* ${notes}\n`;
-    }
-    orderDetails += `\n_Este pedido foi gerado pelo sistema de cardápio online._`;
-
-    // Altere este número para o número de WhatsApp da pizzaria (código do país + DDD + número, sem espaços ou caracteres especiais)
-    const pizzeriaWhatsappNumber = "5511999999999"; // Exemplo: +55 11 99999-9999 (Brasil)
-    const whatsappUrl = `https://wa.me/${pizzeriaWhatsappNumber}?text=${encodeURIComponent(orderDetails)}`;
-
-    window.open(whatsappUrl, '_blank');
-    clearCart();
-    toast.success("Pedido enviado para o WhatsApp! Aguarde a confirmação da pizzaria.");
-    navigate('/'); // Redirect to home after sending
   };
 
   if (cartItems.length === 0) {
@@ -224,8 +278,8 @@ const CheckoutPage = () => {
             </div>
           </CardContent>
           <CardFooter>
-            <Button className="w-full bg-green-600 hover:bg-green-700 text-white" onClick={handleSendOrder}>
-              <MessageSquare className="mr-2 h-5 w-5" /> Enviar Pedido via WhatsApp
+            <Button className="w-full bg-green-600 hover:bg-green-700 text-white" onClick={handleSendOrder} disabled={isSubmitting}>
+              {isSubmitting ? 'Enviando...' : <><MessageSquare className="mr-2 h-5 w-5" /> Enviar Pedido via WhatsApp</>}
             </Button>
           </CardFooter>
         </Card>
