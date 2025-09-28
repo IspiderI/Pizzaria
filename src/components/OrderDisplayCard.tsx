@@ -1,7 +1,7 @@
 "use client";
 
-import React, { useState, useRef } from 'react'; // Importar useRef
-import { Card, CardContent, CardHeader, CardTitle, CardDescription, CardFooter } from "@/components/ui/card"; // Importar CardFooter
+import React, { useState, useRef } from 'react';
+import { Card, CardContent, CardHeader, CardTitle, CardDescription, CardFooter } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Separator } from "@/components/ui/separator";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
@@ -9,9 +9,9 @@ import { Button } from "@/components/ui/button";
 import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
 import { Label } from "@/components/ui/label";
-import { Printer } from 'lucide-react'; // Importar ícone de impressora
-import html2canvas from 'html2canvas'; // Importar html2canvas
-import jsPDF from 'jspdf'; // Importar jsPDF
+import { Printer, Download } from 'lucide-react'; // Importar ícones de impressora e download
+import html2canvas from 'html2canvas';
+import jsPDF from 'jspdf';
 
 interface OrderItem {
   id: string;
@@ -44,8 +44,8 @@ interface OrderDisplayCardProps {
 const OrderDisplayCard = ({ order, onStatusChange }: OrderDisplayCardProps) => {
   const [currentStatus, setCurrentStatus] = useState<Order['status']>(order.status);
   const [isUpdating, setIsUpdating] = useState(false);
-  const [isPrinting, setIsPrinting] = useState(false); // Estado para o botão de impressão
-  const cardRef = useRef<HTMLDivElement>(null); // Ref para o card que será impresso
+  const [isSavingPdf, setIsSavingPdf] = useState(false); // Estado para o botão de salvar PDF
+  const cardRef = useRef<HTMLDivElement>(null); // Ref para o card que será impresso/salvo
 
   const handleStatusUpdate = async (newStatus: Order['status']) => {
     setIsUpdating(true);
@@ -65,13 +65,18 @@ const OrderDisplayCard = ({ order, onStatusChange }: OrderDisplayCardProps) => {
     setIsUpdating(false);
   };
 
-  const handlePrintPdf = async () => {
+  const handlePrintBrowser = () => {
+    // Abre a caixa de diálogo de impressão do navegador
+    window.print();
+  };
+
+  const handleSavePdf = async () => {
     if (!cardRef.current) {
-      toast.error("Não foi possível encontrar o conteúdo do pedido para imprimir.");
+      toast.error("Não foi possível encontrar o conteúdo do pedido para salvar em PDF.");
       return;
     }
 
-    setIsPrinting(true);
+    setIsSavingPdf(true);
     toast.loading("Gerando PDF do pedido...", { id: 'pdf-toast' });
 
     try {
@@ -100,7 +105,7 @@ const OrderDisplayCard = ({ order, onStatusChange }: OrderDisplayCardProps) => {
       console.error("Erro ao gerar PDF:", error);
       toast.error("Falha ao gerar PDF do pedido.", { id: 'pdf-toast' });
     } finally {
-      setIsPrinting(false);
+      setIsSavingPdf(false);
     }
   };
 
@@ -127,7 +132,7 @@ const OrderDisplayCard = ({ order, onStatusChange }: OrderDisplayCardProps) => {
   };
 
   return (
-    <Card ref={cardRef} className="w-full shadow-lg"> {/* Adicionar ref aqui */}
+    <Card ref={cardRef} className="w-full shadow-lg">
       <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
         <CardTitle className="text-xl font-bold">Pedido #{order.id.substring(0, 8)}...</CardTitle>
         <Badge variant={getStatusVariant(currentStatus)}>{currentStatus.toUpperCase()}</Badge>
@@ -185,7 +190,7 @@ const OrderDisplayCard = ({ order, onStatusChange }: OrderDisplayCardProps) => {
           <span>R$ {order.total_price.toFixed(2)}</span>
         </div>
       </CardContent>
-      <CardFooter className="flex flex-col gap-2 pt-4"> {/* Usar CardFooter para os botões */}
+      <CardFooter className="flex flex-col gap-2 pt-4">
         <div className="flex items-center gap-2 w-full">
           <Label htmlFor={`status-select-${order.id}`} className="sr-only">Atualizar Status</Label>
           <Select value={currentStatus} onValueChange={handleStatusUpdate} disabled={isUpdating}>
@@ -199,9 +204,14 @@ const OrderDisplayCard = ({ order, onStatusChange }: OrderDisplayCardProps) => {
             </SelectContent>
           </Select>
         </div>
-        <Button onClick={handlePrintPdf} disabled={isPrinting} className="w-full mt-2">
-          <Printer className="mr-2 h-4 w-4" /> {isPrinting ? 'Gerando PDF...' : 'Imprimir Pedido'}
-        </Button>
+        <div className="flex gap-2 w-full">
+          <Button onClick={handlePrintBrowser} className="flex-1" variant="outline">
+            <Printer className="mr-2 h-4 w-4" /> Imprimir
+          </Button>
+          <Button onClick={handleSavePdf} disabled={isSavingPdf} className="flex-1">
+            <Download className="mr-2 h-4 w-4" /> {isSavingPdf ? 'Salvando...' : 'Salvar PDF'}
+          </Button>
+        </div>
       </CardFooter>
     </Card>
   );
