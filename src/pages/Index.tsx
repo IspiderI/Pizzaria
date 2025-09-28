@@ -5,11 +5,11 @@ import { MadeWithDyad } from "@/components/made-with-dyad";
 import MenuItem from "@/components/MenuItem";
 import DrinkItem from "@/components/DrinkItem";
 import CartSheet from "@/components/CartSheet";
-import SidebarMenu from "@/components/SidebarMenu"; // Import SidebarMenu
+import SidebarMenu from "@/components/SidebarMenu";
 import { Input } from "@/components/ui/input";
-import { Menu } from "lucide-react"; // Import Menu icon
+import { Menu } from "lucide-react";
 
-const pizzaMenu = [
+const traditionalPizzas = [
   {
     id: "1",
     name: "Pizza Margherita",
@@ -142,6 +142,9 @@ const pizzaMenu = [
     ],
     image: "https://picsum.photos/seed/pizza12/400/300",
   },
+];
+
+const specialPizzas = [
   {
     id: "13",
     name: "Pizza Camarão",
@@ -397,7 +400,12 @@ const Index = () => {
     document.getElementById(sectionId)?.scrollIntoView({ behavior: 'smooth' });
   };
 
-  const filteredPizzas = pizzaMenu.filter(pizza =>
+  const filteredTraditionalPizzas = traditionalPizzas.filter(pizza =>
+    pizza.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
+    (pizza.description && pizza.description.toLowerCase().includes(searchTerm.toLowerCase()))
+  );
+
+  const filteredSpecialPizzas = specialPizzas.filter(pizza =>
     pizza.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
     (pizza.description && pizza.description.toLowerCase().includes(searchTerm.toLowerCase()))
   );
@@ -410,6 +418,8 @@ const Index = () => {
     promo.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
     (promo.description && promo.description.toLowerCase().includes(searchTerm.toLowerCase()))
   );
+
+  const allPizzasFiltered = filteredTraditionalPizzas.length > 0 || filteredSpecialPizzas.length > 0;
 
   return (
     <div className="min-h-screen bg-gray-50 dark:bg-gray-900">
@@ -445,8 +455,8 @@ const Index = () => {
                   id={promo.id}
                   name={promo.name}
                   description={promo.description}
-                  price={promo.price} // Promoções com preço fixo
-                  sizes={promo.sizes} // Promoções com tamanhos (como 'Pizza do Dia')
+                  price={promo.price}
+                  sizes={promo.sizes}
                   image={promo.image}
                 />
               ))}
@@ -454,17 +464,35 @@ const Index = () => {
           </section>
         )}
 
-        {filteredPizzas.length > 0 && (
-          <section id="pizzas-section" className="mb-12">
-            <h3 className="text-3xl font-bold text-center mb-8 text-foreground">Pizzas</h3>
+        {filteredTraditionalPizzas.length > 0 && (
+          <section id="traditional-pizzas-section" className="mb-12">
+            <h3 className="text-3xl font-bold text-center mb-8 text-foreground">Pizzas Tradicionais</h3>
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
-              {filteredPizzas.map((pizza) => (
+              {filteredTraditionalPizzas.map((pizza) => (
                 <MenuItem
                   key={pizza.id}
                   id={pizza.id}
                   name={pizza.name}
                   description={pizza.description}
-                  sizes={pizza.sizes} // Pizzas agora recebem o array de tamanhos
+                  sizes={pizza.sizes}
+                  image={pizza.image}
+                />
+              ))}
+            </div>
+          </section>
+        )}
+
+        {filteredSpecialPizzas.length > 0 && (
+          <section id="special-pizzas-section" className="mb-12">
+            <h3 className="text-3xl font-bold text-center mb-8 text-foreground">Pizzas Especiais</h3>
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+              {filteredSpecialPizzas.map((pizza) => (
+                <MenuItem
+                  key={pizza.id}
+                  id={pizza.id}
+                  name={pizza.name}
+                  description={pizza.description}
+                  sizes={pizza.sizes}
                   image={pizza.image}
                 />
               ))}
@@ -489,7 +517,7 @@ const Index = () => {
           </section>
         )}
 
-        {filteredPromotions.length === 0 && filteredPizzas.length === 0 && filteredDrinks.length === 0 && (
+        {filteredPromotions.length === 0 && !allPizzasFiltered && filteredDrinks.length === 0 && (
           <p className="text-center text-muted-foreground text-lg mt-10">Nenhum item encontrado para "{searchTerm}".</p>
         )}
       </main>
