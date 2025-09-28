@@ -42,7 +42,7 @@ const getStatusVariant = (status: string) => {
     case 'preparing':
       return 'secondary';
     case 'delivered':
-      return 'success'; // Assuming a 'success' variant exists or can be styled
+      return 'secondary'; // Alterado de 'success' para 'secondary'
     case 'cancelled':
       return 'destructive';
     default:
@@ -86,7 +86,7 @@ const OrderCard = ({ order, onUpdateStatus }: OrderCardProps) => {
           {order.order_items.map((item) => (
             <li key={item.id} className="flex justify-between">
               <span>{item.quantity}x {item.name} {item.selected_size && `(${item.selected_size})`}</span>
-              <span>R$ {(item.price * item.quantity).toFixed(2)}</span>
+              <span>R$ ${(item.price * item.quantity).toFixed(2)}</span>
             </li>
           ))}
         </ul>
