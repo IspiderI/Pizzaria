@@ -376,8 +376,12 @@ const promotionsMenu = [
   {
     id: "p1",
     name: "Combo Família",
-    description: "1 Pizza Grande (qualquer sabor) + Coca-Cola 2L por R$ 75.00",
-    price: 75.00,
+    description: "1 Pizza (qualquer sabor) + Coca-Cola 2L. Escolha o tamanho da pizza!",
+    sizes: [
+      { size: "Pequena", price: 60.00 },
+      { size: "Média", price: 68.00 },
+      { size: "Grande", price: 75.00 },
+    ],
     image: "https://picsum.photos/seed/promo1/400/300",
   },
   {
@@ -455,7 +459,7 @@ const Index = () => {
                   id={promo.id}
                   name={promo.name}
                   description={promo.description}
-                  price={promo.price}
+                  // Removido price={promo.price} pois promoções com 'sizes' não têm 'price' no nível superior
                   sizes={promo.sizes}
                   image={promo.image}
                 />
