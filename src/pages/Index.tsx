@@ -293,7 +293,7 @@ const Index = () => {
         <div className="container flex h-16 items-center justify-between">
           <div className="flex items-center gap-2"> {/* Added a div to group sidebar and title */}
             <SidebarMenu onNavigate={handleNavigate} /> {/* Sidebar menu */}
-            <h1 className="text-2xl font-bold text-primary">Pizzaria Dyad</h1>
+            <h1 className="text-2xl font-bold text-primary">Pizzaria Vô Maria</h1>
           </div>
           <div className="flex items-center gap-4">
             <Input
