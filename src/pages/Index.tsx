@@ -5,7 +5,9 @@ import { MadeWithDyad } from "@/components/made-with-dyad";
 import MenuItem from "@/components/MenuItem";
 import DrinkItem from "@/components/DrinkItem";
 import CartSheet from "@/components/CartSheet";
+import SidebarMenu from "@/components/SidebarMenu"; // Import SidebarMenu
 import { Input } from "@/components/ui/input";
+import { Menu } from "lucide-react"; // Import Menu icon
 
 const pizzaMenu = [
   {
@@ -267,6 +269,10 @@ const promotionsMenu = [
 const Index = () => {
   const [searchTerm, setSearchTerm] = useState('');
 
+  const handleNavigate = (sectionId: string) => {
+    document.getElementById(sectionId)?.scrollIntoView({ behavior: 'smooth' });
+  };
+
   const filteredPizzas = pizzaMenu.filter(pizza =>
     pizza.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
     pizza.description.toLowerCase().includes(searchTerm.toLowerCase())
@@ -285,7 +291,10 @@ const Index = () => {
     <div className="min-h-screen bg-gray-50 dark:bg-gray-900">
       <header className="sticky top-0 z-40 w-full border-b bg-background/80 backdrop-blur-sm">
         <div className="container flex h-16 items-center justify-between">
-          <h1 className="text-2xl font-bold text-primary">Pizzaria Dyad</h1>
+          <div className="flex items-center gap-2"> {/* Added a div to group sidebar and title */}
+            <SidebarMenu onNavigate={handleNavigate} /> {/* Sidebar menu */}
+            <h1 className="text-2xl font-bold text-primary">Pizzaria Dyad</h1>
+          </div>
           <div className="flex items-center gap-4">
             <Input
               type="text"
@@ -303,7 +312,7 @@ const Index = () => {
         <h2 className="text-4xl font-extrabold text-center mb-10 text-foreground">Nosso Cardápio Delicioso</h2>
 
         {filteredPromotions.length > 0 && (
-          <section className="mb-12">
+          <section id="promotions-section" className="mb-12"> {/* Added id */}
             <h3 className="text-3xl font-bold text-center mb-8 text-foreground">Promoções</h3>
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
               {filteredPromotions.map((promo) => (
@@ -321,7 +330,7 @@ const Index = () => {
         )}
 
         {filteredPizzas.length > 0 && (
-          <section className="mb-12">
+          <section id="pizzas-section" className="mb-12"> {/* Added id */}
             <h3 className="text-3xl font-bold text-center mb-8 text-foreground">Pizzas</h3>
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
               {filteredPizzas.map((pizza) => (
@@ -339,7 +348,7 @@ const Index = () => {
         )}
 
         {filteredDrinks.length > 0 && (
-          <section>
+          <section id="drinks-section"> {/* Added id */}
             <h3 className="text-3xl font-bold text-center mb-8 text-foreground">Bebidas</h3>
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
               {filteredDrinks.map((drink) => (

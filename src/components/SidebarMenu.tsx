@@ -1,0 +1,50 @@
+"use client";
+
+import React, { useState } from "react";
+import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
+import { Button } from "@/components/ui/button";
+import { Menu } from "lucide-react";
+import { Separator } from "@/components/ui/separator";
+
+interface SidebarMenuProps {
+  onNavigate: (sectionId: string) => void;
+}
+
+const SidebarMenu = ({ onNavigate }: SidebarMenuProps) => {
+  const [isOpen, setIsOpen] = useState(false);
+
+  const handleNavigationClick = (sectionId: string) => {
+    onNavigate(sectionId);
+    setIsOpen(false); // Fecha o menu após a navegação
+  };
+
+  return (
+    <Sheet open={isOpen} onOpenChange={setIsOpen}>
+      <SheetTrigger asChild>
+        <Button variant="ghost" size="icon" className="lg:hidden">
+          <Menu className="h-6 w-6" />
+          <span className="sr-only">Abrir menu</span>
+        </Button>
+      </SheetTrigger>
+      <SheetContent side="left" className="w-[250px] sm:w-[300px] flex flex-col">
+        <SheetHeader>
+          <SheetTitle>Navegação</SheetTitle>
+        </SheetHeader>
+        <Separator className="my-4" />
+        <div className="flex flex-col gap-2">
+          <Button variant="ghost" className="justify-start" onClick={() => handleNavigationClick("promotions-section")}>
+            Promoções
+          </Button>
+          <Button variant="ghost" className="justify-start" onClick={() => handleNavigationClick("pizzas-section")}>
+            Pizzas
+          </Button>
+          <Button variant="ghost" className="justify-start" onClick={() => handleNavigationClick("drinks-section")}>
+            Bebidas
+          </Button>
+        </div>
+      </SheetContent>
+    </Sheet>
+  );
+};
+
+export default SidebarMenu;
