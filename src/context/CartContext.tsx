@@ -6,6 +6,7 @@ import { toast } from 'sonner';
 interface PizzaSizeOption {
   size: string;
   price: number;
+  maxFlavors: number; // Nova propriedade para definir o máximo de sabores por tamanho
 }
 
 interface PizzaBorderOption {
@@ -13,28 +14,55 @@ interface PizzaBorderOption {
   price: number;
 }
 
-interface PizzaItem {
+// Representa um único sabor de pizza (ex: "Calabresa", "Frango Catupiry")
+interface PizzaFlavor {
+  id: string;
+  name: string;
+  description?: string; // Descrição do sabor
+  image: string; // Imagem para o sabor (pode ser genérica para uma categoria)
+}
+
+// Representa um item de pizza personalizável que pode ser adicionado ao carrinho
+interface CustomizablePizza {
+  baseId: string; // ex: "traditional-pizza", "special-pizza"
+  categoryName: string; // ex: "Pizzas Tradicionais"
+  selectedSizeOption: PizzaSizeOption;
+  selectedFlavors: PizzaFlavor[];
+  selectedBorderOption: PizzaBorderOption;
+  image: string; // Imagem base para a categoria de pizza
+}
+
+// Representa um item de menu simples (bebidas, pastéis, porções, adicionais)
+interface SimpleMenuItem {
   id: string;
   name: string;
   description?: string;
+  price: number;
   image: string;
-  sizes?: PizzaSizeOption[]; // Agora pizzas terão um array de tamanhos
-  price?: number; // Preço opcional para itens que não são pizza (como bebidas)
-  borderOptions?: PizzaBorderOption[]; // Opções de borda para pizzas
 }
 
-interface CartItem extends PizzaItem {
+// Item como aparece no carrinho
+interface CartItem {
+  uniqueId: string; // Um ID único para esta combinação específica de pizza/tamanho/sabores/borda
+  type: 'pizza' | 'simple';
+  id: string; // ID do item original (para itens simples) ou baseId (para pizzas)
+  name: string; // Nome de exibição (ex: "Pizza Tradicional")
   quantity: number;
-  selectedSize?: string; // Adiciona o tamanho selecionado ao item do carrinho
-  selectedBorder?: PizzaBorderOption; // Adiciona a borda selecionada ao item do carrinho
-  price: number; // O preço no carrinho será o preço do tamanho selecionado + preço da borda
+  price: number; // Preço calculado para este item do carrinho
+  image: string; // Imagem principal para exibição
+  description?: string; // Descrição para itens simples, ou descrições combinadas dos sabores para pizzas
+
+  // Propriedades específicas da pizza
+  selectedSize?: string;
+  selectedFlavors?: PizzaFlavor[];
+  selectedBorder?: PizzaBorderOption;
 }
 
 interface CartContextType {
   cartItems: CartItem[];
-  addToCart: (item: PizzaItem, selectedSizeOption?: PizzaSizeOption, selectedBorderOption?: PizzaBorderOption) => void; // Atualiza a assinatura
-  removeFromCart: (id: string, selectedSize?: string, selectedBorderName?: string) => void; // Adiciona selectedBorderName para remover item específico
-  updateQuantity: (id: string, quantity: number, selectedSize?: string, selectedBorderName?: string) => void; // Adiciona selectedBorderName para atualizar item específico
+  addToCart: (item: SimpleMenuItem | CustomizablePizza) => void;
+  removeFromCart: (uniqueId: string) => void;
+  updateQuantity: (uniqueId: string, quantity: number) => void;
   clearCart: () => void;
   getTotalItems: () => number;
   getTotalPrice: () => number;
@@ -45,60 +73,109 @@ const CartContext = createContext<CartContextType | undefined>(undefined);
 export const CartProvider = ({ children }: { children: ReactNode }) => {
   const [cartItems, setCartItems] = useState<CartItem[]>([]);
 
-  const addToCart = (item: PizzaItem, selectedSizeOption?: PizzaSizeOption, selectedBorderOption?: PizzaBorderOption) => {
+  const generateUniqueId = (item: SimpleMenuItem | CustomizablePizza): string => {
+    if ('selectedFlavors' in item) {
+      // Para pizzas, crie um ID único baseado em baseId, tamanho, sabores ordenados e borda
+      const flavorIds = item.selectedFlavors.map(f => f.id).sort().join('-');
+      return `${item.baseId}-${item.selectedSizeOption.size}-${flavorIds}-${item.selectedBorderOption.name}`;
+    } else {
+      // Para itens simples, use o ID original
+      return item.id;
+    }
+  };
+
+  const addToCart = (item: SimpleMenuItem | CustomizablePizza) => {
     setCartItems((prevItems) => {
-      const basePrice = selectedSizeOption ? selectedSizeOption.price : (item.price || 0);
-      const borderPrice = selectedBorderOption ? selectedBorderOption.price : 0;
-      const itemPrice = basePrice + borderPrice;
-      const itemSelectedSize = selectedSizeOption ? selectedSizeOption.size : undefined;
-      const itemSelectedBorder = selectedBorderOption;
+      const uniqueId = generateUniqueId(item);
 
       const existingItemIndex = prevItems.findIndex(
-        (cartItem) =>
-          cartItem.id === item.id &&
-          cartItem.selectedSize === itemSelectedSize &&
-          cartItem.selectedBorder?.name === itemSelectedBorder?.name
+        (cartItem) => cartItem.uniqueId === uniqueId
       );
 
       if (existingItemIndex > -1) {
-        toast.success(`${item.name} (${itemSelectedSize || ''}${itemSelectedBorder ? `, Borda: ${itemSelectedBorder.name}` : ''}) adicionado ao carrinho!`);
+        const existingCartItem = prevItems[existingItemIndex];
+        let toastMessage = `${existingCartItem.name}`;
+        if (existingCartItem.selectedSize) toastMessage += ` (${existingCartItem.selectedSize})`;
+        if (existingCartItem.selectedFlavors && existingCartItem.selectedFlavors.length > 0) {
+          toastMessage += ` com ${existingCartItem.selectedFlavors.map(f => f.name).join(', ')}`;
+        }
+        if (existingCartItem.selectedBorder && existingCartItem.selectedBorder.name !== "Sem Borda") {
+          toastMessage += ` (Borda: ${existingCartItem.selectedBorder.name})`;
+        }
+        toast.success(`${toastMessage} adicionado ao carrinho!`);
+
         return prevItems.map((cartItem, index) =>
           index === existingItemIndex
             ? { ...cartItem, quantity: cartItem.quantity + 1 }
             : cartItem
         );
       } else {
-        toast.success(`${item.name} (${itemSelectedSize || ''}${itemSelectedBorder ? `, Borda: ${itemSelectedBorder.name}` : ''}) adicionado ao carrinho!`);
-        return [...prevItems, { ...item, quantity: 1, price: itemPrice, selectedSize: itemSelectedSize, selectedBorder: itemSelectedBorder }];
+        let newCartItem: CartItem;
+        if ('selectedFlavors' in item) {
+          // Pizza Personalizável
+          const calculatedPrice = item.selectedSizeOption.price + item.selectedBorderOption.price;
+          newCartItem = {
+            uniqueId,
+            type: 'pizza',
+            id: item.baseId,
+            name: item.categoryName, // Nome da categoria para exibição da pizza
+            quantity: 1,
+            price: calculatedPrice,
+            image: item.selectedFlavors[0]?.image || item.image, // Usa a imagem do primeiro sabor ou a genérica da categoria
+            selectedSize: item.selectedSizeOption.size,
+            selectedFlavors: item.selectedFlavors,
+            selectedBorder: item.selectedBorderOption,
+            description: item.selectedFlavors.map(f => f.description).filter(Boolean).join(' / '), // Combina descrições dos sabores
+          };
+          let toastMessage = `${newCartItem.name} (${newCartItem.selectedSize}) com ${newCartItem.selectedFlavors?.map(f => f.name).join(', ')}`;
+          if (newCartItem.selectedBorder && newCartItem.selectedBorder.name !== "Sem Borda") {
+            toastMessage += ` (Borda: ${newCartItem.selectedBorder.name})`;
+          }
+          toast.success(`${toastMessage} adicionado ao carrinho!`);
+        } else {
+          // Item de Menu Simples
+          newCartItem = {
+            uniqueId,
+            type: 'simple',
+            id: item.id,
+            name: item.name,
+            quantity: 1,
+            price: item.price,
+            image: item.image,
+            description: item.description,
+          };
+          toast.success(`${newCartItem.name} adicionado ao carrinho!`);
+        }
+        return [...prevItems, newCartItem];
       }
     });
   };
 
-  const removeFromCart = (id: string, selectedSize?: string, selectedBorderName?: string) => {
+  const removeFromCart = (uniqueId: string) => {
     setCartItems((prevItems) => {
-      const itemToRemove = prevItems.find(item =>
-        item.id === id &&
-        item.selectedSize === selectedSize &&
-        item.selectedBorder?.name === selectedBorderName
-      );
+      const itemToRemove = prevItems.find(item => item.uniqueId === uniqueId);
       if (itemToRemove) {
-        toast.info(`${itemToRemove.name} (${itemToRemove.selectedSize || ''}${itemToRemove.selectedBorder ? `, Borda: ${itemToRemove.selectedBorder.name}` : ''}) removido do carrinho.`);
+        let toastMessage = `${itemToRemove.name}`;
+        if (itemToRemove.selectedSize) toastMessage += ` (${itemToRemove.selectedSize})`;
+        if (itemToRemove.selectedFlavors && itemToRemove.selectedFlavors.length > 0) {
+          toastMessage += ` com ${itemToRemove.selectedFlavors.map(f => f.name).join(', ')}`;
+        }
+        if (itemToRemove.selectedBorder && itemToRemove.selectedBorder.name !== "Sem Borda") {
+          toastMessage += ` (Borda: ${itemToRemove.selectedBorder.name})`;
+        }
+        toast.info(`${toastMessage} removido do carrinho.`);
       }
-      return prevItems.filter((item) =>
-        !(item.id === id && item.selectedSize === selectedSize && item.selectedBorder?.name === selectedBorderName)
-      );
+      return prevItems.filter((item) => item.uniqueId !== uniqueId);
     });
   };
 
-  const updateQuantity = (id: string, quantity: number, selectedSize?: string, selectedBorderName?: string) => {
+  const updateQuantity = (uniqueId: string, quantity: number) => {
     setCartItems((prevItems) => {
       if (quantity <= 0) {
-        return prevItems.filter((item) =>
-          !(item.id === id && item.selectedSize === selectedSize && item.selectedBorder?.name === selectedBorderName)
-        );
+        return prevItems.filter((item) => item.uniqueId !== uniqueId);
       }
       return prevItems.map((item) =>
-        (item.id === id && item.selectedSize === selectedSize && item.selectedBorder?.name === selectedBorderName)
+        item.uniqueId === uniqueId
           ? { ...item, quantity }
           : item
       );

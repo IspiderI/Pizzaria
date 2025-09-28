@@ -71,13 +71,14 @@ const CheckoutPage = () => {
         throw orderError;
       }
 
-      // 2. Salvar os itens do pedido, incluindo a descrição e a borda
+      // 2. Salvar os itens do pedido, incluindo a descrição, a borda e os sabores
       const orderItemsToInsert = cartItems.map(item => ({
         order_id: orderData.id,
-        item_id: item.id,
+        item_id: item.id, // Para pizzas, será o baseId
         name: item.name,
         selected_size: item.selectedSize,
-        selected_border: item.selectedBorder?.name, // Adicionar a borda selecionada aqui
+        selected_border: item.selectedBorder?.name,
+        selected_flavors: item.selectedFlavors?.map(f => f.name).join(', ') || null, // Salvar sabores como string
         quantity: item.quantity,
         price: item.price,
         image: item.image,
@@ -109,6 +110,9 @@ const CheckoutPage = () => {
       cartItems.forEach((item) => {
         orderDetails += `- ${item.quantity}x ${item.name}`;
         if (item.selectedSize) orderDetails += ` (${item.selectedSize})`;
+        if (item.selectedFlavors && item.selectedFlavors.length > 0) {
+          orderDetails += ` com ${item.selectedFlavors.map(f => f.name).join(', ')}`;
+        }
         if (item.selectedBorder && item.selectedBorder.name !== "Sem Borda") orderDetails += ` (Borda: ${item.selectedBorder.name})`;
         orderDetails += ` (R$ ${(item.price * item.quantity).toFixed(2)})\n`;
         if (item.description) {
@@ -170,10 +174,13 @@ const CheckoutPage = () => {
           <CardContent>
             <div className="space-y-3">
               {cartItems.map((item) => (
-                <div key={`${item.id}-${item.selectedSize || ''}-${item.selectedBorder?.name || ''}`} className="flex justify-between items-center">
+                <div key={item.uniqueId} className="flex justify-between items-center">
                   <span>
                     {item.quantity}x {item.name}
                     {item.selectedSize && ` (${item.selectedSize})`}
+                    {item.selectedFlavors && item.selectedFlavors.length > 0 && (
+                      ` com ${item.selectedFlavors.map(f => f.name).join(', ')}`
+                    )}
                     {item.selectedBorder && item.selectedBorder.name !== "Sem Borda" && ` (Borda: ${item.selectedBorder.name})`}
                   </span>
                   <span>R$ ${(item.price * item.quantity).toFixed(2)}</span>

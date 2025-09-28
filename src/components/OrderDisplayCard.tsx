@@ -17,7 +17,8 @@ interface OrderItem {
   id: string;
   name: string;
   selected_size?: string;
-  selected_border?: string; // Adicionar borda selecionada aqui
+  selected_border?: string;
+  selected_flavors?: string; // Adicionar sabores selecionados aqui
   quantity: number;
   price: number;
   image?: string;
@@ -168,8 +169,8 @@ const OrderDisplayCard = ({ order, onStatusChange }: OrderDisplayCardProps) => {
     switch (status) {
       case 'pending':
         return 'default';
-      case 'in_preparation': // Novo status
-        return 'outline'; // Ou outra variante que desejar, como 'secondary' ou uma cor customizada
+      case 'in_preparation':
+        return 'outline';
       case 'completed':
         return 'secondary';
       case 'cancelled':
@@ -249,6 +250,7 @@ const OrderDisplayCard = ({ order, onStatusChange }: OrderDisplayCardProps) => {
                   <span>
                     {item.quantity}x {item.name}
                     {item.selected_size && ` (${item.selected_size})`}
+                    {item.selected_flavors && ` com ${item.selected_flavors}`}
                     {item.selected_border && item.selected_border !== "Sem Borda" && ` (Borda: ${item.selected_border})`}
                   </span>
                   <span>R$ ${(item.price * item.quantity).toFixed(2)}</span>
@@ -279,7 +281,7 @@ const OrderDisplayCard = ({ order, onStatusChange }: OrderDisplayCardProps) => {
             </SelectTrigger>
             <SelectContent>
               <SelectItem value="pending">Pendente</SelectItem>
-              <SelectItem value="in_preparation">Em Preparação</SelectItem> {/* Novo SelectItem */}
+              <SelectItem value="in_preparation">Em Preparação</SelectItem>
               <SelectItem value="completed">Concluído</SelectItem>
               <SelectItem value="cancelled">Cancelado</SelectItem>
             </SelectContent>

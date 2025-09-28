@@ -2,39 +2,39 @@
 
 import React, { useState } from 'react';
 import { MadeWithDyad } from "@/components/made-with-dyad";
-import MenuItem from "@/components/MenuItem";
+import MenuItem from "@/components/MenuItem"; // Agora representa uma categoria de pizza
 import DrinkItem from "@/components/DrinkItem";
 import CartSheet from "@/components/CartSheet";
 import SidebarMenu from "@/components/SidebarMenu";
 import { Input } from "@/components/ui/input";
-import { Menu } from "lucide-react";
 import PastelItem from "@/components/PastelItem";
 import PortionItem from "@/components/PortionItem";
 import AddOnItem from "@/components/AddOnItem";
 
-// Helper para criar objetos de pizza com tamanhos e preços padronizados
-const createPizza = (idPrefix: string, name: string, description: string, basePrices: { broto: number, pequena: number, media: number, grande: number, familia: number }, imageSeed: string) => {
-  return {
-    id: `${idPrefix}-${name.toLowerCase().replace(/[\sçáàãâéèêíìîóòõôúùû]/g, '-').replace(/[^a-z0-9-]/g, '')}`, // Gerar ID mais robusto
-    name,
-    description,
-    sizes: [
-      { size: "Broto", price: basePrices.broto },
-      { size: "Pequena", price: basePrices.pequena },
-      { size: "Média", price: basePrices.media },
-      { size: "Grande", price: basePrices.grande },
-      { size: "Família", price: basePrices.familia },
-    ],
-    image: `https://picsum.photos/seed/${imageSeed}/400/300`,
-  };
-};
+// Define as opções de tamanho para pizzas com o número máximo de sabores
+const pizzaSizes = [
+  { size: "Broto", price: 38.00, maxFlavors: 1 },
+  { size: "Pequena", price: 46.00, maxFlavors: 2 },
+  { size: "Média", price: 58.00, maxFlavors: 3 },
+  { size: "Grande", price: 78.00, maxFlavors: 3 },
+  { size: "Família", price: 88.00, maxFlavors: 4 },
+];
 
-// Preços base para pizzas tradicionais (mantidos, pois não foram substituídos na imagem)
-const traditionalPizzaPrices = { broto: 38.00, pequena: 46.00, media: 58.00, grande: 78.00, familia: 88.00 };
-// Preços base para pizzas especiais
-const specialPizzaPrices = { broto: 43.00, pequena: 53.00, media: 68.00, grande: 88.00, familia: 100.00 };
-// Preços base para pizzas doces (usando os mesmos da especial por enquanto, pois não há indicação de preços diferentes por tamanho na imagem)
-const dessertPizzaPrices = { broto: 43.00, pequena: 53.00, media: 68.00, grande: 88.00, familia: 100.00 };
+const specialPizzaSizes = [
+  { size: "Broto", price: 43.00, maxFlavors: 1 },
+  { size: "Pequena", price: 53.00, maxFlavors: 2 },
+  { size: "Média", price: 68.00, maxFlavors: 3 },
+  { size: "Grande", price: 88.00, maxFlavors: 3 },
+  { size: "Família", price: 100.00, maxFlavors: 4 },
+];
+
+const dessertPizzaSizes = [
+  { size: "Broto", price: 43.00, maxFlavors: 1 },
+  { size: "Pequena", price: 53.00, maxFlavors: 2 },
+  { size: "Média", price: 68.00, maxFlavors: 3 },
+  { size: "Grande", price: 88.00, maxFlavors: 3 },
+  { size: "Família", price: 100.00, maxFlavors: 4 },
+];
 
 const pizzaBorderOptions = [
   { name: "Sem Borda", price: 0.00 },
@@ -45,86 +45,88 @@ const pizzaBorderOptions = [
   { name: "Cheddar", price: 10.00 },
 ];
 
+// Sabores de pizzas tradicionais
+const traditionalPizzaFlavors = [
+  { id: "alho-oleo", name: "Alho e Óleo", description: "Molho, Alho e Óleo, Mussarela e Orégano", image: "https://picsum.photos/seed/alho-oleo/400/300" },
+  { id: "frango-catupiry", name: "Frango Catupiry", description: "Molho, Mussarela, Catupiry ou Cheddar e Orégano", image: "https://picsum.photos/seed/frango-catupiry/400/300" },
+  { id: "calabresa-acebolada", name: "Calabresa Acebolada", description: "Molho, Mussarela, Calabresa, Cebola e Orégano", image: "https://picsum.photos/seed/calabresa-acebolada/400/300" },
+  { id: "mussarela", name: "Mussarela", description: "Molho, Tomate e Mussarela", image: "https://picsum.photos/seed/mussarela/400/300" },
+  { id: "toscana", name: "Toscana", description: "Molho, Mussarela, Calabresa Moída, Manjericão, Orégano, Azeiteonas Pretas", image: "https://picsum.photos/seed/toscana/400/300" },
+  { id: "baiana", name: "Baiana", description: "Calabresa, Pimenta, Ovos, Cebola e Orégano", image: "https://picsum.photos/seed/baiana/400/300" },
+  { id: "alema", name: "Alemã", description: "Mussarela, Bacon, Cebola e Salsa", image: "https://picsum.photos/seed/alema/400/300" },
+  { id: "frango", name: "Frango", description: "Molho, Mussarela, Frango e Orégano", image: "https://picsum.photos/seed/frango/400/300" },
+  { id: "calabresa", name: "Calabresa", description: "Molho, Mussarela, Calabresa, Catupiry ou Cheddar e Orégano", image: "https://picsum.photos/seed/calabresa/400/300" },
+  { id: "margarita", name: "Margarita", description: "Molho, Mussarela, Tomate, Manjericão e Orégano", image: "https://picsum.photos/seed/margarita/400/300" },
+  { id: "brocolis", name: "Brócolis", description: "Molho, Mussarela, Brócolis, Catupiry e Orégano", image: "https://picsum.photos/seed/brocolis/400/300" },
+  { id: "portuguesa", name: "Portuguesa", description: "Molho, Mussarela, Presunto, Cebola, Ovo e Pimentão", image: "https://picsum.photos/seed/portuguesa/400/300" },
+  { id: "caipira", name: "Caipira", description: "Frango, Milho, Bacon e Mussarela", image: "https://picsum.photos/seed/caipira/400/300" },
+  { id: "lombo-defumado-catupiry", name: "Lombo Defumado com Catupiry", description: "Mussarela, Lombo Defumado, Catupiry e Orégano", image: "https://picsum.photos/seed/lombo-defumado-catupiry/400/300" },
+  { id: "tomate-seco", name: "Tomate Seco", description: "Mussarela, Tomate Seco e Orégano", image: "https://picsum.photos/seed/tomate-seco/400/300" },
+  { id: "amor-perfeito", name: "Amor Perfeito", description: "Frango, Presunto, Milho e Tomate", image: "https://picsum.photos/seed/amor-perfeito/400/300" },
+  { id: "nova-moda", name: "Nova Moda", description: "Mussarela, Lombo, Bacon e Cheddar", image: "https://picsum.photos/seed/nova-moda/400/300" },
+  { id: "canadense", name: "Canadense", description: "Mussarela, Lombo e Champignon", image: "https://picsum.photos/seed/canadense/400/300" },
+  { id: "palmito", name: "Palmito", description: "Mussarela, Palmito e Orégano", image: "https://picsum.photos/seed/palmito/400/300" },
+  { id: "londres", name: "Londres", description: "Mussarela, Peito de Peru, Tomate Creme de Leite e Orégano", image: "https://picsum.photos/seed/londres/400/300" },
+  { id: "minas", name: "Minas", description: "Mussarela, Bacon, Alho, Pimentão e Tomate", image: "https://picsum.photos/seed/minas/400/300" },
+  { id: "moda-chefe", name: "A Moda do Chefe", description: "Frango, Bacon, Alcaparras, cebola e Mussarela", image: "https://picsum.photos/seed/moda-chefe/400/300" },
+  { id: "francesa", name: "Francesa", description: "Mussarela, Peito de Peru, Brócolis e Catupiry", image: "https://picsum.photos/seed/francesa/400/300" },
+  { id: "baiana-forte", name: "Baiana Forte", description: "Mussarela, Calabresa, Ovo, Molho de Pimenta e Pimenta Calabresa", image: "https://picsum.photos/seed/baiana-forte/400/300" },
+  { id: "primavera", name: "Primavera", description: "Mussarela, Palmito, Milho Verde, Azeiteonas, Ervilha e Orégano", image: "https://picsum.photos/seed/primavera/400/300" },
+  { id: "havaiana", name: "Havaiana", description: "Mussarela, Lombo, Abacaxi e Orégano", image: "https://picsum.photos/seed/havaiana/400/300" },
+  { id: "firenze", name: "Firenze", description: "Mussarela, Alho, Palmito e Peito de Peru", image: "https://picsum.photos/seed/firenze/400/300" },
+  { id: "grecia", name: "Grécia", description: "Mussarela, Bacon, Ovo, Parmesão e Orégano", image: "https://picsum.photos/seed/grecia/400/300" },
+  { id: "romanesca", name: "Romanesca", description: "Mussarela, Presunto, Palmito, Ervilha Creme de Leite e Orégano", image: "https://picsum.photos/seed/romanesca/400/300" },
+];
 
-const traditionalPizzas = [
-  createPizza("t", "Alho e Óleo", "Molho, Alho e Óleo, Mussarela e Orégano", traditionalPizzaPrices, "alho-oleo"),
-  createPizza("t", "Frango Catupiry", "Molho, Mussarela, Catupiry ou Cheddar e Orégano", traditionalPizzaPrices, "frango-catupiry"),
-  createPizza("t", "Calabresa Acebolada", "Molho, Mussarela, Calabresa, Cebola e Orégano", traditionalPizzaPrices, "calabresa-acebolada"),
-  createPizza("t", "Mussarela", "Molho, Tomate e Mussarela", traditionalPizzaPrices, "mussarela"),
-  createPizza("t", "Toscana", "Molho, Mussarela, Calabresa Moída, Manjericão, Orégano, Azeiteonas Pretas", traditionalPizzaPrices, "toscana"),
-  createPizza("t", "Baiana", "Calabresa, Pimenta, Ovos, Cebola e Orégano", traditionalPizzaPrices, "baiana"),
-  createPizza("t", "Alemã", "Mussarela, Bacon, Cebola e Salsa", traditionalPizzaPrices, "alema"),
-  createPizza("t", "Frango", "Molho, Mussarela, Frango e Orégano", traditionalPizzaPrices, "frango"),
-  createPizza("t", "Calabresa", "Molho, Mussarela, Calabresa, Catupiry ou Cheddar e Orégano", traditionalPizzaPrices, "calabresa"),
-  createPizza("t", "Margarita", "Molho, Mussarela, Tomate, Manjericão e Orégano", traditionalPizzaPrices, "margarita"),
-  createPizza("t", "Brócolis", "Molho, Mussarela, Brócolis, Catupiry e Orégano", traditionalPizzaPrices, "brocolis"),
-  createPizza("t", "Portuguesa", "Molho, Mussarela, Presunto, Cebola, Ovo e Pimentão", traditionalPizzaPrices, "portuguesa"),
-  createPizza("t", "Caipira", "Frango, Milho, Bacon e Mussarela", traditionalPizzaPrices, "caipira"),
-  createPizza("t", "Lombo Defumado com Catupiry", "Mussarela, Lombo Defumado, Catupiry e Orégano", traditionalPizzaPrices, "lombo-defumado-catupiry"),
-  createPizza("t", "Tomate Seco", "Mussarela, Tomate Seco e Orégano", traditionalPizzaPrices, "tomate-seco"),
-  createPizza("t", "Amor Perfeito", "Frango, Presunto, Milho e Tomate", traditionalPizzaPrices, "amor-perfeito"),
-  createPizza("t", "Nova Moda", "Mussarela, Lombo, Bacon e Cheddar", traditionalPizzaPrices, "nova-moda"),
-  createPizza("t", "Canadense", "Mussarela, Lombo e Champignon", traditionalPizzaPrices, "canadense"),
-  createPizza("t", "Palmito", "Mussarela, Palmito e Orégano", traditionalPizzaPrices, "palmito"),
-  createPizza("t", "Londres", "Mussarela, Peito de Peru, Tomate Creme de Leite e Orégano", traditionalPizzaPrices, "londres"),
-  createPizza("t", "Minas", "Mussarela, Bacon, Alho, Pimentão e Tomate", traditionalPizzaPrices, "minas"),
-  createPizza("t", "A Moda do Chefe", "Frango, Bacon, Alcaparras, cebola e Mussarela", traditionalPizzaPrices, "moda-chefe"),
-  createPizza("t", "Francesa", "Mussarela, Peito de Peru, Brócolis e Catupiry", traditionalPizzaPrices, "francesa"),
-  createPizza("t", "Baiana Forte", "Mussarela, Calabresa, Ovo, Molho de Pimenta e Pimenta Calabresa", traditionalPizzaPrices, "baiana-forte"),
-  createPizza("t", "Primavera", "Mussarela, Palmito, Milho Verde, Azeiteonas, Ervilha e Orégano", traditionalPizzaPrices, "primavera"),
-  createPizza("t", "Havaiana", "Mussarela, Lombo, Abacaxi e Orégano", traditionalPizzaPrices, "havaiana"),
-  createPizza("t", "Firenze", "Mussarela, Alho, Palmito e Peito de Peru", traditionalPizzaPrices, "firenze"),
-  createPizza("t", "Grécia", "Mussarela, Bacon, Ovo, Parmesão e Orégano", traditionalPizzaPrices, "grecia"),
-  createPizza("t", "Romanesca", "Mussarela, Presunto, Palmito, Ervilha Creme de Leite e Orégano", traditionalPizzaPrices, "romanesca"),
-].map(pizza => ({ ...pizza, borderOptions: pizzaBorderOptions })); // Adicionar opções de borda
+// Sabores de pizzas especiais
+const specialPizzaFlavors = [
+  { id: "strogonoff-carne", name: "Strogonoff de Carne", description: "Molho, Strogonoff de Carne, Champignon e Batata Palha", image: "https://picsum.photos/seed/strogonoff-carne/400/300" },
+  { id: "peperoni", name: "Peperoni", description: "Mussarela, Peperoni e Orégano", image: "https://picsum.photos/seed/peperoni/400/300" },
+  { id: "blumenau", name: "Blumenau", description: "Mussarela e Linguiça Blumenau", image: "https://picsum.photos/seed/blumenau/400/300" },
+  { id: "coracao-alho-oleo", name: "Coração com Alho e Óleo", description: "Mussarela, Coração, Alho e Óleo e Orégano", image: "https://picsum.photos/seed/coracao-alho-oleo/400/300" },
+  { id: "coracao-cebola", name: "Coração com Cebola", description: "Mussarela, Coração, Cebola e Orégano", image: "https://picsum.photos/seed/coracao-cebola/400/300" },
+  { id: "gaucha", name: "Gaúcha", description: "Mussarela, Filé, Molho, Cebola, Molho barbecue e Orégano", image: "https://picsum.photos/seed/gaucha/400/300" },
+  { id: "camarao", name: "Camarão", description: "Molho, Mussarela, Camarão, catupiry e orégano", image: "https://picsum.photos/seed/camarao/400/300" },
+  { id: "alho-poro", name: "Alho poró", description: "Molho, Mussarela, Tomate, Parmesão, Provolone, Alho Pró e Orégano", image: "https://picsum.photos/seed/alho-poro/400/300" },
+  { id: "strogonoff-frango", name: "Strogonoff de Frango", description: "Molho, Strogonoff de Frango, Champignon e Batata Palha", image: "https://picsum.photos/seed/strogonoff-frango/400/300" },
+  { id: "atum", name: "Atum", description: "Mussarela, Atum e Orégano", image: "https://picsum.photos/seed/atum/400/300" },
+  { id: "4-queijos-bacon", name: "4 Queijos com Bacon", description: "Molho, Mussarela, Parmesão, Provolone, Catupiry, Bacon e Orégano", image: "https://picsum.photos/seed/4-queijos-bacon/400/300" },
+  { id: "4-queijos", name: "4 Queijos", description: "Molho, Mussarela, Parmesão, Provolone, Catupiry e Orégano", image: "https://picsum.photos/seed/4-queijos/400/300" },
+  { id: "5-queijos", name: "5 Queijos", description: "Molho, Mussarela, Parmesão, Provolone, Gorgonzola, Catupiry e Orégano", image: "https://picsum.photos/seed/5-queijos/400/300" },
+  { id: "6-queijos", name: "6 Queijos", description: "Molho, Mussarela, Parmesão, Provolone, Catupiry, Cheddar, Gorgonzola e Orégano", image: "https://picsum.photos/seed/6-queijos/400/300" },
+  { id: "gorgonzola", name: "Gorgonzola", description: "Molho, Mussarela, Lombo, Catupiry, Cebola, Bacon, Gorgonzola e Orégano", image: "https://picsum.photos/seed/gorgonzola/400/300" },
+  { id: "7-queijos", name: "7 Queijos", description: "Molho, 4 queijos provolone cheddar e cream cheese, Catupiry, orégano", image: "https://picsum.photos/seed/7-queijos/400/300" },
+  { id: "file-cheddar", name: "Filé com cheddar", description: "Molho, Filé, mussarela, orégano e cheddar", image: "https://picsum.photos/seed/file-cheddar/400/300" },
+  { id: "file-4-queijos", name: "Filé 4 queijos", description: "Molho, Filé 4 queijos, orégano", image: "https://picsum.photos/seed/file-4-queijos/400/300" },
+  { id: "gauchesa", name: "Gauchesça", description: "Molho, mussarela, calabresa, frango, suíno, Filé, pimentão, orégano e batata frita", image: "https://picsum.photos/seed/gauchesa/400/300" },
+  { id: "troiana", name: "Troiana", description: "Molho, mussarela, cebola, parmesão, Bacon, cream cheese, tomate cereja, orégano", image: "https://picsum.photos/seed/troiana/400/300" },
+  { id: "camarao-alho-oleo", name: "Camarão alho e óleo", description: "Molho, mussarela, alho e óleo, camarão", image: "https://picsum.photos/seed/camarao-alho-oleo/400/300" },
+  { id: "tomate-seco-special", name: "Tomate seco", description: "Molho mussarela, tomate seco, Champion, Orégano", image: "https://picsum.photos/seed/tomate-seco-special/400/300" },
+  { id: "tomate-seco-rucula", name: "Tomate seco com rúcula", description: "Molho ,mussarela, tomate seco ,rúcula,", image: "https://picsum.photos/seed/tomate-seco-rucula/400/300" },
+  { id: "atum-acebolado", name: "Atum acebolado", description: "Molho, mussarela, atum, cebola e orégano", image: "https://picsum.photos/seed/atum-acebolado/400/300" },
+  { id: "mexicana", name: "Mexicana", description: "Molho , carne moída, pimenta calabresa, chedaar e doritos", image: "https://picsum.photos/seed/mexicana/400/300" },
+  { id: "entrevero", name: "Entrevero", description: "Molho, mussarela, calabresa, frango, suíno, Filé, pimentão, e orégano", image: "https://picsum.photos/seed/entrevero/400/300" },
+  { id: "frango-especial", name: "Frango Especial", description: "Molho, mussarela, frango, catupiry, bacon, milho, alho e creme de leite", image: "https://picsum.photos/seed/frango-especial/400/300" },
+  { id: "strogonoff-vegano", name: "Strogonoff vegano", description: "Molho, mussarela. Strogonoff com brócolis, milho, palmito, champignon, orégano e batata palha", image: "https://picsum.photos/seed/strogonoff-vegano/400/300" },
+  { id: "borda-paozinho", name: "Borda Pãozinho", description: "Borda recheada com calabresa, ralada, presunto, mussarela, frango Catupiry. Acréscimo de R$ 25,00", image: "https://picsum.photos/seed/borda-paozinho/400/300" },
+  { id: "a-super-pesto", name: "A SUPER Queijo ao molho pesto", description: "Queijo ao molho pesto. Consultar Valores", image: "https://picsum.photos/seed/a-super-pesto/400/300" },
+];
 
-const specialPizzas = [
-  createPizza("s", "Strogonoff de Carne", "Molho, Strogonoff de Carne, Champignon e Batata Palha", specialPizzaPrices, "strogonoff-carne"),
-  createPizza("s", "Peperoni", "Mussarela, Peperoni e Orégano", specialPizzaPrices, "peperoni"),
-  createPizza("s", "Blumenau", "Mussarela e Linguiça Blumenau", specialPizzaPrices, "blumenau"),
-  createPizza("s", "Coração com Alho e Óleo", "Mussarela, Coração, Alho e Óleo e Orégano", specialPizzaPrices, "coracao-alho-oleo"),
-  createPizza("s", "Coração com Cebola", "Mussarela, Coração, Cebola e Orégano", specialPizzaPrices, "coracao-cebola"),
-  createPizza("s", "Gaúcha", "Mussarela, Filé, Molho, Cebola, Molho barbecue e Orégano", specialPizzaPrices, "gaucha"),
-  createPizza("s", "Camarão", "Molho, Mussarela, Camarão, catupiry e orégano", specialPizzaPrices, "camarao"),
-  createPizza("s", "Alho poró", "Molho, Mussarela, Tomate, Parmesão, Provolone, Alho Pró e Orégano", specialPizzaPrices, "alho-poro"),
-  createPizza("s", "Strogonoff de Frango", "Molho, Strogonoff de Frango, Champignon e Batata Palha", specialPizzaPrices, "strogonoff-frango"),
-  createPizza("s", "Atum", "Mussarela, Atum e Orégano", specialPizzaPrices, "atum"),
-  createPizza("s", "4 Queijos com Bacon", "Molho, Mussarela, Parmesão, Provolone, Catupiry, Bacon e Orégano", specialPizzaPrices, "4-queijos-bacon"),
-  createPizza("s", "4 Queijos", "Molho, Mussarela, Parmesão, Provolone, Catupiry e Orégano", specialPizzaPrices, "4-queijos"),
-  createPizza("s", "5 Queijos", "Molho, Mussarela, Parmesão, Provolone, Gorgonzola, Catupiry e Orégano", specialPizzaPrices, "5-queijos"),
-  createPizza("s", "6 Queijos", "Molho, Mussarela, Parmesão, Provolone, Catupiry, Cheddar, Gorgonzola e Orégano", specialPizzaPrices, "6-queijos"),
-  createPizza("s", "Gorgonzola", "Molho, Mussarela, Lombo, Catupiry, Cebola, Bacon, Gorgonzola e Orégano", specialPizzaPrices, "gorgonzola"),
-  createPizza("s", "7 Queijos", "Molho, 4 queijos provolone cheddar e cream cheese, Catupiry, orégano", specialPizzaPrices, "7-queijos"),
-  createPizza("s", "Filé com cheddar", "Molho, Filé, mussarela, orégano e cheddar", specialPizzaPrices, "file-cheddar"),
-  createPizza("s", "Filé 4 queijos", "Molho, Filé 4 queijos, orégano", specialPizzaPrices, "file-4-queijos"),
-  createPizza("s", "Gauchesça", "Molho, mussarela, calabresa, frango, suíno, Filé, pimentão, orégano e batata frita", specialPizzaPrices, "gauchesa"),
-  createPizza("s", "Troiana", "Molho, mussarela, cebola, parmesão, Bacon, cream cheese, tomate cereja, orégano", specialPizzaPrices, "troiana"),
-  createPizza("s", "Camarão alho e óleo", "Molho, mussarela, alho e óleo, camarão", specialPizzaPrices, "camarao-alho-oleo"),
-  createPizza("s", "Tomate seco", "Molho mussarela, tomate seco, Champion, Orégano", specialPizzaPrices, "tomate-seco-special"),
-  createPizza("s", "Tomate seco com rúcula", "Molho ,mussarela, tomate seco ,rúcula,", specialPizzaPrices, "tomate-seco-rucula"),
-  createPizza("s", "Atum acebolado", "Molho, mussarela, atum, cebola e orégano", specialPizzaPrices, "atum-acebolado"),
-  createPizza("s", "Mexicana", "Molho , carne moída, pimenta calabresa, chedaar e doritos", specialPizzaPrices, "mexicana"),
-  createPizza("s", "Entrevero", "Molho, mussarela, calabresa, frango, suíno, Filé, pimentão, e orégano", specialPizzaPrices, "entrevero"),
-  createPizza("s", "Frango Especial", "Molho, mussarela, frango, catupiry, bacon, milho, alho e creme de leite", specialPizzaPrices, "frango-especial"),
-  createPizza("s", "Strogonoff vegano", "Molho, mussarela. Strogonoff com brócolis, milho, palmito, champignon, orégano e batata palha", specialPizzaPrices, "strogonoff-vegano"),
-  createPizza("s", "Borda Pãozinho", "Borda recheada com calabresa, ralada, presunto, mussarela, frango Catupiry. Acréscimo de R$ 25,00", specialPizzaPrices, "borda-paozinho"),
-  createPizza("s", "A SUPER Queijo ao molho pesto", "Queijo ao molho pesto. Consultar Valores", specialPizzaPrices, "a-super-pesto"),
-].map(pizza => ({ ...pizza, borderOptions: pizzaBorderOptions })); // Adicionar opções de borda
-
-const dessertPizzas = [
-  createPizza("d", "Confete", "Mussarela, Creme de Leite Chocolate Preto e Confete", dessertPizzaPrices, "confete"),
-  createPizza("d", "2 Amores", "Mussarela, Creme de Leite e Chocolate Branco ou Preto", dessertPizzaPrices, "2-amores"),
-  createPizza("d", "Charge", "Chocolate Preto e Amendoim", dessertPizzaPrices, "charge"),
-  createPizza("d", "Banana especial", "Creme de leite, banana, leite condensado e chocolate (preto ou branco)", dessertPizzaPrices, "banana-especial"),
-  createPizza("d", "Sensação", "Mussarela, Creme de Leite, Chocolate Branco ou Preto e Morango", dessertPizzaPrices, "sensacao"),
-  createPizza("d", "Romeu e Julieta", "Mussarela, Goiabada", dessertPizzaPrices, "romeu-julieta-doce"),
-  createPizza("d", "Sonho de Valsa", "Creme de leite, mussarela chocolate preto e bombom Sonho de Valsa", dessertPizzaPrices, "sonho-de-valsa"),
-  createPizza("d", "Banana com Canela", "Mussarela, Creme de Leite Chocolate, Banana e Canela", dessertPizzaPrices, "banana-canela-doce"),
-  createPizza("d", "Prestígio", "Chocolate Preto, Coco Ralado e Leite Condensado", dessertPizzaPrices, "prestigio"),
-  createPizza("d", "Nutela", "Creme de leite, creme de avelã e morangos", dessertPizzaPrices, "nutela"),
-  createPizza("d", "Ovo maltine", "Chocolate, ovo maltine", dessertPizzaPrices, "ovo-maltine"),
-  createPizza("d", "Floresta negra", "Chocolate preto, Leite condensado e cerejas", dessertPizzaPrices, "floresta-negra"),
-].map(pizza => ({ ...pizza, borderOptions: pizzaBorderOptions })); // Adicionar opções de borda
+// Sabores de pizzas doces
+const dessertPizzaFlavors = [
+  { id: "confete", name: "Confete", description: "Mussarela, Creme de Leite Chocolate Preto e Confete", image: "https://picsum.photos/seed/confete/400/300" },
+  { id: "2-amores", name: "2 Amores", description: "Mussarela, Creme de Leite e Chocolate Branco ou Preto", image: "https://picsum.photos/seed/2-amores/400/300" },
+  { id: "charge", name: "Charge", description: "Chocolate Preto e Amendoim", image: "https://picsum.photos/seed/charge/400/300" },
+  { id: "banana-especial", name: "Banana especial", description: "Creme de leite, banana, leite condensado e chocolate (preto ou branco)", image: "https://picsum.photos/seed/banana-especial/400/300" },
+  { id: "sensacao", name: "Sensação", description: "Mussarela, Creme de Leite, Chocolate Branco ou Preto e Morango", image: "https://picsum.photos/seed/sensacao/400/300" },
+  { id: "romeu-julieta-doce", name: "Romeu e Julieta", description: "Mussarela, Goiabada", image: "https://picsum.photos/seed/romeu-julieta-doce/400/300" },
+  { id: "sonho-de-valsa", name: "Sonho de Valsa", description: "Creme de leite, mussarela chocolate preto e bombom Sonho de Valsa", image: "https://picsum.photos/seed/sonho-de-valsa/400/300" },
+  { id: "banana-canela-doce", name: "Banana com Canela", description: "Mussarela, Creme de Leite Chocolate, Banana e Canela", image: "https://picsum.photos/seed/banana-canela-doce/400/300" },
+  { id: "prestigio", name: "Prestígio", description: "Chocolate Preto, Coco Ralado e Leite Condensado", image: "https://picsum.photos/seed/prestigio/400/300" },
+  { id: "nutela", name: "Nutela", description: "Creme de leite, creme de avelã e morangos", image: "https://picsum.photos/seed/nutela/400/300" },
+  { id: "ovo-maltine", name: "Ovo maltine", description: "Chocolate, ovo maltine", image: "https://picsum.photos/seed/ovo-maltine/400/300" },
+  { id: "floresta-negra", name: "Floresta negra", description: "Chocolate preto, Leite condensado e cerejas", image: "https://picsum.photos/seed/floresta-negra/400/300" },
+];
 
 const drinkMenu = [
   {
@@ -240,43 +242,38 @@ const Index = () => {
     document.getElementById(sectionId)?.scrollIntoView({ behavior: 'smooth' });
   };
 
-  const filteredTraditionalPizzas = traditionalPizzas.filter(pizza =>
-    pizza.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
-    (pizza.description && pizza.description.toLowerCase().includes(searchTerm.toLowerCase()))
-  );
+  // Filtra os sabores de pizza
+  const filterFlavors = (flavors: typeof traditionalPizzaFlavors) =>
+    flavors.filter(flavor =>
+      flavor.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
+      (flavor.description && flavor.description.toLowerCase().includes(searchTerm.toLowerCase()))
+    );
 
-  const filteredSpecialPizzas = specialPizzas.filter(pizza =>
-    pizza.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
-    (pizza.description && pizza.description.toLowerCase().includes(searchTerm.toLowerCase()))
-  );
+  const filteredTraditionalPizzaFlavors = filterFlavors(traditionalPizzaFlavors);
+  const filteredSpecialPizzaFlavors = filterFlavors(specialPizzaFlavors);
+  const filteredDessertPizzaFlavors = filterFlavors(dessertPizzaFlavors);
 
-  const filteredDessertPizzas = dessertPizzas.filter(pizza =>
-    pizza.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
-    (pizza.description && pizza.description.toLowerCase().includes(searchTerm.toLowerCase()))
-  );
-
+  // Filtra outros itens do menu
   const filteredDrinks = drinkMenu.filter(drink =>
     drink.name.toLowerCase().includes(searchTerm.toLowerCase())
   );
-
   const filteredPastels = pastelsMenu.filter(pastel =>
     pastel.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
     (pastel.description && pastel.description.toLowerCase().includes(searchTerm.toLowerCase()))
   );
-
   const filteredPortions = portionsMenu.filter(portion =>
     portion.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
     (portion.description && portion.description.toLowerCase().includes(searchTerm.toLowerCase()))
   );
-
   const filteredAddOns = addOnsMenu.filter(addOn =>
     addOn.name.toLowerCase().includes(searchTerm.toLowerCase())
   );
 
-  const allItemsFiltered = filteredTraditionalPizzas.length > 0 || filteredSpecialPizzas.length > 0 ||
-                           filteredDessertPizzas.length > 0 || filteredDrinks.length > 0 ||
-                           filteredPastels.length > 0 || filteredPortions.length > 0 ||
-                           filteredAddOns.length > 0;
+  // Verifica se há algum item filtrado para exibir a mensagem "Nenhum item encontrado"
+  const anyPizzaFlavorFiltered = filteredTraditionalPizzaFlavors.length > 0 || filteredSpecialPizzaFlavors.length > 0 || filteredDessertPizzaFlavors.length > 0;
+  const anyOtherItemFiltered = filteredDrinks.length > 0 || filteredPastels.length > 0 || filteredPortions.length > 0 || filteredAddOns.length > 0;
+  const allItemsFiltered = anyPizzaFlavorFiltered || anyOtherItemFiltered;
+
 
   return (
     <div className="min-h-screen bg-gray-50 dark:bg-gray-900">
@@ -302,63 +299,55 @@ const Index = () => {
       <main className="container mx-auto p-4 py-8">
         <h2 className="text-4xl font-extrabold text-center mb-10 text-foreground">Nosso Cardápio Delicioso</h2>
 
-        {filteredTraditionalPizzas.length > 0 && (
+        {/* Seção de Pizzas Tradicionais */}
+        {(searchTerm === '' || filteredTraditionalPizzaFlavors.length > 0) && (
           <section id="traditional-pizzas-section" className="mb-12">
             <h3 className="text-3xl font-bold text-center mb-8 text-foreground">Pizzas Tradicionais</h3>
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
-              {filteredTraditionalPizzas.map((pizza) => (
-                <MenuItem
-                  key={pizza.id}
-                  id={pizza.id}
-                  name={pizza.name}
-                  description={pizza.description}
-                  sizes={pizza.sizes}
-                  borderOptions={pizza.borderOptions}
-                  image={pizza.image}
-                />
-              ))}
+              <MenuItem
+                pizzaCategoryName="Pizzas Tradicionais"
+                availableFlavors={traditionalPizzaFlavors} // Passa todos os sabores tradicionais
+                sizes={pizzaSizes}
+                borderOptions={pizzaBorderOptions}
+                image="https://picsum.photos/seed/pizza-tradicional/400/300"
+              />
             </div>
           </section>
         )}
 
-        {filteredSpecialPizzas.length > 0 && (
+        {/* Seção de Pizzas Especiais */}
+        {(searchTerm === '' || filteredSpecialPizzaFlavors.length > 0) && (
           <section id="special-pizzas-section" className="mb-12">
             <h3 className="text-3xl font-bold text-center mb-8 text-foreground">Pizzas Especiais</h3>
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
-              {filteredSpecialPizzas.map((pizza) => (
-                <MenuItem
-                  key={pizza.id}
-                  id={pizza.id}
-                  name={pizza.name}
-                  description={pizza.description}
-                  sizes={pizza.sizes}
-                  borderOptions={pizza.borderOptions}
-                  image={pizza.image}
-                />
-              ))}
+              <MenuItem
+                pizzaCategoryName="Pizzas Especiais"
+                availableFlavors={specialPizzaFlavors} // Passa todos os sabores especiais
+                sizes={specialPizzaSizes}
+                borderOptions={pizzaBorderOptions}
+                image="https://picsum.photos/seed/pizza-especial/400/300"
+              />
             </div>
           </section>
         )}
 
-        {filteredDessertPizzas.length > 0 && (
+        {/* Seção de Pizzas Doces */}
+        {(searchTerm === '' || filteredDessertPizzaFlavors.length > 0) && (
           <section id="dessert-pizzas-section" className="mb-12">
             <h3 className="text-3xl font-bold text-center mb-8 text-foreground">Pizzas Doces</h3>
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
-              {filteredDessertPizzas.map((pizza) => (
-                <MenuItem
-                  key={pizza.id}
-                  id={pizza.id}
-                  name={pizza.name}
-                  description={pizza.description}
-                  sizes={pizza.sizes}
-                  borderOptions={pizza.borderOptions}
-                  image={pizza.image}
-                />
-              ))}
+              <MenuItem
+                pizzaCategoryName="Pizzas Doces"
+                availableFlavors={dessertPizzaFlavors} // Passa todos os sabores doces
+                sizes={dessertPizzaSizes}
+                borderOptions={pizzaBorderOptions}
+                image="https://picsum.photos/seed/pizza-doce/400/300"
+              />
             </div>
           </section>
         )}
 
+        {/* Outros itens do menu (Pastéis, Porções, Adicionais, Bebidas) */}
         {filteredPastels.length > 0 && (
           <section id="pastels-section" className="mb-12">
             <h3 className="text-3xl font-bold text-center mb-8 text-foreground">Pastéis</h3>

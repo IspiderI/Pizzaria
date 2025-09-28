@@ -1,14 +1,14 @@
 "use client";
 
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
 import { Card, CardContent, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { useCart } from "@/context/CartContext";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import PizzaCustomizationModal from './PizzaCustomizationModal'; // Importar o novo modal
 
 interface PizzaSizeOption {
   size: string;
   price: number;
+  maxFlavors: number;
 }
 
 interface PizzaBorderOption {
@@ -16,113 +16,62 @@ interface PizzaBorderOption {
   price: number;
 }
 
-interface MenuItemProps {
+interface PizzaFlavor {
   id: string;
   name: string;
   description?: string;
-  price?: number; // Preço opcional para itens que não são pizza
-  sizes?: PizzaSizeOption[]; // Array de tamanhos para pizzas
-  borderOptions?: PizzaBorderOption[]; // Array de opções de borda para pizzas
   image: string;
 }
 
-const MenuItem = ({ id, name, description, price, sizes, borderOptions, image }: MenuItemProps) => {
-  const { addToCart } = useCart();
-  const [selectedSize, setSelectedSize] = useState<PizzaSizeOption | undefined>(
-    sizes && sizes.length > 0 ? sizes[0] : undefined
-  );
-  const [selectedBorder, setSelectedBorder] = useState<PizzaBorderOption | undefined>(
-    borderOptions && borderOptions.length > 0 ? borderOptions[0] : undefined
-  );
+interface MenuItemProps {
+  pizzaCategoryName: string; // ex: "Pizzas Tradicionais"
+  availableFlavors: PizzaFlavor[];
+  sizes: PizzaSizeOption[];
+  borderOptions: PizzaBorderOption[];
+  image: string; // Imagem para o card da categoria
+}
 
-  // Atualiza o tamanho selecionado se as props de tamanhos mudarem
-  useEffect(() => {
-    if (sizes && sizes.length > 0 && !selectedSize) {
-      setSelectedSize(sizes[0]);
-    }
-  }, [sizes, selectedSize]);
-
-  // Atualiza a borda selecionada se as props de bordas mudarem
-  useEffect(() => {
-    if (borderOptions && borderOptions.length > 0 && !selectedBorder) {
-      setSelectedBorder(borderOptions[0]);
-    }
-  }, [borderOptions, selectedBorder]);
-
-  const handleAddToCart = () => {
-    if (sizes && selectedSize) {
-      // É uma pizza com tamanhos e bordas
-      addToCart({ id, name, description, image, sizes, borderOptions }, selectedSize, selectedBorder);
-    } else if (price !== undefined) {
-      // É um item com preço fixo (como bebida ou promoção)
-      addToCart({ id, name, description, image, price });
-    }
-  };
-
-  const basePrice = selectedSize ? selectedSize.price : (price !== undefined ? price : 0);
-  const borderPrice = selectedBorder ? selectedBorder.price : 0;
-  const displayPrice = basePrice + borderPrice;
+const MenuItem = ({
+  pizzaCategoryName,
+  availableFlavors,
+  sizes,
+  borderOptions,
+  image,
+}: MenuItemProps) => {
+  const [isModalOpen, setIsModalOpen] = useState(false);
 
   return (
-    <Card className="w-full max-w-sm overflow-hidden shadow-lg hover:shadow-xl transition-shadow duration-300 flex flex-col">
-      <CardHeader className="p-0">
-        <img src={image} alt={name} className="w-full h-48 object-cover" />
-      </CardHeader>
-      <CardContent className="p-4 flex-grow">
-        <CardTitle className="text-xl font-semibold mb-2">{name}</CardTitle>
-        {description && <p className="text-sm text-muted-foreground mb-4 h-12 overflow-hidden">{description}</p>}
-        {sizes && sizes.length > 0 && (
-          <div className="mb-4">
-            <Select
-              onValueChange={(value) => {
-                const chosenSize = sizes.find(s => s.size === value);
-                setSelectedSize(chosenSize);
-              }}
-              value={selectedSize?.size || ''}
-            >
-              <SelectTrigger className="w-full">
-                <SelectValue placeholder="Selecione o tamanho" />
-              </SelectTrigger>
-              <SelectContent>
-                {sizes.map((sizeOption) => (
-                  <SelectItem key={sizeOption.size} value={sizeOption.size}>
-                    {sizeOption.size} - R$ {sizeOption.price.toFixed(2)}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-          </div>
-        )}
-        {borderOptions && borderOptions.length > 0 && (
-          <div className="mb-4">
-            <Select
-              onValueChange={(value) => {
-                const chosenBorder = borderOptions.find(b => b.name === value);
-                setSelectedBorder(chosenBorder);
-              }}
-              value={selectedBorder?.name || ''}
-            >
-              <SelectTrigger className="w-full">
-                <SelectValue placeholder="Selecione a borda" />
-              </SelectTrigger>
-              <SelectContent>
-                {borderOptions.map((borderOption) => (
-                  <SelectItem key={borderOption.name} value={borderOption.name}>
-                    {borderOption.name} {borderOption.price > 0 ? `- R$ ${borderOption.price.toFixed(2)}` : ''}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-          </div>
-        )}
-        <p className="text-lg font-bold text-primary">R$ {displayPrice.toFixed(2)}</p>
-      </CardContent>
-      <CardFooter className="p-4 pt-0">
-        <Button className="w-full" onClick={handleAddToCart} disabled={sizes && !selectedSize}>
-          Adicionar ao Carrinho
-        </Button>
-      </CardFooter>
-    </Card>
+    <>
+      <Card
+        className="w-full max-w-sm overflow-hidden shadow-lg hover:shadow-xl transition-shadow duration-300 flex flex-col cursor-pointer"
+        onClick={() => setIsModalOpen(true)}
+      >
+        <CardHeader className="p-0">
+          <img src={image} alt={pizzaCategoryName} className="w-full h-48 object-cover" />
+        </CardHeader>
+        <CardContent className="p-4 flex-grow">
+          <CardTitle className="text-xl font-semibold mb-2">{pizzaCategoryName}</CardTitle>
+          <p className="text-sm text-muted-foreground">
+            Selecione o tamanho e até {sizes.reduce((max, s) => Math.max(max, s.maxFlavors), 0)} sabor{sizes.reduce((max, s) => Math.max(max, s.maxFlavors), 0) > 1 ? 'es' : ''}.
+          </p>
+        </CardContent>
+        <CardFooter className="p-4 pt-0">
+          <Button className="w-full" onClick={(e) => { e.stopPropagation(); setIsModalOpen(true); }}>
+            Personalizar Pizza
+          </Button>
+        </CardFooter>
+      </Card>
+
+      <PizzaCustomizationModal
+        isOpen={isModalOpen}
+        onClose={() => setIsModalOpen(false)}
+        pizzaCategoryName={pizzaCategoryName}
+        availableFlavors={availableFlavors}
+        sizes={sizes}
+        borderOptions={borderOptions}
+        baseImage={image}
+      />
+    </>
   );
 };
 

@@ -17,7 +17,8 @@ interface OrderItem {
   id: string;
   name: string;
   selected_size?: string;
-  selected_border?: string; // Adicionar borda selecionada aqui
+  selected_border?: string;
+  selected_flavors?: string; // Adicionar sabores selecionados aqui
   quantity: number;
   price: number;
   image?: string;
@@ -32,7 +33,7 @@ interface Order {
   delivery_address?: string;
   notes?: string;
   total_price: number;
-  status: 'pending' | 'in_preparation' | 'completed' | 'cancelled'; // Adicionar 'in_preparation'
+  status: 'pending' | 'in_preparation' | 'completed' | 'cancelled';
   payment_method: 'cash' | 'credit_card' | 'debit_card';
   created_at: string;
   order_items: OrderItem[];
@@ -53,7 +54,7 @@ const FinancialControlPage = () => {
       .select(`
         *,
         order_items (
-          id, item_id, name, selected_size, selected_border, quantity, price, image, description
+          id, item_id, name, selected_size, selected_border, selected_flavors, quantity, price, image, description
         )
       `)
       .order('created_at', { ascending: false });
@@ -80,7 +81,7 @@ const FinancialControlPage = () => {
 
   useEffect(() => {
     fetchOrders();
-  }, [startDate, endDate]); // Refetch orders when dates change
+  }, [startDate, endDate]);
 
   const handleStatusChange = (orderId: string, newStatus: Order['status']) => {
     setOrders(prevOrders =>
@@ -98,13 +99,13 @@ const FinancialControlPage = () => {
   );
 
   const pendingOrders = filteredOrders.filter(order => order.status === 'pending');
-  const inPreparationOrders = filteredOrders.filter(order => order.status === 'in_preparation'); // Nova lista
+  const inPreparationOrders = filteredOrders.filter(order => order.status === 'in_preparation');
   const completedOrders = filteredOrders.filter(order => order.status === 'completed');
   const cancelledOrders = filteredOrders.filter(order => order.status === 'cancelled');
 
   const totalRevenue = completedOrders.reduce((sum, order) => sum + order.total_price, 0);
   const totalPendingRevenue = pendingOrders.reduce((sum, order) => sum + order.total_price, 0);
-  const totalInPreparationRevenue = inPreparationOrders.reduce((sum, order) => sum + order.total_price, 0); // Novo total
+  const totalInPreparationRevenue = inPreparationOrders.reduce((sum, order) => sum + order.total_price, 0);
   const totalCancelledRevenue = cancelledOrders.reduce((sum, order) => sum + order.total_price, 0);
 
   return (
@@ -145,15 +146,15 @@ const FinancialControlPage = () => {
       <div className="mb-6 p-4 bg-card rounded-lg shadow-sm">
         <h2 className="text-xl font-semibold mb-2">Resumo Financeiro</h2>
         <p className="text-lg">Total de Pedidos Concluídos: <span className="font-bold text-green-600">R$ {totalRevenue.toFixed(2)}</span></p>
-        <p className="text-lg">Total de Pedidos Em Preparação: <span className="font-bold text-blue-600">R$ {totalInPreparationRevenue.toFixed(2)}</span></p> {/* Novo resumo */}
+        <p className="text-lg">Total de Pedidos Em Preparação: <span className="font-bold text-blue-600">R$ {totalInPreparationRevenue.toFixed(2)}</span></p>
         <p className="text-lg">Total de Pedidos Pendentes: <span className="font-bold text-yellow-600">R$ {totalPendingRevenue.toFixed(2)}</span></p>
         <p className="text-lg">Total de Pedidos Cancelados: <span className="font-bold text-red-600">R$ {totalCancelledRevenue.toFixed(2)}</span></p>
       </div>
 
       <Tabs defaultValue="pending" className="w-full">
-        <TabsList className="grid w-full grid-cols-4"> {/* Ajustar para 4 colunas */}
+        <TabsList className="grid w-full grid-cols-4">
           <TabsTrigger value="pending">Pendentes ({pendingOrders.length})</TabsTrigger>
-          <TabsTrigger value="in_preparation">Em Preparação ({inPreparationOrders.length})</TabsTrigger> {/* Nova aba */}
+          <TabsTrigger value="in_preparation">Em Preparação ({inPreparationOrders.length})</TabsTrigger>
           <TabsTrigger value="completed">Concluídos ({completedOrders.length})</TabsTrigger>
           <TabsTrigger value="cancelled">Cancelados ({cancelledOrders.length})</TabsTrigger>
         </TabsList>
@@ -174,7 +175,7 @@ const FinancialControlPage = () => {
             </div>
           )}
         </TabsContent>
-        <TabsContent value="in_preparation" className="mt-6"> {/* Novo conteúdo da aba */}
+        <TabsContent value="in_preparation" className="mt-6">
           {isLoading ? (
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
               {[...Array(3)].map((_, i) => (
