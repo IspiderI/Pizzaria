@@ -8,7 +8,7 @@ import { useCart } from "@/context/CartContext";
 interface MenuItemProps {
   id: string;
   name: string;
-  description: string;
+  description?: string; // Tornando a descrição opcional
   price: number;
   image: string;
 }
@@ -23,7 +23,7 @@ const MenuItem = ({ id, name, description, price, image }: MenuItemProps) => {
       </CardHeader>
       <CardContent className="p-4">
         <CardTitle className="text-xl font-semibold mb-2">{name}</CardTitle>
-        <p className="text-sm text-muted-foreground mb-4 h-12 overflow-hidden">{description}</p>
+        {description && <p className="text-sm text-muted-foreground mb-4 h-12 overflow-hidden">{description}</p>}
         <p className="text-lg font-bold text-primary">R$ {price.toFixed(2)}</p>
       </CardContent>
       <CardFooter className="p-4 pt-0">
