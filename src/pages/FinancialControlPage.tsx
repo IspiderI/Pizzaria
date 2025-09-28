@@ -1,0 +1,181 @@
+"use client";
+
+import React, { useState, useEffect } from 'react';
+import { supabase } from '@/integrations/supabase/client';
+import { toast } from 'sonner';
+import OrderDisplayCard from '@/components/OrderDisplayCard';
+import { Button } from '@/components/ui/button';
+import { ArrowLeft, RefreshCw } from 'lucide-react';
+import { useNavigate } from 'react-router-dom';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Input } from "@/components/ui/input";
+import { Skeleton } from "@/components/ui/skeleton";
+
+interface OrderItem {
+  id: string;
+  name: string;
+  selected_size?: string;
+  quantity: number;
+  price: number;
+  image?: string;
+}
+
+interface Order {
+  id: string;
+  customer_name: string;
+  customer_phone: string;
+  delivery_option: 'delivery' | 'pickup';
+  delivery_address?: string;
+  notes?: string;
+  total_price: number;
+  status: 'pending' | 'completed' | 'cancelled';
+  payment_method: 'cash' | 'credit_card' | 'debit_card';
+  created_at: string;
+  order_items: OrderItem[];
+}
+
+const FinancialControlPage = () => {
+  const [orders, setOrders] = useState<Order[]>([]);
+  const [isLoading, setIsLoading] = useState(true);
+  const [searchTerm, setSearchTerm] = useState('');
+  const navigate = useNavigate();
+
+  const fetchOrders = async () => {
+    setIsLoading(true);
+    const { data, error } = await supabase
+      .from('orders')
+      .select(`
+        *,
+        order_items (
+          id, item_id, name, selected_size, quantity, price, image
+        )
+      `)
+      .order('created_at', { ascending: false });
+
+    if (error) {
+      console.error("Erro ao buscar pedidos:", error);
+      toast.error("Falha ao carregar pedidos.");
+      setOrders([]);
+    } else {
+      setOrders(data as Order[]);
+      toast.success("Pedidos carregados com sucesso!");
+    }
+    setIsLoading(false);
+  };
+
+  useEffect(() => {
+    fetchOrders();
+  }, []);
+
+  const handleStatusChange = (orderId: string, newStatus: Order['status']) => {
+    setOrders(prevOrders =>
+      prevOrders.map(order =>
+        order.id === orderId ? { ...order, status: newStatus } : order
+      )
+    );
+  };
+
+  const filteredOrders = orders.filter(order =>
+    order.customer_name.toLowerCase().includes(searchTerm.toLowerCase()) ||
+    order.customer_phone.includes(searchTerm) ||
+    order.id.toLowerCase().includes(searchTerm.toLowerCase()) ||
+    order.order_items.some(item => item.name.toLowerCase().includes(searchTerm.toLowerCase()))
+  );
+
+  const pendingOrders = filteredOrders.filter(order => order.status === 'pending');
+  const completedOrders = filteredOrders.filter(order => order.status === 'completed');
+  const cancelledOrders = filteredOrders.filter(order => order.status === 'cancelled');
+
+  const totalRevenue = completedOrders.reduce((sum, order) => sum + order.total_price, 0);
+
+  return (
+    <div className="container mx-auto p-4">
+      <div className="flex items-center justify-between mb-6">
+        <Button variant="ghost" onClick={() => navigate(-1)}>
+          <ArrowLeft className="mr-2 h-4 w-4" /> Voltar
+        </Button>
+        <h1 className="text-3xl font-bold">Controle Financeiro de Pedidos</h1>
+        <Button variant="outline" onClick={fetchOrders} disabled={isLoading}>
+          <RefreshCw className={`mr-2 h-4 w-4 ${isLoading ? 'animate-spin' : ''}`} />
+          Atualizar
+        </Button>
+      </div>
+
+      <div className="mb-6">
+        <Input
+          type="text"
+          placeholder="Buscar por nome, telefone, ID do pedido ou item..."
+          value={searchTerm}
+          onChange={(e) => setSearchTerm(e.target.value)}
+          className="max-w-full"
+        />
+      </div>
+
+      <div className="mb-6 p-4 bg-card rounded-lg shadow-sm">
+        <h2 className="text-xl font-semibold mb-2">Resumo Financeiro</h2>
+        <p className="text-lg">Total de Pedidos Concluídos: <span className="font-bold text-green-600">R$ {totalRevenue.toFixed(2)}</span></p>
+      </div>
+
+      <Tabs defaultValue="pending" className="w-full">
+        <TabsList className="grid w-full grid-cols-3">
+          <TabsTrigger value="pending">Pendentes ({pendingOrders.length})</TabsTrigger>
+          <TabsTrigger value="completed">Concluídos ({completedOrders.length})</TabsTrigger>
+          <TabsTrigger value="cancelled">Cancelados ({cancelledOrders.length})</TabsTrigger>
+        </TabsList>
+        <TabsContent value="pending" className="mt-6">
+          {isLoading ? (
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+              {[...Array(3)].map((_, i) => (
+                <Skeleton key={i} className="h-[300px] w-full rounded-lg" />
+              ))}
+            </div>
+          ) : pendingOrders.length === 0 ? (
+            <p className="text-center text-muted-foreground">Nenhum pedido pendente encontrado.</p>
+          ) : (
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+              {pendingOrders.map((order) => (
+                <OrderDisplayCard key={order.id} order={order} onStatusChange={handleStatusChange} />
+              ))}
+            </div>
+          )}
+        </TabsContent>
+        <TabsContent value="completed" className="mt-6">
+          {isLoading ? (
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+              {[...Array(3)].map((_, i) => (
+                <Skeleton key={i} className="h-[300px] w-full rounded-lg" />
+              ))}
+            </div>
+          ) : completedOrders.length === 0 ? (
+            <p className="text-center text-muted-foreground">Nenhum pedido concluído encontrado.</p>
+          ) : (
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+              {completedOrders.map((order) => (
+                <OrderDisplayCard key={order.id} order={order} onStatusChange={handleStatusChange} />
+              ))}
+            </div>
+          )}
+        </TabsContent>
+        <TabsContent value="cancelled" className="mt-6">
+          {isLoading ? (
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+              {[...Array(3)].map((_, i) => (
+                <Skeleton key={i} className="h-[300px] w-full rounded-lg" />
+              ))}
+            </div>
+          ) : cancelledOrders.length === 0 ? (
+            <p className="text-center text-muted-foreground">Nenhum pedido cancelado encontrado.</p>
+          ) : (
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+              {cancelledOrders.map((order) => (
+                <OrderDisplayCard key={order.id} order={order} onStatusChange={handleStatusChange} />
+              ))}
+            </div>
+          )}
+        </TabsContent>
+      </Tabs>
+    </div>
+  );
+};
+
+export default FinancialControlPage;
