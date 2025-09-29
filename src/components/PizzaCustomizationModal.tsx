@@ -60,8 +60,10 @@ const PizzaCustomizationModal = ({
       setSelectedSize(sizes[0]);
       setSelectedFlavors([]);
       setSelectedBorder(borderOptions[0]);
+      // Log temporário para depuração
+      console.log(`Modal aberto para categoria: ${pizzaCategoryName}, Sabores disponíveis:`, availableFlavors);
     }
-  }, [isOpen, sizes, borderOptions]);
+  }, [isOpen, sizes, borderOptions, pizzaCategoryName, availableFlavors]);
 
   const handleFlavorToggle = (flavor: PizzaFlavor, isChecked: boolean) => {
     if (isChecked) {
@@ -170,23 +172,27 @@ const PizzaCustomizationModal = ({
                 Sabores ({selectedFlavors.length}/{maxFlavors})
               </Label>
               <div className="grid grid-cols-1 gap-2">
-                {availableFlavors.map((flavor) => (
-                  <div key={flavor.id} className="flex items-center space-x-2">
-                    <Checkbox
-                      id={`flavor-${flavor.id}`}
-                      checked={selectedFlavors.some((f) => f.id === flavor.id)}
-                      onCheckedChange={(isChecked: boolean) => handleFlavorToggle(flavor, isChecked)}
-                      disabled={!selectedFlavors.some((f) => f.id === flavor.id) && selectedFlavors.length >= maxFlavors}
-                    />
-                    <label
-                      htmlFor={`flavor-${flavor.id}`}
-                      className="text-sm font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70"
-                    >
-                      {flavor.name}
-                      {flavor.description && <span className="text-muted-foreground text-xs ml-2">({flavor.description})</span>}
-                    </label>
-                  </div>
-                ))}
+                {availableFlavors.length === 0 ? (
+                  <p className="text-muted-foreground text-sm">Nenhum sabor disponível para esta categoria.</p>
+                ) : (
+                  availableFlavors.map((flavor) => (
+                    <div key={flavor.id} className="flex items-center space-x-2">
+                      <Checkbox
+                        id={`flavor-${flavor.id}`}
+                        checked={selectedFlavors.some((f) => f.id === flavor.id)}
+                        onCheckedChange={(isChecked: boolean) => handleFlavorToggle(flavor, isChecked)}
+                        disabled={!selectedFlavors.some((f) => f.id === flavor.id) && selectedFlavors.length >= maxFlavors}
+                      />
+                      <label
+                        htmlFor={`flavor-${flavor.id}`}
+                        className="text-sm font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70"
+                      >
+                        {flavor.name}
+                        {flavor.description && <span className="text-muted-foreground text-xs ml-2">({flavor.description})</span>}
+                      </label>
+                    </div>
+                  ))
+                )}
               </div>
             </div>
           </div>
