@@ -81,13 +81,13 @@ const pizzaBorderOptions: PizzaBorderOption[] = [
 
 const Index = () => {
   const [searchTerm, setSearchTerm] = useState('');
-  const [traditionalPizzaFlavors, setTraditionalPizzaFlavors] = useState<PizzaFlavor[]>([]);
-  const [specialPizzaFlavors, setSpecialPizzaFlavors] = useState<PizzaFlavor[]>([]);
-  const [dessertPizzaFlavors, setDessertPizzaFlavors] = useState<PizzaFlavor[]>([]);
-  const [drinks, setDrinks] = useState<SimpleMenuItem[]>([]);
-  const [pastels, setPastels] = useState<SimpleMenuItem[]>([]);
-  const [portions, setPortions] = useState<SimpleMenuItem[]>([]);
-  const [addOns, setAddOns] = useState<SimpleMenuItem[]>([]);
+  const [allTraditionalPizzaFlavors, setAllTraditionalPizzaFlavors] = useState<PizzaFlavor[]>([]);
+  const [allSpecialPizzaFlavors, setAllSpecialPizzaFlavors] = useState<PizzaFlavor[]>([]);
+  const [allDessertPizzaFlavors, setAllDessertPizzaFlavors] = useState<PizzaFlavor[]>([]);
+  const [allDrinks, setAllDrinks] = useState<SimpleMenuItem[]>([]);
+  const [allPastels, setAllPastels] = useState<SimpleMenuItem[]>([]);
+  const [allPortions, setAllPortions] = useState<SimpleMenuItem[]>([]);
+  const [allAddOns, setAllAddOns] = useState<SimpleMenuItem[]>([]);
   const [isLoading, setIsLoading] = useState(true);
 
   useEffect(() => {
@@ -103,9 +103,9 @@ const Index = () => {
 
         if (pizzaFlavorsError) throw pizzaFlavorsError;
 
-        setTraditionalPizzaFlavors(pizzaFlavorsData.filter(f => f.category === 'traditional') as PizzaFlavor[]);
-        setSpecialPizzaFlavors(pizzaFlavorsData.filter(f => f.category === 'special') as PizzaFlavor[]);
-        setDessertPizzaFlavors(pizzaFlavorsData.filter(f => f.category === 'dessert') as PizzaFlavor[]);
+        setAllTraditionalPizzaFlavors(pizzaFlavorsData.filter(f => f.category === 'traditional') as PizzaFlavor[]);
+        setAllSpecialPizzaFlavors(pizzaFlavorsData.filter(f => f.category === 'special') as PizzaFlavor[]);
+        setAllDessertPizzaFlavors(pizzaFlavorsData.filter(f => f.category === 'dessert') as PizzaFlavor[]);
 
         // Fetch Simple Menu Items
         const { data: simpleItemsData, error: simpleItemsError } = await supabase
@@ -116,10 +116,10 @@ const Index = () => {
 
         if (simpleItemsError) throw simpleItemsError;
 
-        setDrinks(simpleItemsData.filter(item => item.category === 'drink') as SimpleMenuItem[]);
-        setPastels(simpleItemsData.filter(item => item.category === 'pastel') as SimpleMenuItem[]);
-        setPortions(simpleItemsData.filter(item => item.category === 'portion') as SimpleMenuItem[]);
-        setAddOns(simpleItemsData.filter(item => item.category === 'add_on') as SimpleMenuItem[]);
+        setAllDrinks(simpleItemsData.filter(item => item.category === 'drink') as SimpleMenuItem[]);
+        setAllPastels(simpleItemsData.filter(item => item.category === 'pastel') as SimpleMenuItem[]);
+        setAllPortions(simpleItemsData.filter(item => item.category === 'portion') as SimpleMenuItem[]);
+        setAllAddOns(simpleItemsData.filter(item => item.category === 'add_on') as SimpleMenuItem[]);
 
       } catch (error: any) {
         console.error("Erro ao carregar dados do cardápio:", error);
@@ -136,32 +136,32 @@ const Index = () => {
     document.getElementById(sectionId)?.scrollIntoView({ behavior: 'smooth' });
   };
 
-  // Filtra os sabores de pizza
-  const filterFlavors = (flavors: PizzaFlavor[]) =>
+  // Filtra os sabores de pizza para exibição das SEÇÕES (não para o modal)
+  const filterFlavorsForSectionDisplay = (flavors: PizzaFlavor[]) =>
     flavors.filter(flavor =>
       flavor.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
       (flavor.description && flavor.description.toLowerCase().includes(searchTerm.toLowerCase()))
     );
 
-  const filteredTraditionalPizzaFlavors = filterFlavors(traditionalPizzaFlavors);
-  const filteredSpecialPizzaFlavors = filterFlavors(specialPizzaFlavors);
-  const filteredDessertPizzaFlavors = filterFlavors(dessertPizzaFlavors);
+  const filteredTraditionalPizzaFlavorsForDisplay = filterFlavorsForSectionDisplay(allTraditionalPizzaFlavors);
+  const filteredSpecialPizzaFlavorsForDisplay = filterFlavorsForSectionDisplay(allSpecialPizzaFlavors);
+  const filteredDessertPizzaFlavorsForDisplay = filterFlavorsForSectionDisplay(allDessertPizzaFlavors);
 
-  // Filtra outros itens do menu
-  const filterSimpleItems = (items: SimpleMenuItem[]) =>
+  // Filtra outros itens do menu para exibição das SEÇÕES (não para o modal)
+  const filterSimpleItemsForSectionDisplay = (items: SimpleMenuItem[]) =>
     items.filter(item =>
       item.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
       (item.description && item.description.toLowerCase().includes(searchTerm.toLowerCase()))
     );
 
-  const filteredDrinks = filterSimpleItems(drinks);
-  const filteredPastels = filterSimpleItems(pastels);
-  const filteredPortions = filterSimpleItems(portions);
-  const filteredAddOns = filterSimpleItems(addOns);
+  const filteredDrinksForDisplay = filterSimpleItemsForSectionDisplay(allDrinks);
+  const filteredPastelsForDisplay = filterSimpleItemsForSectionDisplay(allPastels);
+  const filteredPortionsForDisplay = filterSimpleItemsForSectionDisplay(allPortions);
+  const filteredAddOnsForDisplay = filterSimpleItemsForSectionDisplay(allAddOns);
 
   // Verifica se há algum item filtrado para exibir a mensagem "Nenhum item encontrado"
-  const anyPizzaFlavorFiltered = filteredTraditionalPizzaFlavors.length > 0 || filteredSpecialPizzaFlavors.length > 0 || filteredDessertPizzaFlavors.length > 0;
-  const anyOtherItemFiltered = filteredDrinks.length > 0 || filteredPastels.length > 0 || filteredPortions.length > 0 || filteredAddOns.length > 0;
+  const anyPizzaFlavorFiltered = filteredTraditionalPizzaFlavorsForDisplay.length > 0 || filteredSpecialPizzaFlavorsForDisplay.length > 0 || filteredDessertPizzaFlavorsForDisplay.length > 0;
+  const anyOtherItemFiltered = filteredDrinksForDisplay.length > 0 || filteredPastelsForDisplay.length > 0 || filteredPortionsForDisplay.length > 0 || filteredAddOnsForDisplay.length > 0;
   const allItemsFiltered = anyPizzaFlavorFiltered || anyOtherItemFiltered;
 
   return (
@@ -197,13 +197,13 @@ const Index = () => {
         ) : (
           <>
             {/* Seção de Pizzas Tradicionais */}
-            {(searchTerm === '' || filteredTraditionalPizzaFlavors.length > 0) && (
+            {(searchTerm === '' || filteredTraditionalPizzaFlavorsForDisplay.length > 0) && (
               <section id="traditional-pizzas-section" className="mb-12">
                 <h3 className="text-3xl font-bold text-center mb-8 text-foreground">Pizzas Tradicionais</h3>
                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
                   <MenuItem
                     pizzaCategoryName="Pizzas Tradicionais"
-                    availableFlavors={filteredTraditionalPizzaFlavors}
+                    availableFlavors={allTraditionalPizzaFlavors}
                     sizes={pizzaSizes}
                     borderOptions={pizzaBorderOptions}
                     image="https://picsum.photos/seed/pizza-tradicional/400/300"
@@ -213,13 +213,13 @@ const Index = () => {
             )}
 
             {/* Seção de Pizzas Especiais */}
-            {(searchTerm === '' || filteredSpecialPizzaFlavors.length > 0) && (
+            {(searchTerm === '' || filteredSpecialPizzaFlavorsForDisplay.length > 0) && (
               <section id="special-pizzas-section" className="mb-12">
                 <h3 className="text-3xl font-bold text-center mb-8 text-foreground">Pizzas Especiais</h3>
                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
                   <MenuItem
                     pizzaCategoryName="Pizzas Especiais"
-                    availableFlavors={filteredSpecialPizzaFlavors}
+                    availableFlavors={allSpecialPizzaFlavors}
                     sizes={specialPizzaSizes}
                     borderOptions={pizzaBorderOptions}
                     image="https://picsum.photos/seed/pizza-especial/400/300"
@@ -229,13 +229,13 @@ const Index = () => {
             )}
 
             {/* Seção de Pizzas Doces */}
-            {(searchTerm === '' || filteredDessertPizzaFlavors.length > 0) && (
+            {(searchTerm === '' || filteredDessertPizzaFlavorsForDisplay.length > 0) && (
               <section id="dessert-pizzas-section" className="mb-12">
                 <h3 className="text-3xl font-bold text-center mb-8 text-foreground">Pizzas Doces</h3>
                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
                   <MenuItem
                     pizzaCategoryName="Pizzas Doces"
-                    availableFlavors={filteredDessertPizzaFlavors}
+                    availableFlavors={allDessertPizzaFlavors}
                     sizes={dessertPizzaSizes}
                     borderOptions={pizzaBorderOptions}
                     image="https://picsum.photos/seed/pizza-doce/400/300"
@@ -245,11 +245,11 @@ const Index = () => {
             )}
 
             {/* Outros itens do menu (Pastéis, Porções, Adicionais, Bebidas) */}
-            {filteredPastels.length > 0 && (
+            {filteredPastelsForDisplay.length > 0 && (
               <section id="pastels-section" className="mb-12">
                 <h3 className="text-3xl font-bold text-center mb-8 text-foreground">Pastéis</h3>
                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
-                  {filteredPastels.map((pastel) => (
+                  {filteredPastelsForDisplay.map((pastel) => (
                     <PastelItem
                       key={pastel.id}
                       id={pastel.id}
@@ -263,11 +263,11 @@ const Index = () => {
               </section>
             )}
 
-            {filteredPortions.length > 0 && (
+            {filteredPortionsForDisplay.length > 0 && (
               <section id="portions-section" className="mb-12">
                 <h3 className="text-3xl font-bold text-center mb-8 text-foreground">Porções</h3>
                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
-                  {filteredPortions.map((portion) => (
+                  {filteredPortionsForDisplay.map((portion) => (
                     <PortionItem
                       key={portion.id}
                       id={portion.id}
@@ -281,11 +281,11 @@ const Index = () => {
               </section>
             )}
 
-            {filteredAddOns.length > 0 && (
+            {filteredAddOnsForDisplay.length > 0 && (
               <section id="add-ons-section" className="mb-12">
                 <h3 className="text-3xl font-bold text-center mb-8 text-foreground">Adicionais</h3>
                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
-                  {filteredAddOns.map((addOn) => (
+                  {filteredAddOnsForDisplay.map((addOn) => (
                     <AddOnItem
                       key={addOn.id}
                       id={addOn.id}
@@ -298,11 +298,11 @@ const Index = () => {
               </section>
             )}
 
-            {filteredDrinks.length > 0 && (
+            {filteredDrinksForDisplay.length > 0 && (
               <section id="drinks-section">
                 <h3 className="text-3xl font-bold text-center mb-8 text-foreground">Bebidas</h3>
                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
-                  {filteredDrinks.map((drink) => (
+                  {filteredDrinksForDisplay.map((drink) => (
                     <DrinkItem
                       key={drink.id}
                       id={drink.id}
