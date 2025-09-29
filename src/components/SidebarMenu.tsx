@@ -5,7 +5,7 @@ import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "@/co
 import { Button } from "@/components/ui/button";
 import { Menu } from "lucide-react";
 import { Separator } from "@/components/ui/separator";
-import { Link } from "react-router-dom"; // Importar Link
+import { Link } from "react-router-dom";
 
 interface SidebarMenuProps {
   onNavigate: (sectionId: string) => void;
@@ -58,6 +58,11 @@ const SidebarMenu = ({ onNavigate }: SidebarMenuProps) => {
           <Link to="/financial-control" onClick={() => setIsOpen(false)}>
             <Button variant="ghost" className="justify-start w-full">
               Controle Financeiro
+            </Button>
+          </Link>
+          <Link to="/admin" onClick={() => setIsOpen(false)}> {/* Novo link para a página de administração */}
+            <Button variant="ghost" className="justify-start w-full">
+              Administração
             </Button>
           </Link>
         </div>

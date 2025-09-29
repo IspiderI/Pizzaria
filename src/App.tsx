@@ -7,7 +7,8 @@ import Index from "./pages/Index";
 import NotFound from "./pages/NotFound";
 import CheckoutPage from "./pages/CheckoutPage";
 import FinancialControlPage from "./pages/FinancialControlPage";
-import PasswordProtectedRoute from "./components/PasswordProtectedRoute"; // Importar o novo componente
+import AdminPage from "./pages/AdminPage"; // Importar a nova página de administração
+import PasswordProtectedRoute from "./components/PasswordProtectedRoute";
 import { CartProvider } from "@/context/CartContext";
 
 const queryClient = new QueryClient();
@@ -28,6 +29,15 @@ const App = () => (
               element={
                 <PasswordProtectedRoute>
                   <FinancialControlPage />
+                </PasswordProtectedRoute>
+              }
+            />
+            {/* Proteger a rota de administração com senha */}
+            <Route
+              path="/admin"
+              element={
+                <PasswordProtectedRoute>
+                  <AdminPage />
                 </PasswordProtectedRoute>
               }
             />
