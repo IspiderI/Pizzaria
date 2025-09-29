@@ -13,6 +13,7 @@ import AddOnItem from "@/components/AddOnItem";
 import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
 import { Skeleton } from '@/components/ui/skeleton';
+import { Pizza } from 'lucide-react'; // Importar o ícone de pizza
 
 // Interfaces para os dados do Supabase
 interface PizzaFlavor {
@@ -165,7 +166,7 @@ const Index = () => {
   const allItemsFiltered = anyPizzaFlavorFiltered || anyOtherItemFiltered;
 
   return (
-    <div className="min-h-screen relative"> {/* Adicionado 'relative' aqui */}
+    <div className="min-h-screen relative">
       {/* Plano de Fundo com Imagem e Desfoque */}
       <div
         className="fixed inset-0 z-0 bg-cover bg-center filter blur-md opacity-50"
@@ -176,6 +177,7 @@ const Index = () => {
         <div className="container flex h-16 items-center justify-between">
           <div className="flex items-center gap-2">
             <SidebarMenu onNavigate={handleNavigate} />
+            <Pizza className="h-6 w-6 text-primary" /> {/* Ícone de pizza adicionado aqui */}
             <h1 className="text-2xl font-bold text-primary">Pizzaria Vô Maria</h1>
           </div>
           <div className="flex items-center gap-4">
@@ -191,7 +193,7 @@ const Index = () => {
         </div>
       </header>
 
-      <main className="container mx-auto p-4 py-8 relative z-10"> {/* Adicionado 'relative z-10' aqui */}
+      <main className="container mx-auto p-4 py-8 relative z-10">
         <h2 className="text-4xl font-extrabold text-center mb-10 text-foreground">Nosso Cardápio Delicioso</h2>
 
         {isLoading ? (
