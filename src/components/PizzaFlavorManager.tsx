@@ -10,11 +10,12 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from '@/components/ui/dialog';
-import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
+import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage, FormDescription } from '@/components/ui/form';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
-import { Pencil, Trash2, PlusCircle, Loader2 } from 'lucide-react';
+import { Pencil, Trash2, PlusCircle, Loader2, Eye, EyeOff } from 'lucide-react';
 import { Skeleton } from '@/components/ui/skeleton';
+import { Switch } from '@/components/ui/switch'; // Importar o componente Switch
 
 interface PizzaFlavor {
   id: string;
@@ -22,6 +23,7 @@ interface PizzaFlavor {
   description?: string;
   image?: string;
   category: string;
+  is_visible: boolean; // Adicionar is_visible
   created_at: string;
 }
 
@@ -30,6 +32,7 @@ const formSchema = z.object({
   description: z.string().optional(),
   image: z.string().url({ message: "A URL da imagem deve ser válida." }).optional().or(z.literal('')),
   category: z.string().min(1, { message: "A categoria é obrigatória." }),
+  is_visible: z.boolean().default(true), // Adicionar is_visible ao schema
 });
 
 type PizzaFlavorFormValues = z.infer<typeof formSchema>;
@@ -48,6 +51,7 @@ const PizzaFlavorManager = () => {
       description: '',
       image: '',
       category: '',
+      is_visible: true, // Default para true
     },
   });
 
@@ -79,6 +83,7 @@ const PizzaFlavorManager = () => {
         description: flavor.description || '',
         image: flavor.image || '',
         category: flavor.category,
+        is_visible: flavor.is_visible,
       });
     } else {
       form.reset({
@@ -86,6 +91,7 @@ const PizzaFlavorManager = () => {
         description: '',
         image: '',
         category: '',
+        is_visible: true,
       });
     }
     setIsModalOpen(true);
@@ -173,6 +179,7 @@ const PizzaFlavorManager = () => {
               <TableRow>
                 <TableHead>Nome</TableHead>
                 <TableHead>Categoria</TableHead>
+                <TableHead className="text-center">Visível</TableHead> {/* Nova coluna */}
                 <TableHead className="text-right">Ações</TableHead>
               </TableRow>
             </TableHeader>
@@ -181,6 +188,9 @@ const PizzaFlavorManager = () => {
                 <TableRow key={flavor.id}>
                   <TableCell className="font-medium">{flavor.name}</TableCell>
                   <TableCell>{flavor.category}</TableCell>
+                  <TableCell className="text-center">
+                    {flavor.is_visible ? <Eye className="h-4 w-4 text-green-500 mx-auto" /> : <EyeOff className="h-4 w-4 text-red-500 mx-auto" />}
+                  </TableCell>
                   <TableCell className="text-right">
                     <Button
                       variant="ghost"
@@ -270,6 +280,26 @@ const PizzaFlavorManager = () => {
                       </SelectContent>
                     </Select>
                     <FormMessage />
+                  </FormItem>
+                )}
+              />
+              <FormField
+                control={form.control}
+                name="is_visible"
+                render={({ field }) => (
+                  <FormItem className="flex flex-row items-center justify-between rounded-lg border p-3 shadow-sm">
+                    <div className="space-y-0.5">
+                      <FormLabel>Visível na Página Inicial</FormLabel>
+                      <FormDescription>
+                        Define se este sabor aparecerá no cardápio principal.
+                      </FormDescription>
+                    </div>
+                    <FormControl>
+                      <Switch
+                        checked={field.value}
+                        onCheckedChange={field.onChange}
+                      />
+                    </FormControl>
                   </FormItem>
                 )}
               />
