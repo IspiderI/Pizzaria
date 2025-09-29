@@ -13,7 +13,7 @@ import AddOnItem from "@/components/AddOnItem";
 import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
 import { Skeleton } from '@/components/ui/skeleton';
-import { Pizza } from 'lucide-react'; // Importar o ícone de pizza
+import { Pizza } from 'lucide-react';
 
 // Interfaces para os dados do Supabase
 interface PizzaFlavor {
@@ -44,6 +44,11 @@ interface PizzaSizeOption {
 interface PizzaBorderOption {
   name: string;
   price: number;
+}
+
+interface CategoryImage {
+  category_name: string;
+  image_url: string;
 }
 
 // Opções de tamanho e borda (ainda hardcoded, mas podem ser gerenciadas no futuro)
@@ -89,17 +94,30 @@ const Index = () => {
   const [allPastels, setAllPastels] = useState<SimpleMenuItem[]>([]);
   const [allPortions, setAllPortions] = useState<SimpleMenuItem[]>([]);
   const [allAddOns, setAllAddOns] = useState<SimpleMenuItem[]>([]);
+  const [categoryImages, setCategoryImages] = useState<Record<string, string>>({});
   const [isLoading, setIsLoading] = useState(true);
 
   useEffect(() => {
     const fetchMenuData = async () => {
       setIsLoading(true);
       try {
+        // Fetch Category Images
+        const { data: imagesData, error: imagesError } = await supabase
+          .from('category_images')
+          .select('category_name, image_url');
+
+        if (imagesError) throw imagesError;
+        const imagesMap = imagesData.reduce((acc, item) => {
+          acc[item.category_name] = item.image_url;
+          return acc;
+        }, {} as Record<string, string>);
+        setCategoryImages(imagesMap);
+
         // Fetch Pizza Flavors
         const { data: pizzaFlavorsData, error: pizzaFlavorsError } = await supabase
           .from('pizza_flavors')
           .select('*')
-          .eq('is_visible', true) // Filtrar apenas visíveis
+          .eq('is_visible', true)
           .order('name', { ascending: true });
 
         if (pizzaFlavorsError) throw pizzaFlavorsError;
@@ -112,7 +130,7 @@ const Index = () => {
         const { data: simpleItemsData, error: simpleItemsError } = await supabase
           .from('simple_menu_items')
           .select('*')
-          .eq('is_visible', true) // Filtrar apenas visíveis
+          .eq('is_visible', true)
           .order('name', { ascending: true });
 
         if (simpleItemsError) throw simpleItemsError;
@@ -137,7 +155,6 @@ const Index = () => {
     document.getElementById(sectionId)?.scrollIntoView({ behavior: 'smooth' });
   };
 
-  // Filtra os sabores de pizza para exibição das SEÇÕES (não para o modal)
   const filterFlavorsForSectionDisplay = (flavors: PizzaFlavor[]) =>
     flavors.filter(flavor =>
       flavor.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
@@ -148,7 +165,6 @@ const Index = () => {
   const filteredSpecialPizzaFlavorsForDisplay = filterFlavorsForSectionDisplay(allSpecialPizzaFlavors);
   const filteredDessertPizzaFlavorsForDisplay = filterFlavorsForSectionDisplay(allDessertPizzaFlavors);
 
-  // Filtra outros itens do menu para exibição das SEÇÕES (não para o modal)
   const filterSimpleItemsForSectionDisplay = (items: SimpleMenuItem[]) =>
     items.filter(item =>
       item.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
@@ -160,24 +176,28 @@ const Index = () => {
   const filteredPortionsForDisplay = filterSimpleItemsForSectionDisplay(allPortions);
   const filteredAddOnsForDisplay = filterSimpleItemsForSectionDisplay(allAddOns);
 
-  // Verifica se há algum item filtrado para exibir a mensagem "Nenhum item encontrado"
   const anyPizzaFlavorFiltered = filteredTraditionalPizzaFlavorsForDisplay.length > 0 || filteredSpecialPizzaFlavorsForDisplay.length > 0 || filteredDessertPizzaFlavorsForDisplay.length > 0;
   const anyOtherItemFiltered = filteredDrinksForDisplay.length > 0 || filteredPastelsForDisplay.length > 0 || filteredPortionsForDisplay.length > 0 || filteredAddOnsForDisplay.length > 0;
   const allItemsFiltered = anyPizzaFlavorFiltered || anyOtherItemFiltered;
+
+  // Função para obter a URL da imagem da categoria ou um placeholder
+  const getCategoryImage = (categoryName: string, defaultImage: string) => {
+    return categoryImages[categoryName] || defaultImage;
+  };
 
   return (
     <div className="min-h-screen relative">
       {/* Plano de Fundo com Imagem e Desfoque */}
       <div
         className="fixed inset-0 z-0 bg-cover bg-center filter blur-md opacity-50"
-        style={{ backgroundImage: `url('https://picsum.photos/seed/pizza-background/1920/1080')` }}
+        style={{ backgroundImage: `url('${getCategoryImage("Background Principal", 'https://picsum.photos/seed/pizza-background/1920/1080')}')` }}
       ></div>
 
       <header className="sticky top-0 z-40 w-full border-b bg-background/80 backdrop-blur-sm">
         <div className="container flex h-16 items-center justify-between">
           <div className="flex items-center gap-2">
             <SidebarMenu onNavigate={handleNavigate} />
-            <Pizza className="h-6 w-6 text-primary" /> {/* Ícone de pizza adicionado aqui */}
+            <Pizza className="h-6 w-6 text-primary" />
             <h1 className="text-2xl font-bold text-primary">Pizzaria Vô Maria</h1>
           </div>
           <div className="flex items-center gap-4">
@@ -214,7 +234,7 @@ const Index = () => {
                     availableFlavors={allTraditionalPizzaFlavors}
                     sizes={pizzaSizes}
                     borderOptions={pizzaBorderOptions}
-                    image="https://picsum.photos/seed/pizza-tradicional/400/300"
+                    image={getCategoryImage("Pizzas Tradicionais", "https://picsum.photos/seed/pizza-tradicional/400/300")}
                   />
                 </div>
               </section>
@@ -230,7 +250,7 @@ const Index = () => {
                     availableFlavors={allSpecialPizzaFlavors}
                     sizes={specialPizzaSizes}
                     borderOptions={pizzaBorderOptions}
-                    image="https://picsum.photos/seed/pizza-especial/400/300"
+                    image={getCategoryImage("Pizzas Especiais", "https://picsum.photos/seed/pizza-especial/400/300")}
                   />
                 </div>
               </section>
@@ -246,7 +266,7 @@ const Index = () => {
                     availableFlavors={allDessertPizzaFlavors}
                     sizes={dessertPizzaSizes}
                     borderOptions={pizzaBorderOptions}
-                    image="https://picsum.photos/seed/pizza-doce/400/300"
+                    image={getCategoryImage("Pizzas Doces", "https://picsum.photos/seed/pizza-doce/400/300")}
                   />
                 </div>
               </section>
