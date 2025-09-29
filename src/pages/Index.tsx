@@ -165,7 +165,13 @@ const Index = () => {
   const allItemsFiltered = anyPizzaFlavorFiltered || anyOtherItemFiltered;
 
   return (
-    <div className="min-h-screen bg-gray-50 dark:bg-gray-900">
+    <div className="min-h-screen relative"> {/* Adicionado 'relative' aqui */}
+      {/* Plano de Fundo com Imagem e Desfoque */}
+      <div
+        className="fixed inset-0 z-0 bg-cover bg-center filter blur-md opacity-50"
+        style={{ backgroundImage: `url('https://picsum.photos/seed/pizza-background/1920/1080')` }}
+      ></div>
+
       <header className="sticky top-0 z-40 w-full border-b bg-background/80 backdrop-blur-sm">
         <div className="container flex h-16 items-center justify-between">
           <div className="flex items-center gap-2">
@@ -185,7 +191,7 @@ const Index = () => {
         </div>
       </header>
 
-      <main className="container mx-auto p-4 py-8">
+      <main className="container mx-auto p-4 py-8 relative z-10"> {/* Adicionado 'relative z-10' aqui */}
         <h2 className="text-4xl font-extrabold text-center mb-10 text-foreground">Nosso Cardápio Delicioso</h2>
 
         {isLoading ? (
