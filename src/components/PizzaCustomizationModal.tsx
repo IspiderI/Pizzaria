@@ -60,8 +60,7 @@ const PizzaCustomizationModal = ({
       setSelectedSize(sizes[0]);
       setSelectedFlavors([]);
       setSelectedBorder(borderOptions[0]);
-      // Log temporário para depuração
-      console.log(`Modal aberto para categoria: ${pizzaCategoryName}, Sabores disponíveis:`, availableFlavors);
+      // O console.log aqui já foi verificado pelo usuário e está correto.
     }
   }, [isOpen, sizes, borderOptions, pizzaCategoryName, availableFlavors]);
 
@@ -108,7 +107,7 @@ const PizzaCustomizationModal = ({
           <DialogTitle>Personalizar {pizzaCategoryName}</DialogTitle>
         </DialogHeader>
         <Separator />
-        <ScrollArea className="flex-1 pr-4">
+        <ScrollArea className="pr-4 max-h-[300px]"> {/* Removido flex-1, adicionado max-h para forçar rolagem */}
           <div className="grid gap-4 py-4">
             {/* Tamanho da Pizza */}
             <div className="grid grid-cols-4 items-center gap-4">
@@ -175,23 +174,26 @@ const PizzaCustomizationModal = ({
                 {availableFlavors.length === 0 ? (
                   <p className="text-muted-foreground text-sm">Nenhum sabor disponível para esta categoria.</p>
                 ) : (
-                  availableFlavors.map((flavor) => (
-                    <div key={flavor.id} className="flex items-center space-x-2">
-                      <Checkbox
-                        id={`flavor-${flavor.id}`}
-                        checked={selectedFlavors.some((f) => f.id === flavor.id)}
-                        onCheckedChange={(isChecked: boolean) => handleFlavorToggle(flavor, isChecked)}
-                        disabled={!selectedFlavors.some((f) => f.id === flavor.id) && selectedFlavors.length >= maxFlavors}
-                      />
-                      <label
-                        htmlFor={`flavor-${flavor.id}`}
-                        className="text-sm font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70"
-                      >
-                        {flavor.name}
-                        {flavor.description && <span className="text-muted-foreground text-xs ml-2">({flavor.description})</span>}
-                      </label>
-                    </div>
-                  ))
+                  availableFlavors.map((flavor) => {
+                    console.log("Rendering flavor:", flavor.name, flavor.id); // Novo console.log para depuração
+                    return (
+                      <div key={flavor.id} className="flex items-center space-x-2">
+                        <Checkbox
+                          id={`flavor-${flavor.id}`}
+                          checked={selectedFlavors.some((f) => f.id === flavor.id)}
+                          onCheckedChange={(isChecked: boolean) => handleFlavorToggle(flavor, isChecked)}
+                          disabled={!selectedFlavors.some((f) => f.id === flavor.id) && selectedFlavors.length >= maxFlavors}
+                        />
+                        <label
+                          htmlFor={`flavor-${flavor.id}`}
+                          className="text-sm font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70"
+                        >
+                          {flavor.name}
+                          {flavor.description && <span className="text-muted-foreground text-xs ml-2">({flavor.description})</span>}
+                        </label>
+                      </div>
+                    );
+                  })
                 )}
               </div>
             </div>
