@@ -6,6 +6,7 @@ import { Button } from '@/components/ui/button';
 import { ArrowLeft } from 'lucide-react';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import PizzaFlavorManager from '@/components/PizzaFlavorManager'; // Importar o novo componente
 
 const AdminPage = () => {
   const navigate = useNavigate();
@@ -27,17 +28,7 @@ const AdminPage = () => {
         </TabsList>
 
         <TabsContent value="pizza-flavors" className="mt-6">
-          <Card>
-            <CardHeader>
-              <CardTitle>Sabores de Pizza</CardTitle>
-            </CardHeader>
-            <CardContent>
-              <p className="text-muted-foreground">
-                Aqui você poderá adicionar, editar e remover sabores de pizza.
-                (Funcionalidade a ser implementada)
-              </p>
-            </CardContent>
-          </Card>
+          <PizzaFlavorManager /> {/* Usar o novo componente aqui */}
         </TabsContent>
 
         <TabsContent value="other-items" className="mt-6">
