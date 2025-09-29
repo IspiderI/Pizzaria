@@ -5,8 +5,8 @@ import { useNavigate } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
 import { ArrowLeft } from 'lucide-react';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import PizzaFlavorManager from '@/components/PizzaFlavorManager'; // Importar o novo componente
+import PizzaFlavorManager from '@/components/PizzaFlavorManager';
+import SimpleItemManager from '@/components/SimpleItemManager'; // Importar o novo componente
 
 const AdminPage = () => {
   const navigate = useNavigate();
@@ -28,21 +28,11 @@ const AdminPage = () => {
         </TabsList>
 
         <TabsContent value="pizza-flavors" className="mt-6">
-          <PizzaFlavorManager /> {/* Usar o novo componente aqui */}
+          <PizzaFlavorManager />
         </TabsContent>
 
         <TabsContent value="other-items" className="mt-6">
-          <Card>
-            <CardHeader>
-              <CardTitle>Outros Itens do Cardápio</CardTitle>
-            </CardHeader>
-            <CardContent>
-              <p className="text-muted-foreground">
-                Aqui você poderá adicionar, editar e remover bebidas, pastéis, porções e adicionais.
-                (Funcionalidade a ser implementada)
-              </p>
-            </CardContent>
-          </Card>
+          <SimpleItemManager /> {/* Usar o novo componente aqui */}
         </TabsContent>
       </Tabs>
     </div>

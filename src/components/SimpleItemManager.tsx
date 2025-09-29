@@ -1,0 +1,317 @@
+"use client";
+
+import React, { useState, useEffect } from 'react';
+import { useForm } from 'react-hook-form';
+import { zodResolver } from '@hookform/resolvers/zod';
+import * as z from 'zod';
+import { supabase } from '@/integrations/supabase/client';
+import { toast } from 'sonner';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Textarea } from '@/components/ui/textarea';
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from '@/components/ui/dialog';
+import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
+import { Pencil, Trash2, PlusCircle, Loader2 } from 'lucide-react';
+import { Skeleton } from '@/components/ui/skeleton';
+
+interface SimpleMenuItem {
+  id: string;
+  name: string;
+  description?: string;
+  price: number;
+  image?: string;
+  category: string;
+  created_at: string;
+}
+
+const formSchema = z.object({
+  name: z.string().min(2, { message: "O nome deve ter pelo menos 2 caracteres." }),
+  description: z.string().optional(),
+  price: z.preprocess(
+    (val) => parseFloat(String(val)),
+    z.number().min(0.01, { message: "O preço deve ser um número positivo." })
+  ),
+  image: z.string().url({ message: "A URL da imagem deve ser válida." }).optional().or(z.literal('')),
+  category: z.string().min(1, { message: "A categoria é obrigatória." }),
+});
+
+type SimpleItemFormValues = z.infer<typeof formSchema>;
+
+const SimpleItemManager = () => {
+  const [items, setItems] = useState<SimpleMenuItem[]>([]);
+  const [isLoading, setIsLoading] = useState(true);
+  const [isModalOpen, setIsModalOpen] = useState(false);
+  const [editingItem, setEditingItem] = useState<SimpleMenuItem | null>(null);
+  const [isSubmitting, setIsSubmitting] = useState(false);
+
+  const form = useForm<SimpleItemFormValues>({
+    resolver: zodResolver(formSchema),
+    defaultValues: {
+      name: '',
+      description: '',
+      price: 0,
+      image: '',
+      category: '',
+    },
+  });
+
+  const fetchItems = async () => {
+    setIsLoading(true);
+    const { data, error } = await supabase
+      .from('simple_menu_items')
+      .select('*')
+      .order('name', { ascending: true });
+
+    if (error) {
+      console.error("Erro ao buscar itens do menu simples:", error);
+      toast.error("Falha ao carregar itens do menu.");
+    } else {
+      setItems(data as SimpleMenuItem[]);
+    }
+    setIsLoading(false);
+  };
+
+  useEffect(() => {
+    fetchItems();
+  }, []);
+
+  const handleOpenModal = (item: SimpleMenuItem | null = null) => {
+    setEditingItem(item);
+    if (item) {
+      form.reset({
+        name: item.name,
+        description: item.description || '',
+        price: item.price,
+        image: item.image || '',
+        category: item.category,
+      });
+    } else {
+      form.reset({
+        name: '',
+        description: '',
+        price: 0,
+        image: '',
+        category: '',
+      });
+    }
+    setIsModalOpen(true);
+  };
+
+  const handleCloseModal = () => {
+    setIsModalOpen(false);
+    setEditingItem(null);
+    form.reset();
+  };
+
+  const onSubmit = async (values: SimpleItemFormValues) => {
+    setIsSubmitting(true);
+    if (editingItem) {
+      // Update existing item
+      const { error } = await supabase
+        .from('simple_menu_items')
+        .update(values)
+        .eq('id', editingItem.id);
+
+      if (error) {
+        console.error("Erro ao atualizar item:", error);
+        toast.error("Falha ao atualizar item.");
+      } else {
+        toast.success("Item atualizado com sucesso!");
+        fetchItems();
+        handleCloseModal();
+      }
+    } else {
+      // Add new item
+      const { error } = await supabase
+        .from('simple_menu_items')
+        .insert(values);
+
+      if (error) {
+        console.error("Erro ao adicionar item:", error);
+        toast.error("Falha ao adicionar item.");
+      } else {
+        toast.success("Item adicionado com sucesso!");
+        fetchItems();
+        handleCloseModal();
+      }
+    }
+    setIsSubmitting(false);
+  };
+
+  const handleDeleteItem = async (id: string) => {
+    if (!window.confirm("Tem certeza que deseja excluir este item?")) {
+      return;
+    }
+    const { error } = await supabase
+      .from('simple_menu_items')
+      .delete()
+      .eq('id', id);
+
+    if (error) {
+      console.error("Erro ao excluir item:", error);
+      toast.error("Falha ao excluir item.");
+    } else {
+      toast.success("Item excluído com sucesso!");
+      fetchItems();
+    }
+  };
+
+  return (
+    <div className="space-y-6">
+      <div className="flex justify-end">
+        <Button onClick={() => handleOpenModal()} className="flex items-center gap-2">
+          <PlusCircle className="h-4 w-4" /> Adicionar Novo Item
+        </Button>
+      </div>
+
+      {isLoading ? (
+        <div className="space-y-4">
+          <Skeleton className="h-10 w-full" />
+          <Skeleton className="h-10 w-full" />
+          <Skeleton className="h-10 w-full" />
+        </div>
+      ) : items.length === 0 ? (
+        <p className="text-center text-muted-foreground">Nenhum item de menu simples cadastrado.</p>
+      ) : (
+        <div className="rounded-md border">
+          <Table>
+            <TableHeader>
+              <TableRow>
+                <TableHead>Nome</TableHead>
+                <TableHead>Categoria</TableHead>
+                <TableHead>Preço</TableHead>
+                <TableHead className="text-right">Ações</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {items.map((item) => (
+                <TableRow key={item.id}>
+                  <TableCell className="font-medium">{item.name}</TableCell>
+                  <TableCell>{item.category}</TableCell>
+                  <TableCell>R$ {item.price.toFixed(2)}</TableCell>
+                  <TableCell className="text-right">
+                    <Button
+                      variant="ghost"
+                      size="icon"
+                      onClick={() => handleOpenModal(item)}
+                      className="mr-2"
+                    >
+                      <Pencil className="h-4 w-4" />
+                    </Button>
+                    <Button
+                      variant="destructive"
+                      size="icon"
+                      onClick={() => handleDeleteItem(item.id)}
+                    >
+                      <Trash2 className="h-4 w-4" />
+                    </Button>
+                  </TableCell>
+                </TableRow>
+              ))}
+            </TableBody>
+          </Table>
+        </div>
+      )}
+
+      <Dialog open={isModalOpen} onOpenChange={setIsModalOpen}>
+        <DialogContent className="sm:max-w-[425px]">
+          <DialogHeader>
+            <DialogTitle>{editingItem ? 'Editar Item do Menu' : 'Adicionar Novo Item do Menu'}</DialogTitle>
+          </DialogHeader>
+          <Form {...form}>
+            <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4 py-4">
+              <FormField
+                control={form.control}
+                name="name"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Nome</FormLabel>
+                    <FormControl>
+                      <Input placeholder="Nome do item" {...field} />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+              <FormField
+                control={form.control}
+                name="description"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Descrição (Opcional)</FormLabel>
+                    <FormControl>
+                      <Textarea placeholder="Descrição do item" {...field} />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+              <FormField
+                control={form.control}
+                name="price"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Preço</FormLabel>
+                    <FormControl>
+                      <Input type="number" step="0.01" placeholder="0.00" {...field} />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+              <FormField
+                control={form.control}
+                name="image"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>URL da Imagem (Opcional)</FormLabel>
+                    <FormControl>
+                      <Input placeholder="https://exemplo.com/imagem.jpg" {...field} />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+              <FormField
+                control={form.control}
+                name="category"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Categoria</FormLabel>
+                    <Select onValueChange={field.onChange} defaultValue={field.value}>
+                      <FormControl>
+                        <SelectTrigger>
+                          <SelectValue placeholder="Selecione uma categoria" />
+                        </SelectTrigger>
+                      </FormControl>
+                      <SelectContent>
+                        <SelectItem value="drink">Bebida</SelectItem>
+                        <SelectItem value="pastel">Pastel</SelectItem>
+                        <SelectItem value="portion">Porção</SelectItem>
+                        <SelectItem value="add_on">Adicional</SelectItem>
+                      </SelectContent>
+                    </Select>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+              <DialogFooter>
+                <Button variant="outline" onClick={handleCloseModal} type="button">
+                  Cancelar
+                </Button>
+                <Button type="submit" disabled={isSubmitting}>
+                  {isSubmitting && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+                  {editingItem ? 'Salvar Alterações' : 'Adicionar Item'}
+                </Button>
+              </DialogFooter>
+            </form>
+          </Form>
+        </DialogContent>
+      </Dialog>
+    </div>
+  );
+};
+
+export default SimpleItemManager;
