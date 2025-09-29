@@ -12,13 +12,14 @@ import { Input } from "@/components/ui/input";
 import { Skeleton } from "@/components/ui/skeleton";
 import { DatePicker } from '@/components/DatePicker';
 import { format, startOfDay, endOfDay } from 'date-fns';
+import PageBackground from '@/components/PageBackground'; // Importar o novo componente
 
 interface OrderItem {
   id: string;
   name: string;
   selected_size?: string;
   selected_border?: string;
-  selected_flavors?: string; // Adicionar sabores selecionados aqui
+  selected_flavors?: string;
   quantity: number;
   price: number;
   image?: string;
@@ -37,6 +38,10 @@ interface Order {
   payment_method: 'cash' | 'credit_card' | 'debit_card';
   created_at: string;
   order_items: OrderItem[];
+}
+
+interface FinancialControlPageProps {
+  // Se houver props, adicione-as aqui
 }
 
 const FinancialControlPage = () => {
@@ -109,125 +114,127 @@ const FinancialControlPage = () => {
   const totalCancelledRevenue = cancelledOrders.reduce((sum, order) => sum + order.total_price, 0);
 
   return (
-    <div className="container mx-auto p-4">
-      <div className="flex items-center justify-between mb-6">
-        <Button variant="ghost" onClick={() => navigate(-1)}>
-          <ArrowLeft className="mr-2 h-4 w-4" /> Voltar
-        </Button>
-        <h1 className="text-3xl font-bold">Controle Financeiro de Pedidos</h1>
-        <Button variant="outline" onClick={fetchOrders} disabled={isLoading}>
-          <RefreshCw className={`mr-2 h-4 w-4 ${isLoading ? 'animate-spin' : ''}`} />
-          Atualizar
-        </Button>
-      </div>
+    <PageBackground> {/* Envolver o conteúdo com PageBackground */}
+      <div className="container mx-auto p-4">
+        <div className="flex items-center justify-between mb-6">
+          <Button variant="ghost" onClick={() => navigate(-1)}>
+            <ArrowLeft className="mr-2 h-4 w-4" /> Voltar
+          </Button>
+          <h1 className="text-3xl font-bold">Controle Financeiro de Pedidos</h1>
+          <Button variant="outline" onClick={fetchOrders} disabled={isLoading}>
+            <RefreshCw className={`mr-2 h-4 w-4 ${isLoading ? 'animate-spin' : ''}`} />
+            Atualizar
+          </Button>
+        </div>
 
-      <div className="mb-6 flex flex-col md:flex-row gap-4">
-        <Input
-          type="text"
-          placeholder="Buscar por nome, telefone, ID do pedido ou item..."
-          value={searchTerm}
-          onChange={(e) => setSearchTerm(e.target.value)}
-          className="flex-1"
-        />
-        <DatePicker
-          date={startDate}
-          setDate={setStartDate}
-          placeholder="Data Inicial"
-          className="w-full md:w-auto"
-        />
-        <DatePicker
-          date={endDate}
-          setDate={setEndDate}
-          placeholder="Data Final"
-          className="w-full md:w-auto"
-        />
-      </div>
+        <div className="mb-6 flex flex-col md:flex-row gap-4">
+          <Input
+            type="text"
+            placeholder="Buscar por nome, telefone, ID do pedido ou item..."
+            value={searchTerm}
+            onChange={(e) => setSearchTerm(e.target.value)}
+            className="flex-1"
+          />
+          <DatePicker
+            date={startDate}
+            setDate={setStartDate}
+            placeholder="Data Inicial"
+            className="w-full md:w-auto"
+          />
+          <DatePicker
+            date={endDate}
+            setDate={setEndDate}
+            placeholder="Data Final"
+            className="w-full md:w-auto"
+          />
+        </div>
 
-      <div className="mb-6 p-4 bg-card rounded-lg shadow-sm">
-        <h2 className="text-xl font-semibold mb-2">Resumo Financeiro</h2>
-        <p className="text-lg">Total de Pedidos Concluídos: <span className="font-bold text-green-600">R$ {totalRevenue.toFixed(2)}</span></p>
-        <p className="text-lg">Total de Pedidos Em Preparação: <span className="font-bold text-blue-600">R$ {totalInPreparationRevenue.toFixed(2)}</span></p>
-        <p className="text-lg">Total de Pedidos Pendentes: <span className="font-bold text-yellow-600">R$ {totalPendingRevenue.toFixed(2)}</span></p>
-        <p className="text-lg">Total de Pedidos Cancelados: <span className="font-bold text-red-600">R$ {totalCancelledRevenue.toFixed(2)}</span></p>
-      </div>
+        <div className="mb-6 p-4 bg-card rounded-lg shadow-sm">
+          <h2 className="text-xl font-semibold mb-2">Resumo Financeiro</h2>
+          <p className="text-lg">Total de Pedidos Concluídos: <span className="font-bold text-green-600">R$ {totalRevenue.toFixed(2)}</span></p>
+          <p className="text-lg">Total de Pedidos Em Preparação: <span className="font-bold text-blue-600">R$ {totalInPreparationRevenue.toFixed(2)}</span></p>
+          <p className="text-lg">Total de Pedidos Pendentes: <span className="font-bold text-yellow-600">R$ {totalPendingRevenue.toFixed(2)}</span></p>
+          <p className="text-lg">Total de Pedidos Cancelados: <span className="font-bold text-red-600">R$ {totalCancelledRevenue.toFixed(2)}</span></p>
+        </div>
 
-      <Tabs defaultValue="pending" className="w-full">
-        <TabsList className="grid w-full grid-cols-4">
-          <TabsTrigger value="pending">Pendentes ({pendingOrders.length})</TabsTrigger>
-          <TabsTrigger value="in_preparation">Em Preparação ({inPreparationOrders.length})</TabsTrigger>
-          <TabsTrigger value="completed">Concluídos ({completedOrders.length})</TabsTrigger>
-          <TabsTrigger value="cancelled">Cancelados ({cancelledOrders.length})</TabsTrigger>
-        </TabsList>
-        <TabsContent value="pending" className="mt-6">
-          {isLoading ? (
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-              {[...Array(3)].map((_, i) => (
-                <Skeleton key={i} className="h-[300px] w-full rounded-lg" />
-              ))}
-            </div>
-          ) : pendingOrders.length === 0 ? (
-            <p className="text-center text-muted-foreground">Nenhum pedido pendente encontrado.</p>
-          ) : (
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-              {pendingOrders.map((order) => (
-                <OrderDisplayCard key={order.id} order={order} onStatusChange={handleStatusChange} />
-              ))}
-            </div>
-          )}
-        </TabsContent>
-        <TabsContent value="in_preparation" className="mt-6">
-          {isLoading ? (
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-              {[...Array(3)].map((_, i) => (
-                <Skeleton key={i} className="h-[300px] w-full rounded-lg" />
-              ))}
-            </div>
-          ) : inPreparationOrders.length === 0 ? (
-            <p className="text-center text-muted-foreground">Nenhum pedido em preparação encontrado.</p>
-          ) : (
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-              {inPreparationOrders.map((order) => (
-                <OrderDisplayCard key={order.id} order={order} onStatusChange={handleStatusChange} />
-              ))}
-            </div>
-          )}
-        </TabsContent>
-        <TabsContent value="completed" className="mt-6">
-          {isLoading ? (
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-              {[...Array(3)].map((_, i) => (
-                <Skeleton key={i} className="h-[300px] w-full rounded-lg" />
-              ))}
-            </div>
-          ) : completedOrders.length === 0 ? (
-            <p className="text-center text-muted-foreground">Nenhum pedido concluído encontrado.</p>
-          ) : (
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-              {completedOrders.map((order) => (
-                <OrderDisplayCard key={order.id} order={order} onStatusChange={handleStatusChange} />
-              ))}
-            </div>
-          )}
-        </TabsContent>
-        <TabsContent value="cancelled" className="mt-6">
-          {isLoading ? (
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-              {[...Array(3)].map((_, i) => (
-                <Skeleton key={i} className="h-[300px] w-full rounded-lg" />
-              ))}
-            </div>
-          ) : cancelledOrders.length === 0 ? (
-            <p className="text-center text-muted-foreground">Nenhum pedido cancelado encontrado.</p>
-          ) : (
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-              {cancelledOrders.map((order) => (
-                <OrderDisplayCard key={order.id} order={order} onStatusChange={handleStatusChange} />
-              ))}
-            </div>
-          )}
-        </TabsContent>
-      </Tabs>
-    </div>
+        <Tabs defaultValue="pending" className="w-full">
+          <TabsList className="grid w-full grid-cols-4">
+            <TabsTrigger value="pending">Pendentes ({pendingOrders.length})</TabsTrigger>
+            <TabsTrigger value="in_preparation">Em Preparação ({inPreparationOrders.length})</TabsTrigger>
+            <TabsTrigger value="completed">Concluídos ({completedOrders.length})</TabsTrigger>
+            <TabsTrigger value="cancelled">Cancelados ({cancelledOrders.length})</TabsTrigger>
+          </TabsList>
+          <TabsContent value="pending" className="mt-6">
+            {isLoading ? (
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                {[...Array(3)].map((_, i) => (
+                  <Skeleton key={i} className="h-[300px] w-full rounded-lg" />
+                ))}
+              </div>
+            ) : pendingOrders.length === 0 ? (
+              <p className="text-center text-muted-foreground">Nenhum pedido pendente encontrado.</p>
+            ) : (
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                {pendingOrders.map((order) => (
+                  <OrderDisplayCard key={order.id} order={order} onStatusChange={handleStatusChange} />
+                ))}
+              </div>
+            )}
+          </TabsContent>
+          <TabsContent value="in_preparation" className="mt-6">
+            {isLoading ? (
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                {[...Array(3)].map((_, i) => (
+                  <Skeleton key={i} className="h-[300px] w-full rounded-lg" />
+                ))}
+              </div>
+            ) : inPreparationOrders.length === 0 ? (
+              <p className="text-center text-muted-foreground">Nenhum pedido em preparação encontrado.</p>
+            ) : (
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                {inPreparationOrders.map((order) => (
+                  <OrderDisplayCard key={order.id} order={order} onStatusChange={handleStatusChange} />
+                ))}
+              </div>
+            )}
+          </TabsContent>
+          <TabsContent value="completed" className="mt-6">
+            {isLoading ? (
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                {[...Array(3)].map((_, i) => (
+                  <Skeleton key={i} className="h-[300px] w-full rounded-lg" />
+                ))}
+              </div>
+            ) : completedOrders.length === 0 ? (
+              <p className="text-center text-muted-foreground">Nenhum pedido concluído encontrado.</p>
+            ) : (
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                {completedOrders.map((order) => (
+                  <OrderDisplayCard key={order.id} order={order} onStatusChange={handleStatusChange} />
+                ))}
+              </div>
+            )}
+          </TabsContent>
+          <TabsContent value="cancelled" className="mt-6">
+            {isLoading ? (
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                {[...Array(3)].map((_, i) => (
+                  <Skeleton key={i} className="h-[300px] w-full rounded-lg" />
+                ))}
+              </div>
+            ) : cancelledOrders.length === 0 ? (
+              <p className="text-center text-muted-foreground">Nenhum pedido cancelado encontrado.</p>
+            ) : (
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                {cancelledOrders.map((order) => (
+                  <OrderDisplayCard key={order.id} order={order} onStatusChange={handleStatusChange} />
+                ))}
+              </div>
+            )}
+          </TabsContent>
+        </Tabs>
+      </div>
+    </PageBackground>
   );
 };
 
