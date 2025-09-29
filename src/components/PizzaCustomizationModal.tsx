@@ -107,8 +107,8 @@ const PizzaCustomizationModal = ({
           <DialogTitle>Personalizar {pizzaCategoryName}</DialogTitle>
         </DialogHeader>
         <Separator />
-        <ScrollArea className="pr-4 max-h-[300px]"> {/* Removido flex-1, adicionado max-h para forçar rolagem */}
-          <div className="grid gap-4 py-4">
+        <ScrollArea className="pr-4 h-[300px] border border-red-500"> {/* Alterado para h-[300px] e adicionado borda */}
+          <div className="grid gap-4 py-4 border border-blue-500"> {/* Adicionado borda */}
             {/* Tamanho da Pizza */}
             <div className="grid grid-cols-4 items-center gap-4">
               <Label htmlFor="size" className="text-right">
@@ -175,7 +175,7 @@ const PizzaCustomizationModal = ({
                   <p className="text-muted-foreground text-sm">Nenhum sabor disponível para esta categoria.</p>
                 ) : (
                   availableFlavors.map((flavor) => {
-                    console.log("Rendering flavor:", flavor.name, flavor.id); // Novo console.log para depuração
+                    console.log("Rendering flavor:", flavor.name, flavor.id);
                     return (
                       <div key={flavor.id} className="flex items-center space-x-2">
                         <Checkbox
