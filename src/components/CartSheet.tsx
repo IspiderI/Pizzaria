@@ -35,22 +35,26 @@ const CartSheet = () => {
           ) : (
             <div className="space-y-4">
               {cartItems.map((item) => (
-                <div key={item.uniqueId} className="flex items-center gap-4">
-                  <img src={item.image} alt={item.name} className="w-16 h-16 object-cover rounded-md" />
-                  <div className="flex-1">
+                <div key={item.uniqueId} className="flex items-start gap-4">
+                  <img src={item.image} alt={item.name} className="w-16 h-16 object-cover rounded-md flex-shrink-0" />
+                  <div className="flex-1 flex flex-col">
                     <h4 className="font-medium">
                       {item.name}
                       {item.selectedSize && <span className="text-sm text-muted-foreground"> ({item.selectedSize})</span>}
-                      {item.selectedFlavors && item.selectedFlavors.length > 0 && (
-                        <span className="text-sm text-muted-foreground"> com {item.selectedFlavors.map(f => f.name).join(', ')}</span>
-                      )}
-                      {item.selectedBorder && item.selectedBorder.name !== "Sem Borda" && (
-                        <span className="text-sm text-muted-foreground"> (Borda: {item.selectedBorder.name})</span>
-                      )}
                     </h4>
-                    <p className="text-sm text-muted-foreground">R$ {item.price.toFixed(2)}</p>
+                    {item.selectedFlavors && item.selectedFlavors.length > 0 && (
+                      <div className="text-sm text-muted-foreground ml-2">
+                        {item.selectedFlavors.map((flavor, index) => (
+                          <p key={index}>- {flavor.name}</p>
+                        ))}
+                      </div>
+                    )}
+                    {item.selectedBorder && item.selectedBorder.name !== "Sem Borda" && (
+                      <p className="text-sm text-muted-foreground ml-2">Borda: {item.selectedBorder.name}</p>
+                    )}
+                    <p className="text-sm text-muted-foreground mt-1">R$ {item.price.toFixed(2)}</p>
                   </div>
-                  <div className="flex items-center gap-2">
+                  <div className="flex items-center gap-2 flex-shrink-0">
                     <Button
                       variant="outline"
                       size="icon"
