@@ -240,9 +240,9 @@ const Index = () => {
               </p>
             )}
             {companyInfo.company_phone && (
-              <p className="text-muted-foreground flex items-center justify-center gap-2 mb-2">
+              <a href={`tel:${companyInfo.company_phone}`} className="text-muted-foreground flex items-center justify-center gap-2 mb-2 hover:underline">
                 <Phone className="h-4 w-4" /> {companyInfo.company_phone}
-              </p>
+              </a>
             )}
             {companyInfo.obs_text && (
               <p className="text-sm text-accent-foreground italic mt-4 flex items-center justify-center gap-2">
