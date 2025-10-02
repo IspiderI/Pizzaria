@@ -39,6 +39,8 @@ const CheckoutPage = () => {
   const [customerCity, setCustomerCity] = useState('');
   const [notes, setNotes] = useState('');
   const [paymentMethod, setPaymentMethod] = useState<'cash' | 'credit_card' | 'debit_card'>('cash');
+  const [trocoOption, setTrocoOption] = useState<'no_change' | 'needs_change'>('no_change'); // Novo estado para opção de troco
+  const [changeAmount, setChangeAmount] = useState(''); // Novo estado para o valor do troco
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [cepError, setCepError] = useState('');
   const [deliveryFee, setDeliveryFee] = useState(0); // Estado para a taxa de entrega
@@ -161,6 +163,14 @@ const CheckoutPage = () => {
     }
   }, [deliveryOption]);
 
+  useEffect(() => {
+    // Reset troco options if payment method is not cash
+    if (paymentMethod !== 'cash') {
+      setTrocoOption('no_change');
+      setChangeAmount('');
+    }
+  }, [paymentMethod]);
+
   const handleSendOrder = async () => {
     if (cartItems.length === 0) {
       toast.error("Seu carrinho está vazio. Adicione itens antes de finalizar.");
@@ -178,6 +188,14 @@ const CheckoutPage = () => {
       }
       if (!customerStreet || !customerNumber || !customerNeighborhood || !customerCity) {
         toast.error("Por favor, preencha todos os detalhes do endereço para entrega.");
+        return;
+      }
+    }
+
+    if (paymentMethod === 'cash' && trocoOption === 'needs_change') {
+      const parsedChangeAmount = parseFloat(changeAmount.replace(',', '.'));
+      if (isNaN(parsedChangeAmount) || parsedChangeAmount <= getTotalPrice() + deliveryFee) {
+        toast.error("Por favor, informe um valor de troco válido e maior que o total do pedido.");
         return;
       }
     }
@@ -271,6 +289,15 @@ const CheckoutPage = () => {
       }
       orderDetails += `*Total a Pagar:* R$ ${finalTotalPrice.toFixed(2)}\n`;
       orderDetails += `*Forma de Pagamento:* ${paymentMethod === 'cash' ? 'Dinheiro' : paymentMethod === 'credit_card' ? 'Cartão de Crédito' : 'Cartão de Débito'}\n`;
+      
+      if (paymentMethod === 'cash') {
+        if (trocoOption === 'no_change') {
+          orderDetails += `  (Não precisa de troco)\n`;
+        } else if (trocoOption === 'needs_change' && changeAmount) {
+          orderDetails += `  (Precisa de troco para R$ ${parseFloat(changeAmount.replace(',', '.')).toFixed(2)})\n`;
+        }
+      }
+
       if (notes) {
         orderDetails += `*Observações:* ${notes}\n`;
       }
@@ -488,6 +515,42 @@ const CheckoutPage = () => {
                 </div>
               </RadioGroup>
             </div>
+
+            {paymentMethod === 'cash' && (
+              <div className="space-y-2 border p-3 rounded-md">
+                <Label>Precisa de Troco?</Label>
+                <RadioGroup
+                  defaultValue="no_change"
+                  value={trocoOption}
+                  onValueChange={(value: 'no_change' | 'needs_change') => setTrocoOption(value)}
+                  className="flex gap-4"
+                >
+                  <div className="flex items-center space-x-2">
+                    <RadioGroupItem value="no_change" id="no_change" />
+                    <Label htmlFor="no_change">Não precisa de troco</Label>
+                  </div>
+                  <div className="flex items-center space-x-2">
+                    <RadioGroupItem value="needs_change" id="needs_change" />
+                    <Label htmlFor="needs_change">Precisa de troco</Label>
+                  </div>
+                </RadioGroup>
+
+                {trocoOption === 'needs_change' && (
+                  <div className="mt-3">
+                    <Label htmlFor="change-amount">Troco para quanto?</Label>
+                    <Input
+                      id="change-amount"
+                      type="number"
+                      step="0.01"
+                      placeholder={`Ex: ${(totalWithDelivery + 10).toFixed(2)}`}
+                      value={changeAmount}
+                      onChange={(e) => setChangeAmount(e.target.value)}
+                      required
+                    />
+                  </div>
+                )}
+              </div>
+            )}
 
             <div>
               <Label htmlFor="notes">Observações (Opcional)</Label>
