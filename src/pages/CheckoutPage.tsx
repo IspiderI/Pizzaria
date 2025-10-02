@@ -434,8 +434,7 @@ const CheckoutPage = () => {
                       value={customerStreet}
                       onChange={(e) => setCustomerStreet(e.target.value)}
                       required
-                      readOnly={!!customerStreet && !cepError} // Read-only if found by CEP
-                      className={!!customerStreet && !cepError ? 'bg-gray-100 dark:bg-gray-800' : ''}
+                      disabled={isCepLoading} // Desabilita enquanto carrega
                     />
                   </div>
                   <div>
@@ -457,8 +456,7 @@ const CheckoutPage = () => {
                     value={customerNeighborhood}
                     onChange={(e) => setCustomerNeighborhood(e.target.value)}
                     required
-                    readOnly={!!customerNeighborhood && !cepError} // Read-only if found by CEP
-                    className={!!customerNeighborhood && !cepError ? 'bg-gray-100 dark:bg-gray-800' : ''}
+                    disabled={isCepLoading} // Desabilita enquanto carrega
                   />
                 </div>
                 <div>
@@ -469,7 +467,7 @@ const CheckoutPage = () => {
                     value={customerCity}
                     onChange={(e) => setCustomerCity(e.target.value)}
                     required
-                    readOnly // Always read-only
+                    readOnly // Sempre somente leitura
                     className="bg-gray-100 dark:bg-gray-800"
                   />
                 </div>
