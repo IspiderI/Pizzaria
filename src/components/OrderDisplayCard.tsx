@@ -195,18 +195,18 @@ const OrderDisplayCard = ({ order, onStatusChange }: OrderDisplayCardProps) => {
     }
   };
 
-  const getStatusVariant = (status: Order['status']) => {
+  const getStatusColorClasses = (status: Order['status']) => {
     switch (status) {
       case 'pending':
-        return 'default';
+        return 'bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-200';
       case 'in_preparation':
-        return 'outline';
+        return 'bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-200';
       case 'completed':
-        return 'secondary';
+        return 'bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200';
       case 'cancelled':
-        return 'destructive';
+        return 'bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-200';
       default:
-        return 'default';
+        return 'bg-gray-100 text-gray-800 dark:bg-gray-800 dark:text-gray-100';
     }
   };
 
@@ -241,7 +241,7 @@ const OrderDisplayCard = ({ order, onStatusChange }: OrderDisplayCardProps) => {
     <Card ref={cardRef} className="w-full shadow-lg">
       <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
         <CardTitle className="text-xl font-bold">Pedido #{order.id.substring(0, 8)}...</CardTitle>
-        <Badge variant={getStatusVariant(currentStatus)}>{getStatusTranslation(currentStatus)}</Badge>
+        <Badge className={getStatusColorClasses(currentStatus)}>{getStatusTranslation(currentStatus)}</Badge>
       </CardHeader>
       <CardContent className="space-y-4">
         <div className="grid grid-cols-2 gap-2 text-sm">
