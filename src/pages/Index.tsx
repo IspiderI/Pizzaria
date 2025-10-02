@@ -230,7 +230,7 @@ const Index = () => {
       <main className="container mx-auto p-4 py-8 relative z-10">
         {companyInfo && (
           <div className="bg-card p-6 rounded-lg shadow-md mb-10 text-center">
-            <h2 className="text-3xl font-extrabold text-foreground mb-4">{companyInfo.company_name}</h2>
+            {/* Removido: <h2 className="text-3xl font-extrabold text-foreground mb-4">{companyInfo.company_name}</h2> */}
             {companyInfo.slogan_text && (
               <p className="text-xl text-primary mb-4 italic">{companyInfo.slogan_text}</p>
             )}
