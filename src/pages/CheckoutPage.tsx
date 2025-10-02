@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { useCart } from "@/context/CartContext";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle, CardFooter } from "@/components/ui/card";
@@ -14,12 +14,20 @@ import { toast } from "sonner";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { supabase } from '@/integrations/supabase/client';
 
+interface DeliveryNeighborhood {
+  id: string;
+  name: string;
+  delivery_fee: number;
+  is_active: boolean;
+}
+
 const CheckoutPage = () => {
   const { cartItems, getTotalPrice, clearCart } = useCart();
   const navigate = useNavigate();
   const [customerName, setCustomerName] = useState('');
   const [customerPhone, setCustomerPhone] = useState('');
   const [deliveryOption, setDeliveryOption] = useState<'delivery' | 'pickup'>('delivery');
+  const [customerCep, setCustomerCep] = useState(''); // Novo estado para o CEP
   const [customerStreet, setCustomerStreet] = useState('');
   const [customerNumber, setCustomerNumber] = useState('');
   const [customerNeighborhood, setCustomerNeighborhood] = useState('');
@@ -27,6 +35,123 @@ const CheckoutPage = () => {
   const [notes, setNotes] = useState('');
   const [paymentMethod, setPaymentMethod] = useState<'cash' | 'credit_card' | 'debit_card'>('cash');
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [cepError, setCepError] = useState('');
+  const [deliveryFee, setDeliveryFee] = useState(0); // Estado para a taxa de entrega
+  const [isCepLoading, setIsCepLoading] = useState(false);
+  const debounceTimeoutRef = useRef<NodeJS.Timeout | null>(null);
+
+  const fetchAddressByCep = async (cep: string) => {
+    const cleanedCep = cep.replace(/\D/g, '');
+    if (cleanedCep.length !== 8) {
+      setCepError('CEP deve ter 8 dígitos.');
+      setCustomerStreet('');
+      setCustomerNumber('');
+      setCustomerNeighborhood('');
+      setCustomerCity('');
+      setDeliveryFee(0);
+      return;
+    }
+
+    setCepError('');
+    setIsCepLoading(true);
+
+    try {
+      const response = await fetch(`https://viacep.com.br/ws/${cleanedCep}/json/`);
+      const data = await response.json();
+
+      if (data.erro) {
+        setCepError('CEP não encontrado.');
+        setCustomerStreet('');
+        setCustomerNumber('');
+        setCustomerNeighborhood('');
+        setCustomerCity('');
+        setDeliveryFee(0);
+        toast.error("CEP não encontrado ou inválido.");
+      } else {
+        if (data.localidade.toLowerCase() !== 'itajai') {
+          setCepError('Aceitamos apenas CEPs de Itajaí.');
+          setCustomerStreet('');
+          setCustomerNumber('');
+          setCustomerNeighborhood('');
+          setCustomerCity('');
+          setDeliveryFee(0);
+          toast.error("Aceitamos apenas CEPs de Itajaí.");
+        } else {
+          setCustomerStreet(data.logradouro || '');
+          setCustomerNeighborhood(data.bairro || '');
+          setCustomerCity(data.localidade || '');
+          setCepError('');
+          toast.success("Endereço preenchido automaticamente!");
+
+          // Buscar taxa de entrega do Supabase
+          const { data: neighborhoodData, error: neighborhoodError } = await supabase
+            .from('delivery_neighborhoods')
+            .select('delivery_fee')
+            .eq('name', data.bairro)
+            .eq('is_active', true)
+            .single();
+
+          if (neighborhoodError && neighborhoodError.code !== 'PGRST116') {
+            console.error("Erro ao buscar taxa de entrega:", neighborhoodError);
+            toast.error("Erro ao buscar taxa de entrega para o bairro.");
+            setDeliveryFee(0);
+          } else if (neighborhoodData) {
+            setDeliveryFee(neighborhoodData.delivery_fee);
+            toast.info(`Taxa de entrega para ${data.bairro}: R$ ${neighborhoodData.delivery_fee.toFixed(2)}`);
+          } else {
+            setDeliveryFee(0);
+            toast.info(`Nenhuma taxa de entrega definida para ${data.bairro}.`);
+          }
+        }
+      }
+    } catch (error) {
+      console.error("Erro ao buscar CEP:", error);
+      setCepError('Erro ao buscar CEP. Tente novamente.');
+      setCustomerStreet('');
+      setCustomerNumber('');
+      setCustomerNeighborhood('');
+      setCustomerCity('');
+      setDeliveryFee(0);
+      toast.error("Erro ao buscar CEP. Tente novamente.");
+    } finally {
+      setIsCepLoading(false);
+    }
+  };
+
+  const handleCepChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const value = e.target.value;
+    setCustomerCep(value);
+
+    if (debounceTimeoutRef.current) {
+      clearTimeout(debounceTimeoutRef.current);
+    }
+
+    if (value.replace(/\D/g, '').length === 8) {
+      debounceTimeoutRef.current = setTimeout(() => {
+        fetchAddressByCep(value);
+      }, 500); // Debounce de 500ms
+    } else {
+      setCepError('CEP deve ter 8 dígitos.');
+      setCustomerStreet('');
+      setCustomerNumber('');
+      setCustomerNeighborhood('');
+      setCustomerCity('');
+      setDeliveryFee(0);
+    }
+  };
+
+  useEffect(() => {
+    // Reset delivery fee if delivery option changes to pickup
+    if (deliveryOption === 'pickup') {
+      setDeliveryFee(0);
+      setCustomerCep('');
+      setCustomerStreet('');
+      setCustomerNumber('');
+      setCustomerNeighborhood('');
+      setCustomerCity('');
+      setCepError('');
+    }
+  }, [deliveryOption]);
 
   const handleSendOrder = async () => {
     if (cartItems.length === 0) {
@@ -38,16 +163,24 @@ const CheckoutPage = () => {
       return;
     }
 
-    if (deliveryOption === 'delivery' && (!customerStreet || !customerNumber || !customerNeighborhood || !customerCity)) {
-      toast.error("Por favor, preencha todos os detalhes do endereço para entrega.");
-      return;
+    if (deliveryOption === 'delivery') {
+      if (!customerCep || cepError) {
+        toast.error("Por favor, preencha um CEP válido de Itajaí.");
+        return;
+      }
+      if (!customerStreet || !customerNumber || !customerNeighborhood || !customerCity) {
+        toast.error("Por favor, preencha todos os detalhes do endereço para entrega.");
+        return;
+      }
     }
 
     setIsSubmitting(true);
 
     const deliveryAddress = deliveryOption === 'delivery'
-      ? `Rua: ${customerStreet}, Nº ${customerNumber}, Bairro: ${customerNeighborhood}, Cidade: ${customerCity}`
+      ? `CEP: ${customerCep}, Rua: ${customerStreet}, Nº ${customerNumber}, Bairro: ${customerNeighborhood}, Cidade: ${customerCity}`
       : null;
+
+    const finalTotalPrice = getTotalPrice() + deliveryFee;
 
     try {
       // 1. Salvar o pedido no Supabase
@@ -60,7 +193,8 @@ const CheckoutPage = () => {
           delivery_option: deliveryOption,
           delivery_address: deliveryAddress,
           notes: notes,
-          total_price: getTotalPrice(),
+          total_price: finalTotalPrice, // Usar o total com taxa de entrega
+          delivery_fee_applied: deliveryFee, // Salvar a taxa de entrega aplicada
           status: 'pending',
           payment_method: paymentMethod,
         })
@@ -101,7 +235,11 @@ const CheckoutPage = () => {
 
       if (deliveryOption === 'delivery' && deliveryAddress) {
         orderDetails += `*Endereço de Entrega:*\n`;
-        orderDetails += `  ${deliveryAddress}\n\n`;
+        orderDetails += `  ${deliveryAddress}\n`;
+        if (deliveryFee > 0) {
+          orderDetails += `  *Taxa de Entrega:* R$ ${deliveryFee.toFixed(2)}\n`;
+        }
+        orderDetails += `\n`;
       } else {
         orderDetails += `\n*Retirada no Local*\n\n`;
       }
@@ -119,7 +257,11 @@ const CheckoutPage = () => {
           orderDetails += `  _Ingredientes: ${item.description}_\n`;
         }
       });
-      orderDetails += `\n*Total:* R$ ${getTotalPrice().toFixed(2)}\n`;
+      orderDetails += `\n*Total do Pedido:* R$ ${getTotalPrice().toFixed(2)}\n`;
+      if (deliveryFee > 0) {
+        orderDetails += `*Taxa de Entrega:* R$ ${deliveryFee.toFixed(2)}\n`;
+      }
+      orderDetails += `*Total a Pagar:* R$ ${finalTotalPrice.toFixed(2)}\n`;
       orderDetails += `*Forma de Pagamento:* ${paymentMethod === 'cash' ? 'Dinheiro' : paymentMethod === 'credit_card' ? 'Cartão de Crédito' : 'Cartão de Débito'}\n`;
       if (notes) {
         orderDetails += `*Observações:* ${notes}\n`;
@@ -159,6 +301,9 @@ const CheckoutPage = () => {
     );
   }
 
+  const subtotal = getTotalPrice();
+  const totalWithDelivery = subtotal + deliveryFee;
+
   return (
     <div className="container mx-auto p-4 max-w-3xl">
       <Button variant="ghost" onClick={() => navigate(-1)} className="mb-4">
@@ -188,9 +333,19 @@ const CheckoutPage = () => {
               ))}
             </div>
             <Separator className="my-4" />
-            <div className="flex justify-between font-bold text-xl">
-              <span>Total:</span>
-              <span>R$ {getTotalPrice().toFixed(2)}</span>
+            <div className="flex justify-between font-bold text-lg">
+              <span>Subtotal:</span>
+              <span>R$ {subtotal.toFixed(2)}</span>
+            </div>
+            {deliveryOption === 'delivery' && (
+              <div className="flex justify-between text-sm text-muted-foreground mt-2">
+                <span>Taxa de Entrega:</span>
+                <span>R$ {deliveryFee.toFixed(2)}</span>
+              </div>
+            )}
+            <div className="flex justify-between font-bold text-xl mt-2">
+              <span>Total a Pagar:</span>
+              <span>R$ {totalWithDelivery.toFixed(2)}</span>
             </div>
           </CardContent>
         </Card>
@@ -242,6 +397,20 @@ const CheckoutPage = () => {
 
             {deliveryOption === 'delivery' && (
               <>
+                <div>
+                  <Label htmlFor="cep">CEP</Label>
+                  <Input
+                    id="cep"
+                    placeholder="XXXXX-XXX"
+                    value={customerCep}
+                    onChange={handleCepChange}
+                    maxLength={9}
+                    required
+                    className={cepError ? 'border-red-500' : ''}
+                    disabled={isCepLoading}
+                  />
+                  {cepError && <p className="text-red-500 text-sm mt-1">{cepError}</p>}
+                </div>
                 <div className="grid grid-cols-2 gap-4">
                   <div>
                     <Label htmlFor="street">Rua</Label>
@@ -251,6 +420,8 @@ const CheckoutPage = () => {
                       value={customerStreet}
                       onChange={(e) => setCustomerStreet(e.target.value)}
                       required
+                      readOnly={!!customerStreet && !cepError} // Read-only if found by CEP
+                      className={!!customerStreet && !cepError ? 'bg-gray-100 dark:bg-gray-800' : ''}
                     />
                   </div>
                   <div>
@@ -272,6 +443,8 @@ const CheckoutPage = () => {
                     value={customerNeighborhood}
                     onChange={(e) => setCustomerNeighborhood(e.target.value)}
                     required
+                    readOnly={!!customerNeighborhood && !cepError} // Read-only if found by CEP
+                    className={!!customerNeighborhood && !cepError ? 'bg-gray-100 dark:bg-gray-800' : ''}
                   />
                 </div>
                 <div>
@@ -282,6 +455,8 @@ const CheckoutPage = () => {
                     value={customerCity}
                     onChange={(e) => setCustomerCity(e.target.value)}
                     required
+                    readOnly // Always read-only
+                    className="bg-gray-100 dark:bg-gray-800"
                   />
                 </div>
               </>
@@ -321,8 +496,8 @@ const CheckoutPage = () => {
             </div>
           </CardContent>
           <CardFooter>
-            <Button className="w-full bg-green-600 hover:bg-green-700 text-white" onClick={handleSendOrder} disabled={isSubmitting}>
-              {isSubmitting ? 'Enviando...' : <><MessageSquare className="mr-2 h-5 w-5" /> Enviar Pedido via WhatsApp</>}
+            <Button className="w-full bg-green-600 hover:bg-green-700 text-white" onClick={handleSendOrder} disabled={isSubmitting || isCepLoading}>
+              {isSubmitting || isCepLoading ? 'Enviando...' : <><MessageSquare className="mr-2 h-5 w-5" /> Enviar Pedido via WhatsApp</>}
             </Button>
           </CardFooter>
         </Card>
