@@ -13,7 +13,7 @@ import AddOnItem from "@/components/AddOnItem";
 import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
 import { Skeleton } from '@/components/ui/skeleton';
-import { Pizza } from 'lucide-react'; // Importar o ícone de pizza
+import { Pizza, MapPin, Phone, Info } from 'lucide-react'; // Importar ícones adicionais
 
 // Interfaces para os dados do Supabase
 interface PizzaFlavor {
@@ -44,6 +44,15 @@ interface PizzaSizeOption {
 interface PizzaBorderOption {
   name: string;
   price: number;
+}
+
+interface CompanyInfo {
+  id: string;
+  logo_url?: string;
+  company_name: string;
+  company_address?: string;
+  company_phone?: string;
+  obs_text?: string;
 }
 
 // Opções de tamanho e borda (ainda hardcoded, mas podem ser gerenciadas no futuro)
@@ -89,12 +98,27 @@ const Index = () => {
   const [allPastels, setAllPastels] = useState<SimpleMenuItem[]>([]);
   const [allPortions, setAllPortions] = useState<SimpleMenuItem[]>([]);
   const [allAddOns, setAllAddOns] = useState<SimpleMenuItem[]>([]);
+  const [companyInfo, setCompanyInfo] = useState<CompanyInfo | null>(null); // Estado para informações da empresa
   const [isLoading, setIsLoading] = useState(true);
 
   useEffect(() => {
-    const fetchMenuData = async () => {
+    const fetchMenuAndCompanyData = async () => {
       setIsLoading(true);
       try {
+        // Fetch Company Info
+        const { data: companyData, error: companyError } = await supabase
+          .from('company_info')
+          .select('*')
+          .limit(1)
+          .single();
+
+        if (companyError && companyError.code !== 'PGRST116') {
+          console.error("Erro ao carregar informações da empresa:", companyError);
+          toast.error("Falha ao carregar informações da empresa.");
+        } else if (companyData) {
+          setCompanyInfo(companyData as CompanyInfo);
+        }
+
         // Fetch Pizza Flavors
         const { data: pizzaFlavorsData, error: pizzaFlavorsError } = await supabase
           .from('pizza_flavors')
@@ -130,7 +154,7 @@ const Index = () => {
       }
     };
 
-    fetchMenuData();
+    fetchMenuAndCompanyData();
   }, []);
 
   const handleNavigate = (sectionId: string) => {
@@ -177,8 +201,12 @@ const Index = () => {
         <div className="container flex h-16 items-center justify-between">
           <div className="flex items-center gap-2">
             <SidebarMenu onNavigate={handleNavigate} />
-            <Pizza className="h-6 w-6 text-primary" /> {/* Ícone de pizza adicionado aqui */}
-            <h1 className="text-2xl font-bold text-primary">Pizzaria Vô Maria</h1>
+            {companyInfo?.logo_url ? (
+              <img src={companyInfo.logo_url} alt="Logo da Empresa" className="h-10 w-10 object-contain" />
+            ) : (
+              <Pizza className="h-6 w-6 text-primary" />
+            )}
+            <h1 className="text-2xl font-bold text-primary">{companyInfo?.company_name || 'Pizzaria Vô Maria'}</h1>
           </div>
           <div className="flex items-center gap-4">
             <Input
@@ -194,6 +222,27 @@ const Index = () => {
       </header>
 
       <main className="container mx-auto p-4 py-8 relative z-10">
+        {companyInfo && (
+          <div className="bg-card p-6 rounded-lg shadow-md mb-10 text-center">
+            <h2 className="text-3xl font-extrabold text-foreground mb-4">{companyInfo.company_name}</h2>
+            {companyInfo.company_address && (
+              <p className="text-muted-foreground flex items-center justify-center gap-2 mb-2">
+                <MapPin className="h-4 w-4" /> {companyInfo.company_address}
+              </p>
+            )}
+            {companyInfo.company_phone && (
+              <p className="text-muted-foreground flex items-center justify-center gap-2 mb-2">
+                <Phone className="h-4 w-4" /> {companyInfo.company_phone}
+              </p>
+            )}
+            {companyInfo.obs_text && (
+              <p className="text-sm text-accent-foreground italic mt-4 flex items-center justify-center gap-2">
+                <Info className="h-4 w-4" /> {companyInfo.obs_text}
+              </p>
+            )}
+          </div>
+        )}
+
         <h2 className="text-4xl font-extrabold text-center mb-10 text-foreground">Nosso Cardápio Delicioso</h2>
 
         {isLoading ? (
