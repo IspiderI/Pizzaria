@@ -49,6 +49,7 @@ const SimpleItemManager = () => {
   const [editingItem, setEditingItem] = useState<SimpleMenuItem | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [selectedCategory, setSelectedCategory] = useState<string>('all'); // Novo estado para o filtro de categoria
+  const [itemCount, setItemCount] = useState(0); // Novo estado para a contagem de itens
 
   const form = useForm<SimpleItemFormValues>({
     resolver: zodResolver(formSchema),
@@ -66,20 +67,23 @@ const SimpleItemManager = () => {
     setIsLoading(true);
     let query = supabase
       .from('simple_menu_items')
-      .select('*')
+      .select('*', { count: 'exact' }) // Adicionar count: 'exact'
       .order('name', { ascending: true });
 
     if (selectedCategory !== 'all') {
       query = query.eq('category', selectedCategory);
     }
 
-    const { data, error } = await query;
+    const { data, count, error } = await query; // Obter count do retorno
 
     if (error) {
       console.error("Erro ao buscar itens do menu simples:", error);
       toast.error("Falha ao carregar itens do menu.");
+      setItems([]);
+      setItemCount(0);
     } else {
       setItems(data as SimpleMenuItem[]);
+      setItemCount(count || 0); // Atualizar a contagem
     }
     setIsLoading(false);
   };
@@ -190,18 +194,21 @@ const SimpleItemManager = () => {
   return (
     <div className="space-y-6">
       <div className="flex justify-between items-center">
-        <Select onValueChange={setSelectedCategory} value={selectedCategory}>
-          <SelectTrigger className="w-[180px]">
-            <SelectValue placeholder="Filtrar por Categoria" />
-          </SelectTrigger>
-          <SelectContent>
-            <SelectItem value="all">Todas as Categorias</SelectItem>
-            <SelectItem value="drink">Bebida</SelectItem>
-            <SelectItem value="pastel">Pastel</SelectItem>
-            <SelectItem value="portion">Porção</SelectItem>
-            <SelectItem value="add_on">Adicional</SelectItem>
-          </SelectContent>
-        </Select>
+        <div className="flex items-center gap-2">
+          <Select onValueChange={setSelectedCategory} value={selectedCategory}>
+            <SelectTrigger className="w-[180px]">
+              <SelectValue placeholder="Filtrar por Categoria" />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="all">Todas as Categorias</SelectItem>
+              <SelectItem value="drink">Bebida</SelectItem>
+              <SelectItem value="pastel">Pastel</SelectItem>
+              <SelectItem value="portion">Porção</SelectItem>
+              <SelectItem value="add_on">Adicional</SelectItem>
+            </SelectContent>
+          </Select>
+          <span className="text-muted-foreground text-sm">({itemCount} itens)</span>
+        </div>
         <Button onClick={() => handleOpenModal()} className="flex items-center gap-2">
           <PlusCircle className="h-4 w-4" /> Adicionar Novo Item
         </Button>

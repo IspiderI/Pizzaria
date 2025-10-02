@@ -44,6 +44,7 @@ const PizzaFlavorManager = () => {
   const [editingFlavor, setEditingFlavor] = useState<PizzaFlavor | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [selectedCategory, setSelectedCategory] = useState<string>('all'); // Novo estado para o filtro de categoria
+  const [flavorCount, setFlavorCount] = useState(0); // Novo estado para a contagem de sabores
 
   const form = useForm<PizzaFlavorFormValues>({
     resolver: zodResolver(formSchema),
@@ -60,20 +61,23 @@ const PizzaFlavorManager = () => {
     setIsLoading(true);
     let query = supabase
       .from('pizza_flavors')
-      .select('*')
+      .select('*', { count: 'exact' }) // Adicionar count: 'exact'
       .order('name', { ascending: true });
 
     if (selectedCategory !== 'all') {
       query = query.eq('category', selectedCategory);
     }
 
-    const { data, error } = await query;
+    const { data, count, error } = await query; // Obter count do retorno
 
     if (error) {
       console.error("Erro ao buscar sabores de pizza:", error);
       toast.error("Falha ao carregar sabores de pizza.");
+      setFlavors([]);
+      setFlavorCount(0);
     } else {
       setFlavors(data as PizzaFlavor[]);
+      setFlavorCount(count || 0); // Atualizar a contagem
     }
     setIsLoading(false);
   };
@@ -182,17 +186,20 @@ const PizzaFlavorManager = () => {
   return (
     <div className="space-y-6">
       <div className="flex justify-between items-center">
-        <Select onValueChange={setSelectedCategory} value={selectedCategory}>
-          <SelectTrigger className="w-[180px]">
-            <SelectValue placeholder="Filtrar por Categoria" />
-          </SelectTrigger>
-          <SelectContent>
-            <SelectItem value="all">Todas as Categorias</SelectItem>
-            <SelectItem value="traditional">Tradicional</SelectItem>
-            <SelectItem value="special">Especial</SelectItem>
-            <SelectItem value="dessert">Doce</SelectItem>
-          </SelectContent>
-        </Select>
+        <div className="flex items-center gap-2">
+          <Select onValueChange={setSelectedCategory} value={selectedCategory}>
+            <SelectTrigger className="w-[180px]">
+              <SelectValue placeholder="Filtrar por Categoria" />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="all">Todas as Categorias</SelectItem>
+              <SelectItem value="traditional">Tradicional</SelectItem>
+              <SelectItem value="special">Especial</SelectItem>
+              <SelectItem value="dessert">Doce</SelectItem>
+            </SelectContent>
+          </Select>
+          <span className="text-muted-foreground text-sm">({flavorCount} sabores)</span>
+        </div>
         <Button onClick={() => handleOpenModal()} className="flex items-center gap-2">
           <PlusCircle className="h-4 w-4" /> Adicionar Novo Sabor
         </Button>
