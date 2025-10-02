@@ -434,7 +434,7 @@ const CheckoutPage = () => {
                       value={customerStreet}
                       onChange={(e) => setCustomerStreet(e.target.value)}
                       required
-                      disabled={isCepLoading} // Desabilita enquanto carrega
+                      // Removido disabled={isCepLoading}
                     />
                   </div>
                   <div>
@@ -456,7 +456,7 @@ const CheckoutPage = () => {
                     value={customerNeighborhood}
                     onChange={(e) => setCustomerNeighborhood(e.target.value)}
                     required
-                    disabled={isCepLoading} // Desabilita enquanto carrega
+                    // Removido disabled={isCepLoading}
                   />
                 </div>
                 <div>
