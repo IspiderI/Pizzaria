@@ -43,6 +43,7 @@ const PizzaFlavorManager = () => {
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [editingFlavor, setEditingFlavor] = useState<PizzaFlavor | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [selectedCategory, setSelectedCategory] = useState<string>('all'); // Novo estado para o filtro de categoria
 
   const form = useForm<PizzaFlavorFormValues>({
     resolver: zodResolver(formSchema),
@@ -57,10 +58,16 @@ const PizzaFlavorManager = () => {
 
   const fetchFlavors = async () => {
     setIsLoading(true);
-    const { data, error } = await supabase
+    let query = supabase
       .from('pizza_flavors')
       .select('*')
       .order('name', { ascending: true });
+
+    if (selectedCategory !== 'all') {
+      query = query.eq('category', selectedCategory);
+    }
+
+    const { data, error } = await query;
 
     if (error) {
       console.error("Erro ao buscar sabores de pizza:", error);
@@ -73,7 +80,7 @@ const PizzaFlavorManager = () => {
 
   useEffect(() => {
     fetchFlavors();
-  }, []);
+  }, [selectedCategory]); // Refetch quando a categoria selecionada muda
 
   const handleOpenModal = (flavor: PizzaFlavor | null = null) => {
     setEditingFlavor(flavor);
@@ -174,7 +181,18 @@ const PizzaFlavorManager = () => {
 
   return (
     <div className="space-y-6">
-      <div className="flex justify-end">
+      <div className="flex justify-between items-center">
+        <Select onValueChange={setSelectedCategory} value={selectedCategory}>
+          <SelectTrigger className="w-[180px]">
+            <SelectValue placeholder="Filtrar por Categoria" />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value="all">Todas as Categorias</SelectItem>
+            <SelectItem value="traditional">Tradicional</SelectItem>
+            <SelectItem value="special">Especial</SelectItem>
+            <SelectItem value="dessert">Doce</SelectItem>
+          </SelectContent>
+        </Select>
         <Button onClick={() => handleOpenModal()} className="flex items-center gap-2">
           <PlusCircle className="h-4 w-4" /> Adicionar Novo Sabor
         </Button>
@@ -187,7 +205,7 @@ const PizzaFlavorManager = () => {
           <Skeleton className="h-10 w-full" />
         </div>
       ) : flavors.length === 0 ? (
-        <p className="text-center text-muted-foreground">Nenhum sabor de pizza cadastrado.</p>
+        <p className="text-center text-muted-foreground">Nenhum sabor de pizza cadastrado para esta categoria.</p>
       ) : (
         <div className="rounded-md border">
           <Table>

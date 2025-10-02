@@ -48,6 +48,7 @@ const SimpleItemManager = () => {
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [editingItem, setEditingItem] = useState<SimpleMenuItem | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [selectedCategory, setSelectedCategory] = useState<string>('all'); // Novo estado para o filtro de categoria
 
   const form = useForm<SimpleItemFormValues>({
     resolver: zodResolver(formSchema),
@@ -57,16 +58,22 @@ const SimpleItemManager = () => {
       price: 0,
       image: '',
       category: '',
-      is_visible: true, // Default para true
+      is_visible: true,
     },
   });
 
   const fetchItems = async () => {
     setIsLoading(true);
-    const { data, error } = await supabase
+    let query = supabase
       .from('simple_menu_items')
       .select('*')
       .order('name', { ascending: true });
+
+    if (selectedCategory !== 'all') {
+      query = query.eq('category', selectedCategory);
+    }
+
+    const { data, error } = await query;
 
     if (error) {
       console.error("Erro ao buscar itens do menu simples:", error);
@@ -79,7 +86,7 @@ const SimpleItemManager = () => {
 
   useEffect(() => {
     fetchItems();
-  }, []);
+  }, [selectedCategory]); // Refetch quando a categoria selecionada muda
 
   const handleOpenModal = (item: SimpleMenuItem | null = null) => {
     setEditingItem(item);
@@ -182,7 +189,19 @@ const SimpleItemManager = () => {
 
   return (
     <div className="space-y-6">
-      <div className="flex justify-end">
+      <div className="flex justify-between items-center">
+        <Select onValueChange={setSelectedCategory} value={selectedCategory}>
+          <SelectTrigger className="w-[180px]">
+            <SelectValue placeholder="Filtrar por Categoria" />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value="all">Todas as Categorias</SelectItem>
+            <SelectItem value="drink">Bebida</SelectItem>
+            <SelectItem value="pastel">Pastel</SelectItem>
+            <SelectItem value="portion">Porção</SelectItem>
+            <SelectItem value="add_on">Adicional</SelectItem>
+          </SelectContent>
+        </Select>
         <Button onClick={() => handleOpenModal()} className="flex items-center gap-2">
           <PlusCircle className="h-4 w-4" /> Adicionar Novo Item
         </Button>
@@ -195,7 +214,7 @@ const SimpleItemManager = () => {
           <Skeleton className="h-10 w-full" />
         </div>
       ) : items.length === 0 ? (
-        <p className="text-center text-muted-foreground">Nenhum item de menu simples cadastrado.</p>
+        <p className="text-center text-muted-foreground">Nenhum item de menu simples cadastrado para esta categoria.</p>
       ) : (
         <div className="rounded-md border">
           <Table>
@@ -204,7 +223,7 @@ const SimpleItemManager = () => {
                 <TableHead>Nome</TableHead>
                 <TableHead>Categoria</TableHead>
                 <TableHead>Preço</TableHead>
-                <TableHead className="text-center">Visível</TableHead> {/* Nova coluna */}
+                <TableHead className="text-center">Visível</TableHead>
                 <TableHead className="text-right">Ações</TableHead>
               </TableRow>
             </TableHeader>
