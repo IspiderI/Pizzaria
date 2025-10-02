@@ -17,6 +17,7 @@ interface CompanyInfo {
   id: string;
   logo_url?: string;
   company_name: string;
+  slogan_text?: string; // Novo campo
   company_address?: string;
   company_phone?: string;
   obs_text?: string;
@@ -25,6 +26,7 @@ interface CompanyInfo {
 const formSchema = z.object({
   logo_url: z.string().url({ message: "A URL do logo deve ser válida." }).optional().or(z.literal('')),
   company_name: z.string().min(1, { message: "O nome da empresa é obrigatório." }),
+  slogan_text: z.string().max(100, { message: "O slogan deve ter no máximo 100 caracteres." }).optional().or(z.literal('')), // Novo campo
   company_address: z.string().optional(),
   company_phone: z.string().optional(),
   obs_text: z.string().max(300, { message: "A observação deve ter no máximo 300 caracteres." }).optional().or(z.literal('')),
@@ -42,6 +44,7 @@ const CompanyInfoManager = () => {
     defaultValues: {
       logo_url: '',
       company_name: '',
+      slogan_text: '', // Default para o novo campo
       company_address: '',
       company_phone: '',
       obs_text: '',
@@ -141,6 +144,20 @@ const CompanyInfoManager = () => {
                     <FormLabel>Nome da Empresa</FormLabel>
                     <FormControl>
                       <Input placeholder="Nome da Pizzaria" {...field} />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+              {/* Novo campo: Slogan da Empresa */}
+              <FormField
+                control={form.control}
+                name="slogan_text"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Slogan da Empresa (Opcional)</FormLabel>
+                    <FormControl>
+                      <Input placeholder="O melhor sabor da cidade!" maxLength={100} {...field} />
                     </FormControl>
                     <FormMessage />
                   </FormItem>

@@ -50,6 +50,7 @@ interface CompanyInfo {
   id: string;
   logo_url?: string;
   company_name: string;
+  slogan_text?: string; // Novo campo
   company_address?: string;
   company_phone?: string;
   obs_text?: string;
@@ -206,7 +207,12 @@ const Index = () => {
             ) : (
               <Pizza className="h-6 w-6 text-primary" />
             )}
-            <h1 className="text-2xl font-bold text-primary">{companyInfo?.company_name || 'Pizzaria Vô Maria'}</h1>
+            <div className="flex flex-col items-start">
+              <h1 className="text-2xl font-bold text-primary">{companyInfo?.company_name || 'Pizzaria Vô Maria'}</h1>
+              {companyInfo?.slogan_text && (
+                <p className="text-sm text-muted-foreground italic">{companyInfo.slogan_text}</p>
+              )}
+            </div>
           </div>
           <div className="flex items-center gap-4">
             <Input
@@ -225,6 +231,9 @@ const Index = () => {
         {companyInfo && (
           <div className="bg-card p-6 rounded-lg shadow-md mb-10 text-center">
             <h2 className="text-3xl font-extrabold text-foreground mb-4">{companyInfo.company_name}</h2>
+            {companyInfo.slogan_text && (
+              <p className="text-xl text-primary mb-4 italic">{companyInfo.slogan_text}</p>
+            )}
             {companyInfo.company_address && (
               <p className="text-muted-foreground flex items-center justify-center gap-2 mb-2">
                 <MapPin className="h-4 w-4" /> {companyInfo.company_address}
