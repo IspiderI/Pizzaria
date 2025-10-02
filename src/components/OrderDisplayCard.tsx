@@ -47,14 +47,15 @@ interface Order {
   status: 'pending' | 'in_preparation' | 'completed' | 'cancelled';
   payment_method: 'cash' | 'credit_card' | 'debit_card';
   created_at: string;
-  change_needed_for?: number; // Adicionar a nova propriedade
+  change_needed_for?: number;
+  delivery_fee_applied?: number; // Adicionar a nova propriedade
   order_items: OrderItem[];
 }
 
 interface OrderDisplayCardProps {
   order: Order;
   onStatusChange: (orderId: string, newStatus: Order['status']) => void;
-  companyName: string; // Nova prop para o nome da empresa
+  companyName: string;
 }
 
 const OrderDisplayCard = ({ order, onStatusChange, companyName }: OrderDisplayCardProps) => {
@@ -100,13 +101,86 @@ const OrderDisplayCard = ({ order, onStatusChange, companyName }: OrderDisplayCa
     setIsConfirmDialogOpen(false);
   };
 
-  const handlePrintBrowser = () => {
-    if (!cardRef.current) {
-      toast.error("Não foi possível encontrar o conteúdo do pedido para imprimir.");
-      return;
+  const generatePrintContent = (includeCompanyInfo: boolean) => {
+    const formattedDate = new Date(order.created_at).toLocaleDateString('pt-BR', {
+      day: '2-digit',
+      month: '2-digit',
+      year: 'numeric',
+      hour: '2-digit',
+      minute: '2-digit',
+    });
+
+    let headerHtml = '';
+    if (includeCompanyInfo) {
+      headerHtml = `
+        <div style="text-align: center; margin-bottom: 20px;">
+          <h1 style="font-size: 1.5rem; font-weight: bold; margin-bottom: 5px;">${companyName}</h1>
+          <p>Pedido #${order.id.substring(0, 8)}</p>
+          <p>${formattedDate}</p>
+        </div>
+      `;
     }
 
-    const printContent = cardRef.current.innerHTML;
+    const orderDetailsHtml = `
+      <div class="card">
+        <div class="card-header" style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
+          <h2 class="card-title" style="font-size: 1.25rem; font-weight: bold;">Pedido #${order.id.substring(0, 8)}...</h2>
+          <span class="badge ${getStatusColorClasses(currentStatus)}" style="padding: 0.25rem 0.5rem; border-radius: 0.25rem; font-size: 0.75rem; font-weight: 600;">${getStatusTranslation(currentStatus)}</span>
+        </div>
+        <div class="card-content" style="padding: 1.5rem; space-y: 1rem;">
+          <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 0.5rem; font-size: 0.875rem;">
+            <div><p style="font-weight: 500;">Cliente:</p><p>${order.customer_name}</p></div>
+            <div><p style="font-weight: 500;">Telefone:</p><p>${order.customer_phone}</p></div>
+            <div><p style="font-weight: 500;">Opção:</p><p>${order.delivery_option === 'delivery' ? 'Entrega' : 'Retirada'}</p></div>
+            ${order.delivery_address ? `<div style="grid-column: span 2;"><p style="font-weight: 500;">Endereço:</p><p>${order.delivery_address}</p></div>` : ''}
+            ${order.delivery_option === 'delivery' && order.delivery_fee_applied && order.delivery_fee_applied > 0 ?
+              `<div style="grid-column: span 2;"><p style="font-weight: 500;">Taxa de Entrega:</p><p>R$ ${order.delivery_fee_applied.toFixed(2)}</p></div>` : ''
+            }
+            <div style="grid-column: span 2;"><p style="font-weight: 500;">Pagamento:</p><p>${formatPaymentMethod(order.payment_method)}</p>
+              ${order.payment_method === 'cash' && order.change_needed_for !== null && order.change_needed_for !== undefined ?
+                `<p style="font-size: 0.75rem; color: #64748b; font-style: italic;">(Troco para R$ ${order.change_needed_for.toFixed(2)})</p>` : ''
+              }
+            </div>
+            ${order.notes ? `<div style="grid-column: span 2;"><p style="font-weight: 500;">Observações:</p><p style="color: #64748b; font-style: italic;">${order.notes}</p></div>` : ''}
+            <div style="grid-column: span 2;"><p style="font-weight: 500;">Data/Hora do Pedido:</p><p>${formattedDate}</p></div>
+          </div>
+
+          <div class="separator" style="border-top: 1px dashed #e2e8f0; margin: 1rem 0;"></div>
+
+          <div>
+            <h4 style="font-weight: 600; margin-bottom: 0.5rem;">Itens:</h4>
+            <ul style="list-style: none; padding: 0; margin: 0; space-y: 0.25rem; font-size: 0.875rem;">
+              ${order.order_items.map((item) => `
+                <li style="display: flex; flex-direction: column;">
+                  <div style="display: flex; justify-content: space-between;">
+                    <span>
+                      ${item.quantity}x ${item.name}
+                      ${item.selected_size ? ` (${item.selected_size})` : ''}
+                      ${item.selected_flavors ? ` com ${item.selected_flavors}` : ''}
+                      ${item.selected_border && item.selected_border !== "Sem Borda" ? ` (Borda: ${item.selected_border})` : ''}
+                    </span>
+                    <span>R$ ${(item.price * item.quantity).toFixed(2)}</span>
+                  </div>
+                  ${item.description ? `<p style="font-size: 0.75rem; color: #64748b; font-style: italic; margin-left: 1rem;">Ingredientes: ${item.description}</p>` : ''}
+                </li>
+              `).join('')}
+            </ul>
+          </div>
+
+          <div class="separator" style="border-top: 1px dashed #e2e8f0; margin: 1rem 0;"></div>
+
+          <div style="display: flex; justify-content: space-between; align-items: center; font-weight: bold; font-size: 1.125rem;">
+            <span>Total:</span>
+            <span>R$ ${order.total_price.toFixed(2)}</span>
+          </div>
+        </div>
+      </div>
+    `;
+    return headerHtml + orderDetailsHtml;
+  };
+
+  const handlePrintBrowser = () => {
+    const printContent = generatePrintContent(true); // Incluir informações da empresa
     const printWindow = window.open('', '_blank', 'width=800,height=600');
 
     if (printWindow) {
@@ -136,14 +210,7 @@ const OrderDisplayCard = ({ order, onStatusChange, companyName }: OrderDisplayCa
           </style>
         </head>
         <body>
-          <div class="print-header">
-            <h1>${companyName}</h1>
-            <p>Pedido #${order.id.substring(0, 8)}</p>
-            <p>${formattedDate}</p>
-          </div>
-          <div class="card">
-            ${printContent}
-          </div>
+          ${printContent}
         </body>
         </html>
       `);
@@ -168,22 +235,15 @@ const OrderDisplayCard = ({ order, onStatusChange, companyName }: OrderDisplayCa
     toast.loading("Gerando PDF do pedido...", { id: 'pdf-toast' });
 
     try {
-      // Temporarily hide elements that shouldn't be in the PDF (like the status select and buttons)
-      const elementsToHide = cardRef.current.querySelectorAll('.print-hide');
-      elementsToHide.forEach(el => (el as HTMLElement).style.display = 'none');
+      // Create a temporary div to render the content for PDF
+      const tempContainer = document.createElement('div');
+      tempContainer.style.width = '210mm'; // A4 width
+      tempContainer.style.padding = '20mm'; // A4 margins
+      tempContainer.innerHTML = generatePrintContent(true); // Incluir informações da empresa
 
-      // Create a temporary div to add company name for PDF
-      const tempDiv = document.createElement('div');
-      tempDiv.innerHTML = `
-        <div style="text-align: center; margin-bottom: 20px;">
-          <h1 style="font-size: 1.5rem; font-weight: bold; margin-bottom: 5px;">${companyName}</h1>
-          <p>Pedido #${order.id.substring(0, 8)}</p>
-          <p>${formattedDate}</p>
-        </div>
-      `;
-      cardRef.current.prepend(tempDiv); // Add company info to the top of the card content
+      document.body.appendChild(tempContainer); // Append to body to render for html2canvas
 
-      const canvas = await html2canvas(cardRef.current, { scale: 2 });
+      const canvas = await html2canvas(tempContainer, { scale: 2 });
       const imgData = canvas.toDataURL('image/png');
       const pdf = new jsPDF('p', 'mm', 'a4');
       const imgWidth = 210;
@@ -208,11 +268,10 @@ const OrderDisplayCard = ({ order, onStatusChange, companyName }: OrderDisplayCa
       console.error("Erro ao gerar PDF:", error);
       toast.error("Falha ao gerar PDF do pedido.", { id: 'pdf-toast' });
     } finally {
-      // Restore hidden elements and remove temporary div
-      const elementsToHide = cardRef.current.querySelectorAll('.print-hide');
-      elementsToHide.forEach(el => (el as HTMLElement).style.display = '');
-      if (cardRef.current.firstChild && cardRef.current.firstChild.nodeName === 'DIV') {
-        cardRef.current.removeChild(cardRef.current.firstChild); // Remove the temporary company info div
+      // Clean up the temporary container
+      const tempContainer = document.body.querySelector('div[style*="210mm"]');
+      if (tempContainer) {
+        document.body.removeChild(tempContainer);
       }
       setIsSavingPdf(false);
     }
@@ -284,6 +343,12 @@ const OrderDisplayCard = ({ order, onStatusChange, companyName }: OrderDisplayCa
             <div className="col-span-2">
               <p className="font-medium">Endereço:</p>
               <p>{order.delivery_address}</p>
+            </div>
+          )}
+          {order.delivery_option === 'delivery' && order.delivery_fee_applied !== undefined && order.delivery_fee_applied > 0 && (
+            <div className="col-span-2">
+              <p className="font-medium">Taxa de Entrega:</p>
+              <p>R$ {order.delivery_fee_applied.toFixed(2)}</p>
             </div>
           )}
           <div className="col-span-2">
