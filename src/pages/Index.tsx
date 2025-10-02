@@ -209,9 +209,9 @@ const Index = () => {
             )}
             <div className="flex flex-col items-start">
               <h1 className="text-2xl font-bold text-primary">{companyInfo?.company_name || 'Pizzaria Vô Maria'}</h1>
-              {companyInfo?.slogan_text && (
+              {/* Removido: {companyInfo?.slogan_text && (
                 <p className="text-sm text-muted-foreground italic">{companyInfo.slogan_text}</p>
-              )}
+              )} */}
             </div>
           </div>
           <div className="flex items-center gap-4">
