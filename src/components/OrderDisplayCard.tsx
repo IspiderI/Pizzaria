@@ -12,6 +12,17 @@ import { Label } from "@/components/ui/label";
 import { Printer, Download } from 'lucide-react';
 import html2canvas from 'html2canvas';
 import jsPDF from 'jspdf';
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogTrigger,
+} from "@/components/ui/alert-dialog"; // Importar componentes do AlertDialog
 
 interface OrderItem {
   id: string;
@@ -46,26 +57,45 @@ interface OrderDisplayCardProps {
 
 const OrderDisplayCard = ({ order, onStatusChange }: OrderDisplayCardProps) => {
   const [currentStatus, setCurrentStatus] = useState<Order['status']>(order.status);
+  const [pendingStatusChange, setPendingStatusChange] = useState<Order['status'] | null>(null); // Novo estado para o status pendente de confirmação
+  const [isConfirmDialogOpen, setIsConfirmDialogOpen] = useState(false); // Estado para controlar o AlertDialog
   const [isUpdating, setIsUpdating] = useState(false);
   const [isSavingPdf, setIsSavingPdf] = useState(false);
   const cardRef = useRef<HTMLDivElement>(null);
 
-  const handleStatusUpdate = async (newStatus: Order['status']) => {
+  const handleStatusSelect = (newStatus: Order['status']) => {
+    if (newStatus === currentStatus) {
+      return; // Não faz nada se o status for o mesmo
+    }
+    setPendingStatusChange(newStatus);
+    setIsConfirmDialogOpen(true);
+  };
+
+  const handleConfirmStatusUpdate = async () => {
+    if (!pendingStatusChange) return;
+
     setIsUpdating(true);
     const { error } = await supabase
       .from('orders')
-      .update({ status: newStatus })
+      .update({ status: pendingStatusChange })
       .eq('id', order.id);
 
     if (error) {
       console.error("Erro ao atualizar status do pedido:", error);
       toast.error("Falha ao atualizar o status do pedido.");
     } else {
-      setCurrentStatus(newStatus);
-      onStatusChange(order.id, newStatus);
-      toast.success(`Status do pedido ${order.id.substring(0, 8)}... atualizado para ${newStatus}.`);
+      setCurrentStatus(pendingStatusChange);
+      onStatusChange(order.id, pendingStatusChange);
+      toast.success(`Status do pedido ${order.id.substring(0, 8)}... atualizado para ${pendingStatusChange.toUpperCase().replace('_', ' ')}.`);
     }
     setIsUpdating(false);
+    setPendingStatusChange(null);
+    setIsConfirmDialogOpen(false);
+  };
+
+  const handleCancelStatusUpdate = () => {
+    setPendingStatusChange(null);
+    setIsConfirmDialogOpen(false);
   };
 
   const handlePrintBrowser = () => {
@@ -197,11 +227,21 @@ const OrderDisplayCard = ({ order, onStatusChange }: OrderDisplayCardProps) => {
     minute: '2-digit',
   });
 
+  const getStatusTranslation = (status: Order['status']) => {
+    switch (status) {
+      case 'pending': return 'Pendente';
+      case 'in_preparation': return 'Em Preparação';
+      case 'completed': return 'Concluído';
+      case 'cancelled': return 'Cancelado';
+      default: return status;
+    }
+  };
+
   return (
     <Card ref={cardRef} className="w-full shadow-lg">
       <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
         <CardTitle className="text-xl font-bold">Pedido #{order.id.substring(0, 8)}...</CardTitle>
-        <Badge variant={getStatusVariant(currentStatus)}>{currentStatus.toUpperCase().replace('_', ' ')}</Badge>
+        <Badge variant={getStatusVariant(currentStatus)}>{getStatusTranslation(currentStatus)}</Badge>
       </CardHeader>
       <CardContent className="space-y-4">
         <div className="grid grid-cols-2 gap-2 text-sm">
@@ -275,7 +315,7 @@ const OrderDisplayCard = ({ order, onStatusChange }: OrderDisplayCardProps) => {
       <CardFooter className="flex flex-col gap-2 pt-4 print-hide">
         <div className="flex items-center gap-2 w-full">
           <Label htmlFor={`status-select-${order.id}`} className="sr-only">Atualizar Status</Label>
-          <Select value={currentStatus} onValueChange={handleStatusUpdate} disabled={isUpdating}>
+          <Select value={currentStatus} onValueChange={handleStatusSelect} disabled={isUpdating}>
             <SelectTrigger id={`status-select-${order.id}`} className="w-full">
               <SelectValue placeholder="Atualizar Status" />
             </SelectTrigger>
@@ -296,6 +336,24 @@ const OrderDisplayCard = ({ order, onStatusChange }: OrderDisplayCardProps) => {
           </Button>
         </div>
       </CardFooter>
+
+      <AlertDialog open={isConfirmDialogOpen} onOpenChange={setIsConfirmDialogOpen}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Confirmar Mudança de Status?</AlertDialogTitle>
+            <AlertDialogDescription>
+              Você está prestes a mudar o status do pedido de <span className="font-bold">"{getStatusTranslation(currentStatus)}"</span> para <span className="font-bold">"{getStatusTranslation(pendingStatusChange || 'pending')}"</span>.
+              Tem certeza que deseja prosseguir?
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel onClick={handleCancelStatusUpdate}>Cancelar</AlertDialogCancel>
+            <AlertDialogAction onClick={handleConfirmStatusUpdate} disabled={isUpdating}>
+              {isUpdating ? 'Atualizando...' : 'Confirmar'}
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </Card>
   );
 };
