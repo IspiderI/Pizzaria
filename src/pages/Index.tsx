@@ -235,9 +235,14 @@ const Index = () => {
               <p className="text-xl text-primary mb-4 italic">{companyInfo.slogan_text}</p>
             )}
             {companyInfo.company_address && (
-              <p className="text-muted-foreground flex items-center justify-center gap-2 mb-2">
+              <a
+                href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(companyInfo.company_address)}`}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-muted-foreground flex items-center justify-center gap-2 mb-2 hover:underline"
+              >
                 <MapPin className="h-4 w-4" /> {companyInfo.company_address}
-              </p>
+              </a>
             )}
             {companyInfo.company_phone && (
               <a href={`tel:${companyInfo.company_phone}`} className="text-muted-foreground flex items-center justify-center gap-2 mb-2 hover:underline">
