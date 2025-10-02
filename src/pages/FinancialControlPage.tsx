@@ -37,7 +37,17 @@ interface Order {
   status: 'pending' | 'in_preparation' | 'completed' | 'cancelled';
   payment_method: 'cash' | 'credit_card' | 'debit_card';
   created_at: string;
+  change_needed_for?: number; // Adicionar a nova propriedade
   order_items: OrderItem[];
+}
+
+interface CompanyInfo {
+  id: string;
+  logo_url?: string;
+  company_name: string;
+  company_address?: string;
+  company_phone?: string;
+  obs_text?: string;
 }
 
 const FinancialControlPage = () => {
@@ -46,7 +56,23 @@ const FinancialControlPage = () => {
   const [searchTerm, setSearchTerm] = useState('');
   const [startDate, setStartDate] = useState<Date | undefined>(undefined);
   const [endDate, setEndDate] = useState<Date | undefined>(undefined);
+  const [companyInfo, setCompanyInfo] = useState<CompanyInfo | null>(null); // Estado para informações da empresa
   const navigate = useNavigate();
+
+  const fetchCompanyInfo = async () => {
+    const { data, error } = await supabase
+      .from('company_info')
+      .select('*')
+      .limit(1)
+      .single();
+
+    if (error && error.code !== 'PGRST116') {
+      console.error("Erro ao buscar informações da empresa:", error);
+      toast.error("Falha ao carregar informações da empresa.");
+    } else if (data) {
+      setCompanyInfo(data as CompanyInfo);
+    }
+  };
 
   const fetchOrders = async (showToast = true) => {
     setIsLoading(true);
@@ -83,6 +109,7 @@ const FinancialControlPage = () => {
   };
 
   useEffect(() => {
+    fetchCompanyInfo(); // Fetch company info on mount
     fetchOrders(); // Initial fetch
   }, [startDate, endDate]);
 
@@ -224,7 +251,7 @@ const FinancialControlPage = () => {
             ) : (
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
                 {pendingOrders.map((order) => (
-                  <OrderDisplayCard key={order.id} order={order} onStatusChange={handleStatusChange} />
+                  <OrderDisplayCard key={order.id} order={order} onStatusChange={handleStatusChange} companyName={companyInfo?.company_name || 'Pizzaria'} />
                 ))}
               </div>
             )}
@@ -241,7 +268,7 @@ const FinancialControlPage = () => {
             ) : (
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
                 {inPreparationOrders.map((order) => (
-                  <OrderDisplayCard key={order.id} order={order} onStatusChange={handleStatusChange} />
+                  <OrderDisplayCard key={order.id} order={order} onStatusChange={handleStatusChange} companyName={companyInfo?.company_name || 'Pizzaria'} />
                 ))}
               </div>
             )}
@@ -258,7 +285,7 @@ const FinancialControlPage = () => {
             ) : (
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
                 {completedOrders.map((order) => (
-                  <OrderDisplayCard key={order.id} order={order} onStatusChange={handleStatusChange} />
+                  <OrderDisplayCard key={order.id} order={order} onStatusChange={handleStatusChange} companyName={companyInfo?.company_name || 'Pizzaria'} />
                 ))}
               </div>
             )}
@@ -275,7 +302,7 @@ const FinancialControlPage = () => {
             ) : (
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
                 {cancelledOrders.map((order) => (
-                  <OrderDisplayCard key={order.id} order={order} onStatusChange={handleStatusChange} />
+                  <OrderDisplayCard key={order.id} order={order} onStatusChange={handleStatusChange} companyName={companyInfo?.company_name || 'Pizzaria'} />
                 ))}
               </div>
             )}

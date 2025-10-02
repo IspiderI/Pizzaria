@@ -223,6 +223,7 @@ const CheckoutPage = () => {
           delivery_fee_applied: deliveryFee, // Salvar a taxa de entrega aplicada
           status: 'pending',
           payment_method: paymentMethod,
+          change_needed_for: paymentMethod === 'cash' && trocoOption === 'needs_change' ? parseFloat(changeAmount.replace(',', '.')) : null, // Salvar o valor do troco
         })
         .select()
         .single();

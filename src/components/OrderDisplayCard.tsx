@@ -22,14 +22,14 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
   AlertDialogTrigger,
-} from "@/components/ui/alert-dialog"; // Importar componentes do AlertDialog
+} from "@/components/ui/alert-dialog";
 
 interface OrderItem {
   id: string;
   name: string;
   selected_size?: string;
   selected_border?: string;
-  selected_flavors?: string; // Adicionar sabores selecionados aqui
+  selected_flavors?: string;
   quantity: number;
   price: number;
   image?: string;
@@ -47,25 +47,27 @@ interface Order {
   status: 'pending' | 'in_preparation' | 'completed' | 'cancelled';
   payment_method: 'cash' | 'credit_card' | 'debit_card';
   created_at: string;
+  change_needed_for?: number; // Adicionar a nova propriedade
   order_items: OrderItem[];
 }
 
 interface OrderDisplayCardProps {
   order: Order;
   onStatusChange: (orderId: string, newStatus: Order['status']) => void;
+  companyName: string; // Nova prop para o nome da empresa
 }
 
-const OrderDisplayCard = ({ order, onStatusChange }: OrderDisplayCardProps) => {
+const OrderDisplayCard = ({ order, onStatusChange, companyName }: OrderDisplayCardProps) => {
   const [currentStatus, setCurrentStatus] = useState<Order['status']>(order.status);
-  const [pendingStatusChange, setPendingStatusChange] = useState<Order['status'] | null>(null); // Novo estado para o status pendente de confirmação
-  const [isConfirmDialogOpen, setIsConfirmDialogOpen] = useState(false); // Estado para controlar o AlertDialog
+  const [pendingStatusChange, setPendingStatusChange] = useState<Order['status'] | null>(null);
+  const [isConfirmDialogOpen, setIsConfirmDialogOpen] = useState(false);
   const [isUpdating, setIsUpdating] = useState(false);
   const [isSavingPdf, setIsSavingPdf] = useState(false);
   const cardRef = useRef<HTMLDivElement>(null);
 
   const handleStatusSelect = (newStatus: Order['status']) => {
     if (newStatus === currentStatus) {
-      return; // Não faz nada se o status for o mesmo
+      return;
     }
     setPendingStatusChange(newStatus);
     setIsConfirmDialogOpen(true);
@@ -86,7 +88,7 @@ const OrderDisplayCard = ({ order, onStatusChange }: OrderDisplayCardProps) => {
     } else {
       setCurrentStatus(pendingStatusChange);
       onStatusChange(order.id, pendingStatusChange);
-      toast.success(`Status do pedido ${order.id.substring(0, 8)}... atualizado para ${pendingStatusChange.toUpperCase().replace('_', ' ')}.`);
+      toast.success(`Status do pedido ${order.id.substring(0, 8)}... atualizado para ${getStatusTranslation(pendingStatusChange)}.`);
     }
     setIsUpdating(false);
     setPendingStatusChange(null);
@@ -116,6 +118,8 @@ const OrderDisplayCard = ({ order, onStatusChange }: OrderDisplayCardProps) => {
           <link rel="stylesheet" href="/src/globals.css">
           <style>
             body { margin: 20px; font-family: sans-serif; }
+            .print-header { text-align: center; margin-bottom: 20px; }
+            .print-header h1 { font-size: 1.5rem; font-weight: bold; margin-bottom: 5px; }
             .card { border: 1px solid #e2e8f0; border-radius: 0.5rem; padding: 1.5rem; box-shadow: none; }
             .card-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem; }
             .card-title { font-size: 1.25rem; font-weight: bold; }
@@ -132,6 +136,11 @@ const OrderDisplayCard = ({ order, onStatusChange }: OrderDisplayCardProps) => {
           </style>
         </head>
         <body>
+          <div class="print-header">
+            <h1>${companyName}</h1>
+            <p>Pedido #${order.id.substring(0, 8)}</p>
+            <p>${formattedDate}</p>
+          </div>
           <div class="card">
             ${printContent}
           </div>
@@ -163,6 +172,17 @@ const OrderDisplayCard = ({ order, onStatusChange }: OrderDisplayCardProps) => {
       const elementsToHide = cardRef.current.querySelectorAll('.print-hide');
       elementsToHide.forEach(el => (el as HTMLElement).style.display = 'none');
 
+      // Create a temporary div to add company name for PDF
+      const tempDiv = document.createElement('div');
+      tempDiv.innerHTML = `
+        <div style="text-align: center; margin-bottom: 20px;">
+          <h1 style="font-size: 1.5rem; font-weight: bold; margin-bottom: 5px;">${companyName}</h1>
+          <p>Pedido #${order.id.substring(0, 8)}</p>
+          <p>${formattedDate}</p>
+        </div>
+      `;
+      cardRef.current.prepend(tempDiv); // Add company info to the top of the card content
+
       const canvas = await html2canvas(cardRef.current, { scale: 2 });
       const imgData = canvas.toDataURL('image/png');
       const pdf = new jsPDF('p', 'mm', 'a4');
@@ -188,9 +208,12 @@ const OrderDisplayCard = ({ order, onStatusChange }: OrderDisplayCardProps) => {
       console.error("Erro ao gerar PDF:", error);
       toast.error("Falha ao gerar PDF do pedido.", { id: 'pdf-toast' });
     } finally {
-      // Restore hidden elements
+      // Restore hidden elements and remove temporary div
       const elementsToHide = cardRef.current.querySelectorAll('.print-hide');
       elementsToHide.forEach(el => (el as HTMLElement).style.display = '');
+      if (cardRef.current.firstChild && cardRef.current.firstChild.nodeName === 'DIV') {
+        cardRef.current.removeChild(cardRef.current.firstChild); // Remove the temporary company info div
+      }
       setIsSavingPdf(false);
     }
   };
@@ -266,6 +289,11 @@ const OrderDisplayCard = ({ order, onStatusChange }: OrderDisplayCardProps) => {
           <div className="col-span-2">
             <p className="font-medium">Pagamento:</p>
             <p>{formatPaymentMethod(order.payment_method)}</p>
+            {order.payment_method === 'cash' && order.change_needed_for !== null && order.change_needed_for !== undefined && (
+              <p className="text-xs text-muted-foreground italic">
+                (Troco para R$ {order.change_needed_for.toFixed(2)})
+              </p>
+            )}
           </div>
           {order.notes && (
             <div className="col-span-2">
