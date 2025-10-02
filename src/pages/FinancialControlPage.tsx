@@ -12,7 +12,7 @@ import { Input } from "@/components/ui/input";
 import { Skeleton } from "@/components/ui/skeleton";
 import { DatePicker } from '@/components/DatePicker';
 import { format, startOfDay, endOfDay } from 'date-fns';
-import PageBackground from '@/components/PageBackground'; // Importar o novo componente
+import PageBackground from '@/components/PageBackground';
 
 interface OrderItem {
   id: string;
@@ -40,10 +40,6 @@ interface Order {
   order_items: OrderItem[];
 }
 
-interface FinancialControlPageProps {
-  // Se houver props, adicione-as aqui
-}
-
 const FinancialControlPage = () => {
   const [orders, setOrders] = useState<Order[]>([]);
   const [isLoading, setIsLoading] = useState(true);
@@ -52,7 +48,7 @@ const FinancialControlPage = () => {
   const [endDate, setEndDate] = useState<Date | undefined>(undefined);
   const navigate = useNavigate();
 
-  const fetchOrders = async () => {
+  const fetchOrders = async (showToast = true) => {
     setIsLoading(true);
     let query = supabase
       .from('orders')
@@ -79,14 +75,66 @@ const FinancialControlPage = () => {
       setOrders([]);
     } else {
       setOrders(data as Order[]);
-      toast.success("Pedidos carregados com sucesso!");
+      if (showToast) {
+        toast.success("Pedidos carregados com sucesso!");
+      }
     }
     setIsLoading(false);
   };
 
   useEffect(() => {
-    fetchOrders();
+    fetchOrders(); // Initial fetch
   }, [startDate, endDate]);
+
+  // Realtime subscription for new orders
+  useEffect(() => {
+    const channel = supabase
+      .channel('orders_realtime')
+      .on(
+        'postgres_changes',
+        { event: 'INSERT', schema: 'public', table: 'orders' },
+        async (payload) => {
+          console.log('Novo pedido recebido em tempo real:', payload.new);
+          const newOrderId = (payload.new as Order).id;
+
+          // Fetch the complete new order with its items
+          const { data: newOrderData, error: newOrderError } = await supabase
+            .from('orders')
+            .select(`
+              *,
+              order_items (
+                id, item_id, name, selected_size, selected_border, selected_flavors, quantity, price, image, description
+              )
+            `)
+            .eq('id', newOrderId)
+            .single();
+
+          if (newOrderError) {
+            console.error("Erro ao buscar detalhes do novo pedido:", newOrderError);
+            toast.error("Falha ao carregar detalhes do novo pedido.");
+            return;
+          }
+
+          if (newOrderData) {
+            setOrders(prevOrders => {
+              // Add the new order to the beginning of the list and sort by created_at descending
+              // Ensure no duplicates if fetchOrders runs concurrently
+              if (!prevOrders.some(order => order.id === newOrderData.id)) {
+                const updatedOrders = [newOrderData as Order, ...prevOrders];
+                return updatedOrders.sort((a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime());
+              }
+              return prevOrders;
+            });
+            toast.info("Novo pedido recebido!");
+          }
+        }
+      )
+      .subscribe();
+
+    return () => {
+      supabase.removeChannel(channel);
+    };
+  }, []); // Empty dependency array means it runs once on mount
 
   const handleStatusChange = (orderId: string, newStatus: Order['status']) => {
     setOrders(prevOrders =>
@@ -114,14 +162,14 @@ const FinancialControlPage = () => {
   const totalCancelledRevenue = cancelledOrders.reduce((sum, order) => sum + order.total_price, 0);
 
   return (
-    <PageBackground> {/* Envolver o conteúdo com PageBackground */}
+    <PageBackground>
       <div className="container mx-auto p-4">
         <div className="flex items-center justify-between mb-6">
           <Button variant="ghost" onClick={() => navigate(-1)}>
             <ArrowLeft className="mr-2 h-4 w-4" /> Voltar
           </Button>
           <h1 className="text-3xl font-bold">Controle Financeiro de Pedidos</h1>
-          <Button variant="outline" onClick={fetchOrders} disabled={isLoading}>
+          <Button variant="outline" onClick={() => fetchOrders(true)} disabled={isLoading}>
             <RefreshCw className={`mr-2 h-4 w-4 ${isLoading ? 'animate-spin' : ''}`} />
             Atualizar
           </Button>
