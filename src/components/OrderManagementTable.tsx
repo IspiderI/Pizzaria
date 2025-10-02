@@ -14,7 +14,19 @@ import {
 import { Badge } from "@/components/ui/badge";
 import { format } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
-import { Loader2 } from 'lucide-react';
+import { Loader2, Trash2 } from 'lucide-react'; // Importar Trash2
+import { Button } from '@/components/ui/button'; // Importar Button
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogTrigger,
+} from "@/components/ui/alert-dialog"; // Importar AlertDialog components
 
 interface Order {
   id: string;
@@ -35,6 +47,8 @@ const OrderManagementTable = () => {
   const [orders, setOrders] = useState<Order[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [orderToDelete, setOrderToDelete] = useState<string | null>(null); // Estado para o ID do pedido a ser excluído
+  const [isDeleting, setIsDeleting] = useState(false); // Estado para controlar o carregamento da exclusão
 
   const fetchOrders = async () => {
     setIsLoading(true);
@@ -57,13 +71,18 @@ const OrderManagementTable = () => {
   useEffect(() => {
     fetchOrders();
 
-    // Configura o listener em tempo real para novos pedidos
+    // Configura o listener em tempo real para novos pedidos e exclusões
     const channel = supabase
       .channel('public:orders')
       .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'orders' }, (payload) => {
         console.log('Novo pedido recebido:', payload.new);
-        setOrders((prevOrders) => [payload.new as Order, ...prevOrders]);
+        setOrders((prevOrders) => [payload.new as Order, ...prevOrders].sort((a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime()));
         toast.success(`Novo pedido recebido de ${payload.new.customer_name}!`);
+      })
+      .on('postgres_changes', { event: 'DELETE', schema: 'public', table: 'orders' }, (payload) => {
+        console.log('Pedido excluído:', payload.old.id);
+        setOrders((prevOrders) => prevOrders.filter(order => order.id !== payload.old.id));
+        toast.info(`Pedido ${payload.old.id.substring(0, 8)}... foi excluído.`);
       })
       .subscribe();
 
@@ -73,18 +92,25 @@ const OrderManagementTable = () => {
     };
   }, []);
 
-  if (isLoading) {
-    return (
-      <div className="flex justify-center items-center h-64">
-        <Loader2 className="h-8 w-8 animate-spin text-primary" />
-        <p className="ml-2 text-muted-foreground">Carregando pedidos...</p>
-      </div>
-    );
-  }
+  const handleDeleteOrder = async () => {
+    if (!orderToDelete) return;
 
-  if (error) {
-    return <p className="text-center text-red-500">{error}</p>;
-  }
+    setIsDeleting(true);
+    const { error } = await supabase
+      .from('orders')
+      .delete()
+      .eq('id', orderToDelete);
+
+    if (error) {
+      console.error("Erro ao excluir pedido:", error);
+      toast.error("Falha ao excluir pedido.");
+    } else {
+      toast.success("Pedido excluído com sucesso!");
+      // A atualização da UI será feita pelo listener em tempo real
+    }
+    setIsDeleting(false);
+    setOrderToDelete(null); // Limpa o estado após a tentativa de exclusão
+  };
 
   return (
     <div className="overflow-x-auto">
@@ -101,12 +127,13 @@ const OrderManagementTable = () => {
             <TableHead>Método Pagamento</TableHead>
             <TableHead>Troco Para</TableHead>
             <TableHead>Data</TableHead>
+            <TableHead className="text-right">Ações</TableHead> {/* Nova coluna para ações */}
           </TableRow>
         </TableHeader>
         <TableBody>
           {orders.length === 0 ? (
             <TableRow>
-              <TableCell colSpan={10} className="text-center text-muted-foreground py-4">
+              <TableCell colSpan={11} className="text-center text-muted-foreground py-4">
                 Nenhum pedido encontrado.
               </TableCell>
             </TableRow>
@@ -127,6 +154,35 @@ const OrderManagementTable = () => {
                 <TableCell>{order.payment_method || 'N/A'}</TableCell>
                 <TableCell>{order.change_needed_for ? `R$ ${order.change_needed_for.toFixed(2)}` : 'N/A'}</TableCell>
                 <TableCell>{format(new Date(order.created_at), 'dd/MM/yyyy HH:mm', { locale: ptBR })}</TableCell>
+                <TableCell className="text-right">
+                  <AlertDialog>
+                    <AlertDialogTrigger asChild>
+                      <Button
+                        variant="destructive"
+                        size="icon"
+                        onClick={() => setOrderToDelete(order.id)} // Define o pedido a ser excluído
+                      >
+                        <Trash2 className="h-4 w-4" />
+                      </Button>
+                    </AlertDialogTrigger>
+                    <AlertDialogContent>
+                      <AlertDialogHeader>
+                        <AlertDialogTitle>Tem certeza absoluta?</AlertDialogTitle>
+                        <AlertDialogDescription>
+                          Esta ação não pode ser desfeita. Isso excluirá permanentemente o pedido
+                          <span className="font-bold"> {orderToDelete ? orderToDelete.substring(0, 8) + '...' : ''}</span> e removerá seus dados de nossos servidores.
+                        </AlertDialogDescription>
+                      </AlertDialogHeader>
+                      <AlertDialogFooter>
+                        <AlertDialogCancel onClick={() => setOrderToDelete(null)}>Cancelar</AlertDialogCancel>
+                        <AlertDialogAction onClick={handleDeleteOrder} disabled={isDeleting}>
+                          {isDeleting ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : null}
+                          Excluir
+                        </AlertDialogAction>
+                      </AlertDialogFooter>
+                    </AlertDialogContent>
+                  </AlertDialog>
+                </TableCell>
               </TableRow>
             ))
           )}
