@@ -49,15 +49,18 @@ const CheckoutPage = () => {
       setCustomerNeighborhood('');
       setCustomerCity('');
       setDeliveryFee(0);
+      console.log("CEP length not 8, clearing fields."); // Log para depuração
       return;
     }
 
     setCepError('');
     setIsCepLoading(true);
+    console.log("Fetching address for CEP:", cleanedCep); // Log para depuração
 
     try {
       const response = await fetch(`https://viacep.com.br/ws/${cleanedCep}/json/`);
       const data = await response.json();
+      console.log("ViaCEP response data:", data); // Log para depuração
 
       if (data.erro) {
         setCepError('CEP não encontrado.');
@@ -67,6 +70,7 @@ const CheckoutPage = () => {
         setCustomerCity('');
         setDeliveryFee(0);
         toast.error("CEP não encontrado ou inválido.");
+        console.log("CEP error from ViaCEP."); // Log para depuração
       } else {
         if (data.localidade.toLowerCase() !== 'itajai') {
           setCepError('Aceitamos apenas CEPs de Itajaí.');
@@ -76,12 +80,18 @@ const CheckoutPage = () => {
           setCustomerCity('');
           setDeliveryFee(0);
           toast.error("Aceitamos apenas CEPs de Itajaí.");
+          console.log("Not Itajaí CEP."); // Log para depuração
         } else {
           setCustomerStreet(data.logradouro || '');
           setCustomerNeighborhood(data.bairro || '');
           setCustomerCity(data.localidade || '');
           setCepError('');
           toast.success("Endereço preenchido automaticamente!");
+          console.log("Address set:", { // Log para depuração
+            street: data.logradouro,
+            neighborhood: data.bairro,
+            city: data.localidade
+          });
 
           // Buscar taxa de entrega do Supabase
           const { data: neighborhoodData, error: neighborhoodError } = await supabase
@@ -98,9 +108,11 @@ const CheckoutPage = () => {
           } else if (neighborhoodData) {
             setDeliveryFee(neighborhoodData.delivery_fee);
             toast.info(`Taxa de entrega para ${data.bairro}: R$ ${neighborhoodData.delivery_fee.toFixed(2)}`);
+            console.log("Delivery fee set:", neighborhoodData.delivery_fee); // Log para depuração
           } else {
             setDeliveryFee(0);
             toast.info(`Nenhuma taxa de entrega definida para ${data.bairro}.`);
+            console.log("No delivery fee found."); // Log para depuração
           }
         }
       }
@@ -113,8 +125,10 @@ const CheckoutPage = () => {
       setCustomerCity('');
       setDeliveryFee(0);
       toast.error("Erro ao buscar CEP. Tente novamente.");
+      console.log("General fetch error."); // Log para depuração
     } finally {
       setIsCepLoading(false);
+      console.log("CEP lookup finished."); // Log para depuração
     }
   };
 
