@@ -164,6 +164,22 @@ const SimpleItemManager = () => {
     }
   };
 
+  const handleToggleVisibility = async (id: string, currentVisibility: boolean) => {
+    const newVisibility = !currentVisibility;
+    const { error } = await supabase
+      .from('simple_menu_items')
+      .update({ is_visible: newVisibility })
+      .eq('id', id);
+
+    if (error) {
+      console.error("Erro ao alternar visibilidade:", error);
+      toast.error("Falha ao alternar visibilidade do item.");
+    } else {
+      toast.success(`Visibilidade do item atualizada para ${newVisibility ? 'visível' : 'oculto'}.`);
+      fetchItems(); // Recarrega a lista para refletir a mudança
+    }
+  };
+
   return (
     <div className="space-y-6">
       <div className="flex justify-end">
@@ -199,7 +215,14 @@ const SimpleItemManager = () => {
                   <TableCell>{item.category}</TableCell>
                   <TableCell>R$ {item.price.toFixed(2)}</TableCell>
                   <TableCell className="text-center">
-                    {item.is_visible ? <Eye className="h-4 w-4 text-green-500 mx-auto" /> : <EyeOff className="h-4 w-4 text-red-500 mx-auto" />}
+                    <Button
+                      variant="ghost"
+                      size="icon"
+                      onClick={() => handleToggleVisibility(item.id, item.is_visible)}
+                      className="mx-auto"
+                    >
+                      {item.is_visible ? <Eye className="h-4 w-4 text-green-500" /> : <EyeOff className="h-4 w-4 text-red-500" />}
+                    </Button>
                   </TableCell>
                   <TableCell className="text-right">
                     <Button

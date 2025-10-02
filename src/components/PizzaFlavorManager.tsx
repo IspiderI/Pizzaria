@@ -156,6 +156,22 @@ const PizzaFlavorManager = () => {
     }
   };
 
+  const handleToggleVisibility = async (id: string, currentVisibility: boolean) => {
+    const newVisibility = !currentVisibility;
+    const { error } = await supabase
+      .from('pizza_flavors')
+      .update({ is_visible: newVisibility })
+      .eq('id', id);
+
+    if (error) {
+      console.error("Erro ao alternar visibilidade:", error);
+      toast.error("Falha ao alternar visibilidade do sabor.");
+    } else {
+      toast.success(`Visibilidade do sabor atualizada para ${newVisibility ? 'visível' : 'oculto'}.`);
+      fetchFlavors(); // Recarrega a lista para refletir a mudança
+    }
+  };
+
   return (
     <div className="space-y-6">
       <div className="flex justify-end">
@@ -189,7 +205,14 @@ const PizzaFlavorManager = () => {
                   <TableCell className="font-medium">{flavor.name}</TableCell>
                   <TableCell>{flavor.category}</TableCell>
                   <TableCell className="text-center">
-                    {flavor.is_visible ? <Eye className="h-4 w-4 text-green-500 mx-auto" /> : <EyeOff className="h-4 w-4 text-red-500 mx-auto" />}
+                    <Button
+                      variant="ghost"
+                      size="icon"
+                      onClick={() => handleToggleVisibility(flavor.id, flavor.is_visible)}
+                      className="mx-auto"
+                    >
+                      {flavor.is_visible ? <Eye className="h-4 w-4 text-green-500" /> : <EyeOff className="h-4 w-4 text-red-500" />}
+                    </Button>
                   </TableCell>
                   <TableCell className="text-right">
                     <Button
