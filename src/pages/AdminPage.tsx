@@ -7,7 +7,8 @@ import { ArrowLeft } from 'lucide-react';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import PizzaFlavorManager from '@/components/PizzaFlavorManager';
 import SimpleItemManager from '@/components/SimpleItemManager';
-import CompanyInfoManager from '@/components/CompanyInfoManager'; // Importar o novo componente
+import CompanyInfoManager from '@/components/CompanyInfoManager';
+import DeliveryNeighborhoodManager from '@/components/DeliveryNeighborhoodManager'; // Importar o novo componente
 import PageBackground from '@/components/PageBackground';
 
 const AdminPage = () => {
@@ -25,10 +26,11 @@ const AdminPage = () => {
         </div>
 
         <Tabs defaultValue="pizza-flavors" className="w-full">
-          <TabsList className="grid w-full grid-cols-3"> {/* Aumentar para 3 colunas */}
-            <TabsTrigger value="pizza-flavors">Gerenciar Sabores de Pizza</TabsTrigger>
-            <TabsTrigger value="other-items">Gerenciar Outros Itens</TabsTrigger>
-            <TabsTrigger value="company-info">Informações da Empresa</TabsTrigger> {/* Nova aba */}
+          <TabsList className="grid w-full grid-cols-4"> {/* Aumentar para 4 colunas */}
+            <TabsTrigger value="pizza-flavors">Sabores de Pizza</TabsTrigger>
+            <TabsTrigger value="other-items">Outros Itens</TabsTrigger>
+            <TabsTrigger value="company-info">Informações da Empresa</TabsTrigger>
+            <TabsTrigger value="delivery-neighborhoods">Bairros de Entrega</TabsTrigger> {/* Nova aba */}
           </TabsList>
 
           <TabsContent value="pizza-flavors" className="mt-6">
@@ -39,8 +41,12 @@ const AdminPage = () => {
             <SimpleItemManager />
           </TabsContent>
 
-          <TabsContent value="company-info" className="mt-6"> {/* Novo conteúdo da aba */}
+          <TabsContent value="company-info" className="mt-6">
             <CompanyInfoManager />
+          </TabsContent>
+
+          <TabsContent value="delivery-neighborhoods" className="mt-6"> {/* Novo conteúdo da aba */}
+            <DeliveryNeighborhoodManager />
           </TabsContent>
         </Tabs>
       </div>
