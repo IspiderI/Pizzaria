@@ -172,24 +172,18 @@ const Index = () => {
           .order('name', { ascending: true });
 
         if (simpleItemsError) throw simpleItemsError;
-        console.log("Fetched simpleItemsData (all visible simple items):", simpleItemsData); // NEW DEBUG LOG
 
         const drinks = simpleItemsData.filter(item => item.category === 'drink') as SimpleMenuItem[];
         const pastels = simpleItemsData.filter(item => item.category === 'pastel') as SimpleMenuItem[];
         const portions = simpleItemsData.filter(item => item.category === 'portion') as SimpleMenuItem[];
         const addOns = simpleItemsData.filter(item => item.category === 'add_on') as SimpleMenuItem[];
 
-        console.log("Filtered pastels (before finding customizable):", pastels); // NEW DEBUG LOG
-        console.log("Filtered portions (before finding customizable):", portions); // NEW DEBUG LOG
-
         // Separar o "Pastel Especial" e "Pastel Tradicional" dos outros pastéis
         const pastelEspecial = pastels.find(item => item.name === 'Pastel Especial');
         const pastelTradicional = pastels.find(item => item.name === 'Pastel Tradicional');
         const otherPastels = pastels.filter(item => item.name !== 'Pastel Especial' && item.name !== 'Pastel Tradicional');
 
-        console.log("Found pastelEspecial item:", pastelEspecial); // NEW DEBUG LOG
         if (pastelEspecial) {
-          console.log("Pastel Especial ID:", pastelEspecial.id); // LOG ID
           setPastelEspecialItem(pastelEspecial);
           // Fetch sizes for "Pastel Especial"
           const { data: sizesData, error: sizesError } = await supabase
@@ -204,14 +198,11 @@ const Index = () => {
             toast.error("Falha ao carregar tamanhos do Pastel Especial.");
           } else if (sizesData) {
             setPastelEspecialSizes(sizesData as CustomizableItemSize[]);
-            console.log("Tamanhos do Pastel Especial:", sizesData); // DEBUG
           }
         }
 
         // Lógica para Pastel Tradicional
-        console.log("Found pastelTradicional item:", pastelTradicional); // NEW DEBUG LOG
         if (pastelTradicional) {
-          console.log("Pastel Tradicional ID:", pastelTradicional.id); // LOG ID
           setPastelTradicionalItem(pastelTradicional);
           // Fetch sizes for "Pastel Tradicional"
           const { data: sizesData, error: sizesError } = await supabase
@@ -226,7 +217,6 @@ const Index = () => {
             toast.error("Falha ao carregar tamanhos do Pastel Tradicional.");
           } else if (sizesData) {
             setPastelTradicionalSizes(sizesData as CustomizableItemSize[]);
-            console.log("Tamanhos do Pastel Tradicional:", sizesData); // DEBUG
           }
         }
 
@@ -234,9 +224,7 @@ const Index = () => {
         const batataFrita = portions.find(item => item.name === 'Batata Frita');
         const otherPortions = portions.filter(item => item.name !== 'Batata Frita');
 
-        console.log("Found batataFrita item:", batataFrita); // NEW DEBUG LOG
         if (batataFrita) {
-          console.log("Batata Frita ID:", batataFrita.id); // LOG ID
           setBatataFritaItem(batataFrita);
           const { data: sizesData, error: sizesError } = await supabase
             .from('customizable_item_sizes')
@@ -250,7 +238,6 @@ const Index = () => {
             toast.error("Falha ao carregar tamanhos da Batata Frita.");
           } else if (sizesData) {
             setBatataFritaSizes(sizesData as CustomizableItemSize[]);
-            console.log("Tamanhos da Batata Frita:", sizesData); // DEBUG
           }
         }
 
