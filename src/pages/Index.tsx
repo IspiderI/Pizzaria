@@ -147,19 +147,31 @@ const Index = () => {
         setAllSpecialPizzaFlavors(specialFlavors);
         setAllDessertPizzaFlavors(dessertFlavors);
 
-        // Fetch Simple Menu Items
+        // Fetch Simple Menu Items - REMOVIDO O FILTRO is_visible para depuração
         const { data: simpleItemsData, error: simpleItemsError } = await supabase
           .from('simple_menu_items')
           .select('*')
-          .eq('is_visible', true)
+          // .eq('is_visible', true) // <--- FILTRO REMOVIDO TEMPORARIAMENTE
           .order('name', { ascending: true });
 
         if (simpleItemsError) throw simpleItemsError;
 
-        setAllDrinks(simpleItemsData.filter(item => item.category === 'drink') as SimpleMenuItem[]);
-        setAllPastels(simpleItemsData.filter(item => item.category === 'pastel') as SimpleMenuItem[]);
-        setAllPortions(simpleItemsData.filter(item => item.category === 'portion') as SimpleMenuItem[]);
-        setAllAddOns(simpleItemsData.filter(item => item.category === 'add_on') as SimpleMenuItem[]);
+        console.log("Dados brutos de itens simples do Supabase:", simpleItemsData);
+
+        const drinks = simpleItemsData.filter(item => item.category === 'drink') as SimpleMenuItem[];
+        const pastels = simpleItemsData.filter(item => item.category === 'pastel') as SimpleMenuItem[];
+        const portions = simpleItemsData.filter(item => item.category === 'portion') as SimpleMenuItem[];
+        const addOns = simpleItemsData.filter(item => item.category === 'add_on') as SimpleMenuItem[];
+
+        console.log("Bebidas filtradas (Index.tsx):", drinks);
+        console.log("Pastéis filtrados (Index.tsx):", pastels);
+        console.log("Porções filtradas (Index.tsx):", portions);
+        console.log("Adicionais filtrados (Index.tsx):", addOns);
+
+        setAllDrinks(drinks);
+        setAllPastels(pastels);
+        setAllPortions(portions);
+        setAllAddOns(addOns);
 
       } catch (error: any) {
         console.error("Erro ao carregar dados do cardápio:", error);
