@@ -188,9 +188,8 @@ const Index = () => {
         const otherPastels = pastels.filter(item => item.name !== 'Pastel Especial' && item.name !== 'Pastel Tradicional');
 
         console.log("Found pastelEspecial item:", pastelEspecial); // NEW DEBUG LOG
-        console.log("Found pastelTradicional item:", pastelTradicional); // NEW DEBUG LOG
-
         if (pastelEspecial) {
+          console.log("Pastel Especial ID:", pastelEspecial.id); // LOG ID
           setPastelEspecialItem(pastelEspecial);
           // Fetch sizes for "Pastel Especial"
           const { data: sizesData, error: sizesError } = await supabase
@@ -210,7 +209,9 @@ const Index = () => {
         }
 
         // Lógica para Pastel Tradicional
+        console.log("Found pastelTradicional item:", pastelTradicional); // NEW DEBUG LOG
         if (pastelTradicional) {
+          console.log("Pastel Tradicional ID:", pastelTradicional.id); // LOG ID
           setPastelTradicionalItem(pastelTradicional);
           // Fetch sizes for "Pastel Tradicional"
           const { data: sizesData, error: sizesError } = await supabase
@@ -234,8 +235,8 @@ const Index = () => {
         const otherPortions = portions.filter(item => item.name !== 'Batata Frita');
 
         console.log("Found batataFrita item:", batataFrita); // NEW DEBUG LOG
-
         if (batataFrita) {
+          console.log("Batata Frita ID:", batataFrita.id); // LOG ID
           setBatataFritaItem(batataFrita);
           const { data: sizesData, error: sizesError } = await supabase
             .from('customizable_item_sizes')
