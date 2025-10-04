@@ -118,10 +118,15 @@ const Index = () => {
   const [pastelEspecialSizes, setPastelEspecialSizes] = useState<CustomizableItemSize[]>([]);
   const [isPastelEspecialModalOpen, setIsPastelEspecialModalOpen] = useState(false);
 
-  // Estados para o Pastel Tradicional personalizável (NOVO)
+  // Estados para o Pastel Tradicional personalizável
   const [pastelTradicionalItem, setPastelTradicionalItem] = useState<SimpleMenuItem | null>(null);
   const [pastelTradicionalSizes, setPastelTradicionalSizes] = useState<CustomizableItemSize[]>([]);
   const [isPastelTradicionalModalOpen, setIsPastelTradicionalModalOpen] = useState(false);
+
+  // NOVOS Estados para a Batata Frita personalizável
+  const [batataFritaItem, setBatataFritaItem] = useState<SimpleMenuItem | null>(null);
+  const [batataFritaSizes, setBatataFritaSizes] = useState<CustomizableItemSize[]>([]);
+  const [isBatataFritaModalOpen, setIsBatataFritaModalOpen] = useState(false);
 
 
   useEffect(() => {
@@ -176,7 +181,6 @@ const Index = () => {
         // Separar o "Pastel Especial" e "Pastel Tradicional" dos outros pastéis
         const pastelEspecial = pastels.find(item => item.name === 'Pastel Especial');
         const pastelTradicional = pastels.find(item => item.name === 'Pastel Tradicional');
-        // Filtra os pastéis que não são nem "Pastel Especial" nem "Pastel Tradicional"
         const otherPastels = pastels.filter(item => item.name !== 'Pastel Especial' && item.name !== 'Pastel Tradicional');
 
         if (pastelEspecial) {
@@ -197,7 +201,7 @@ const Index = () => {
           }
         }
 
-        // NOVO: Lógica para Pastel Tradicional
+        // Lógica para Pastel Tradicional
         if (pastelTradicional) {
           setPastelTradicionalItem(pastelTradicional);
           // Fetch sizes for "Pastel Tradicional"
@@ -216,9 +220,30 @@ const Index = () => {
           }
         }
 
+        // NOVA Lógica para Batata Frita
+        const batataFrita = portions.find(item => item.name === 'Batata Frita');
+        const otherPortions = portions.filter(item => item.name !== 'Batata Frita');
+
+        if (batataFrita) {
+          setBatataFritaItem(batataFrita);
+          const { data: sizesData, error: sizesError } = await supabase
+            .from('customizable_item_sizes')
+            .select('*')
+            .eq('item_id', batataFrita.id)
+            .eq('is_visible', true)
+            .order('price', { ascending: true });
+
+          if (sizesError) {
+            console.error("Erro ao carregar tamanhos da Batata Frita:", sizesError);
+            toast.error("Falha ao carregar tamanhos da Batata Frita.");
+          } else if (sizesData) {
+            setBatataFritaSizes(sizesData as CustomizableItemSize[]);
+          }
+        }
+
         setAllPastels(otherPastels); // Apenas outros pastéis
         setAllDrinks(drinks);
-        setAllPortions(portions);
+        setAllPortions(otherPortions); // Apenas outras porções
         setAllAddOns(addOns);
 
       } catch (error: any) {
@@ -263,8 +288,9 @@ const Index = () => {
   
   const isPastelEspecialFiltered = pastelEspecialItem && pastelEspecialSizes.length > 0 && (searchTerm === '' || pastelEspecialItem.name.toLowerCase().includes(searchTerm.toLowerCase()));
   const isPastelTradicionalFiltered = pastelTradicionalItem && pastelTradicionalSizes.length > 0 && (searchTerm === '' || pastelTradicionalItem.name.toLowerCase().includes(searchTerm.toLowerCase()));
+  const isBatataFritaFiltered = batataFritaItem && batataFritaSizes.length > 0 && (searchTerm === '' || batataFritaItem.name.toLowerCase().includes(searchTerm.toLowerCase()));
 
-  const allItemsFiltered = anyPizzaFlavorFiltered || anyOtherItemFiltered || isPastelEspecialFiltered || isPastelTradicionalFiltered;
+  const allItemsFiltered = anyPizzaFlavorFiltered || anyOtherItemFiltered || isPastelEspecialFiltered || isPastelTradicionalFiltered || isBatataFritaFiltered;
 
   return (
     <div className="min-h-screen relative">
@@ -387,7 +413,7 @@ const Index = () => {
               <section id="pastels-section" className="mb-12">
                 <h3 className="text-3xl font-bold text-center mb-8 text-foreground">Pastéis</h3>
                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
-                  {/* Card para o Pastel Tradicional que abre o modal (NOVO) */}
+                  {/* Card para o Pastel Tradicional que abre o modal */}
                   {pastelTradicionalItem && pastelTradicionalSizes.length > 0 && (searchTerm === '' || pastelTradicionalItem.name.toLowerCase().includes(searchTerm.toLowerCase())) && (
                     <Card className="relative overflow-hidden group cursor-pointer hover:shadow-lg transition-shadow duration-300" onClick={() => setIsPastelTradicionalModalOpen(true)}>
                       <CardHeader className="p-0">
@@ -432,10 +458,26 @@ const Index = () => {
               </section>
             )}
 
-            {filteredPortionsForDisplay.length > 0 && (
+            {(searchTerm === '' || isBatataFritaFiltered || filteredPortionsForDisplay.length > 0) && (
               <section id="portions-section" className="mb-12">
                 <h3 className="text-3xl font-bold text-center mb-8 text-foreground">Porções</h3>
                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+                  {/* Card para a Batata Frita que abre o modal */}
+                  {batataFritaItem && batataFritaSizes.length > 0 && (searchTerm === '' || batataFritaItem.name.toLowerCase().includes(searchTerm.toLowerCase())) && (
+                    <Card className="relative overflow-hidden group cursor-pointer hover:shadow-lg transition-shadow duration-300" onClick={() => setIsBatataFritaModalOpen(true)}>
+                      <CardHeader className="p-0">
+                        <img src={batataFritaItem.image} alt={batataFritaItem.name} className="w-full h-48 object-cover" />
+                      </CardHeader>
+                      <CardContent className="p-4">
+                        <CardTitle className="text-xl font-semibold mb-2">{batataFritaItem.name}</CardTitle>
+                        <p className="text-muted-foreground text-sm">
+                          {batataFritaItem.description}
+                        </p>
+                      </CardContent>
+                    </Card>
+                  )}
+
+                  {/* Outras porções */}
                   {filteredPortionsForDisplay.map((portion) => (
                     <PortionItem
                       key={portion.id}
@@ -501,13 +543,21 @@ const Index = () => {
         />
       )}
 
-      {/* NOVO: Modal para Pastel Tradicional */}
       {pastelTradicionalItem && (
         <CustomizableSimpleItemModal
           isOpen={isPastelTradicionalModalOpen}
           onClose={() => setIsPastelTradicionalModalOpen(false)}
           item={pastelTradicionalItem}
           sizes={pastelTradicionalSizes}
+        />
+      )}
+
+      {batataFritaItem && (
+        <CustomizableSimpleItemModal
+          isOpen={isBatataFritaModalOpen}
+          onClose={() => setIsBatataFritaModalOpen(false)}
+          item={batataFritaItem}
+          sizes={batataFritaSizes}
         />
       )}
     </div>
