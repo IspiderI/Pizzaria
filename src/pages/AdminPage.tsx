@@ -33,12 +33,13 @@ const AdminPage = () => {
   const [isLoadingFlavors, setIsLoadingFlavors] = useState(true);
   const [searchTermFlavors, setSearchTermFlavors] = useState(''); // Novo estado para busca de sabores
   const [selectedCategoryFlavors, setSelectedCategoryFlavors] = useState('all'); // Novo estado para filtro de categoria de sabores
+  const [pizzaFlavorCount, setPizzaFlavorCount] = useState(0); // Novo estado para a contagem de sabores
 
   const fetchPizzaFlavors = async () => {
     setIsLoadingFlavors(true);
     let query = supabase
       .from('pizza_flavors')
-      .select('*')
+      .select('*', { count: 'exact' }) // Adicionar count: 'exact'
       .order('name', { ascending: true });
 
     if (selectedCategoryFlavors !== 'all') {
@@ -49,13 +50,16 @@ const AdminPage = () => {
       query = query.or(`name.ilike.%${searchTermFlavors}%,description.ilike.%${searchTermFlavors}%`);
     }
 
-    const { data, error } = await query;
+    const { data, count, error } = await query; // Obter count do retorno
 
     if (error) {
       console.error("Erro ao carregar sabores de pizza:", error);
       toast.error("Falha ao carregar sabores de pizza.");
+      setPizzaFlavors([]);
+      setPizzaFlavorCount(0); // Resetar contagem em caso de erro
     } else {
       setPizzaFlavors(data as PizzaFlavor[]);
+      setPizzaFlavorCount(count || 0); // Atualizar a contagem
     }
     setIsLoadingFlavors(false);
   };
@@ -128,6 +132,7 @@ const AdminPage = () => {
                   <SelectItem value="dessert">Doce</SelectItem>
                 </SelectContent>
               </Select>
+              <span className="text-muted-foreground text-sm flex items-center">({pizzaFlavorCount} sabores)</span> {/* Exibir a contagem aqui */}
             </div>
             <PizzaFlavorTable
               flavors={pizzaFlavors} // pizzaFlavors já estará filtrado pela função fetchPizzaFlavors
