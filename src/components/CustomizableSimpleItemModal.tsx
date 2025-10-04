@@ -13,9 +13,7 @@ import { Label } from "@/components/ui/label";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { useCart } from '@/context/CartContext';
 import { toast } from 'sonner';
-import { Plus, Minus, Loader2 } from 'lucide-react';
-import { Switch } from '@/components/ui/switch';
-import { supabase } from '@/integrations/supabase/client';
+import { Plus, Minus } from 'lucide-react'; // Remover Loader2
 
 interface SimpleMenuItem {
   id: string;
@@ -47,45 +45,20 @@ const CustomizableSimpleItemModal = ({ isOpen, onClose, item, sizes }: Customiza
   const { addToCart } = useCart();
   const [selectedSize, setSelectedSize] = useState<CustomizableItemSize | null>(null);
   const [quantity, setQuantity] = useState(1);
-  const [hasBacon, setHasBacon] = useState(false);
-  const [baconPrice, setBaconPrice] = useState<number | null>(null);
-  const [isLoadingBaconPrice, setIsLoadingBaconPrice] = useState(true);
+  // Removido: hasBacon, baconPrice, isLoadingBaconPrice
 
   useEffect(() => {
-    const fetchBaconPrice = async () => {
-      setIsLoadingBaconPrice(true);
-      console.log("CustomizableSimpleItemModal: Buscando preço do bacon...");
-      const { data, error } = await supabase
-        .from('bacon_price_setting')
-        .select('price')
-        .single();
-
-      if (error) {
-        console.error("CustomizableSimpleItemModal: Erro ao carregar preço do bacon no modal:", error);
-        toast.error("Falha ao carregar preço do bacon.");
-        setBaconPrice(2.00); // Fallback para valor padrão
-      } else {
-        setBaconPrice(data.price);
-        console.log("CustomizableSimpleItemModal: Preço do bacon carregado no modal:", data.price); // Log para depuração
-      }
-      setIsLoadingBaconPrice(false);
-    };
-
+    // Removido: fetchBaconPrice e sua chamada
     if (isOpen) {
-      fetchBaconPrice();
       setSelectedSize(sizes[0] || null);
       setQuantity(1);
-      setHasBacon(false);
+      // Removido: setHasBacon(false);
     }
   }, [isOpen, sizes]);
 
   const handleAddToCart = () => {
     if (!selectedSize) {
       toast.error("Por favor, selecione um tamanho.");
-      return;
-    }
-    if (baconPrice === null) {
-      toast.error("Aguarde, o preço do bacon está sendo carregado.");
       return;
     }
 
@@ -95,9 +68,9 @@ const CustomizableSimpleItemModal = ({ isOpen, onClose, item, sizes }: Customiza
       image: item.image,
       selected_size: selectedSize.size_name,
       quantity: quantity,
-      price: selectedSize.price + (hasBacon ? baconPrice : 0),
+      price: selectedSize.price, // Removido: lógica do bacon
       description: item.description,
-      hasBacon: hasBacon,
+      // Removido: hasBacon
     };
 
     addToCart(itemToAdd);
@@ -106,7 +79,7 @@ const CustomizableSimpleItemModal = ({ isOpen, onClose, item, sizes }: Customiza
   };
 
   const currentPrice = selectedSize ? selectedSize.price : 0;
-  const totalPrice = (currentPrice + (hasBacon && baconPrice !== null ? baconPrice : 0)) * quantity;
+  const totalPrice = currentPrice * quantity; // Removido: lógica do bacon
 
   return (
     <Dialog open={isOpen} onOpenChange={onClose}>
@@ -141,23 +114,7 @@ const CustomizableSimpleItemModal = ({ isOpen, onClose, item, sizes }: Customiza
             </div>
           )}
 
-          <div className="flex items-center justify-between space-x-2 p-2 border rounded-md">
-            <Label htmlFor="has-bacon" className="flex-1 cursor-pointer text-base font-medium">
-              c/ bacon {isLoadingBaconPrice ? (
-                <Loader2 className="inline-block h-4 w-4 animate-spin ml-2" />
-              ) : baconPrice !== null ? (
-                <span className="text-muted-foreground ml-2">(+ R$ {baconPrice.toFixed(2)})</span>
-              ) : (
-                <span className="text-muted-foreground ml-2">(Preço não disponível)</span>
-              )}
-            </Label>
-            <Switch
-              id="has-bacon"
-              checked={hasBacon}
-              onCheckedChange={setHasBacon}
-              disabled={isLoadingBaconPrice || baconPrice === null}
-            />
-          </div>
+          {/* Removido: Nova opção "c/ bacon" */}
 
           <div className="flex items-center justify-between mt-4">
             <Label className="text-base font-semibold">Quantidade:</Label>
@@ -185,7 +142,7 @@ const CustomizableSimpleItemModal = ({ isOpen, onClose, item, sizes }: Customiza
             <span className="text-lg font-semibold">Total:</span>
             <span className="text-xl font-bold text-primary">R$ {totalPrice.toFixed(2)}</span>
           </div>
-          <Button onClick={handleAddToCart} disabled={!selectedSize || isLoadingBaconPrice || baconPrice === null}>
+          <Button onClick={handleAddToCart} disabled={!selectedSize}> {/* Removido: disabled relacionado ao bacon */}
             Adicionar ao Carrinho
           </Button>
         </DialogFooter>
