@@ -12,6 +12,7 @@ import PizzaFlavorTable from '@/components/PizzaFlavorTable';
 import CompanyInfoManager from '@/components/CompanyInfoManager';
 import DeliveryNeighborhoodManager from '@/components/DeliveryNeighborhoodManager';
 import SimpleItemManager from '@/components/SimpleItemManager';
+import BaconPriceManager from '@/components/BaconPriceManager'; // Importar o novo componente
 import PageBackground from '@/components/PageBackground';
 import { Input } from '@/components/ui/input'; // Importar Input
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'; // Importar Select
@@ -90,12 +91,13 @@ const AdminPage = () => {
         <h1 className="text-3xl font-bold mb-6">Painel de Administração</h1>
 
         <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
-          <TabsList className="grid w-full grid-cols-2 md:grid-cols-3 lg:grid-cols-5">
+          <TabsList className="grid w-full grid-cols-2 md:grid-cols-3 lg:grid-cols-6"> {/* Ajustado grid-cols */}
             <TabsTrigger value="orders">Controle de Pedidos</TabsTrigger>
             <TabsTrigger value="pizza-flavors">Sabores de Pizza</TabsTrigger>
             <TabsTrigger value="other-items">Outros Itens do Cardápio</TabsTrigger>
             <TabsTrigger value="company-info">Informações da Empresa</TabsTrigger>
             <TabsTrigger value="delivery-neighborhoods">Bairros de Entrega</TabsTrigger>
+            <TabsTrigger value="price-settings">Configurações de Preço</TabsTrigger> {/* Nova aba */}
           </TabsList>
 
           <TabsContent value="orders" className="mt-6">
@@ -155,6 +157,11 @@ const AdminPage = () => {
           <TabsContent value="delivery-neighborhoods" className="mt-6">
             <h2 className="text-2xl font-semibold mb-4">Gerenciar Bairros de Entrega</h2>
             <DeliveryNeighborhoodManager />
+          </TabsContent>
+
+          <TabsContent value="price-settings" className="mt-6"> {/* Nova aba para configurações de preço */}
+            <h2 className="text-2xl font-semibold mb-4">Configurações de Preço</h2>
+            <BaconPriceManager /> {/* Renderiza o novo componente aqui */}
           </TabsContent>
         </Tabs>
 
