@@ -304,7 +304,7 @@ const CheckoutPage = () => {
       }
       orderDetails += `\n_Este pedido foi gerado pelo sistema de cardápio online._`;
 
-      const pizzeriaWhatsappNumber = "5511999999999"; // Altere para o número de WhatsApp da pizzaria
+      const pizzeriaWhatsappNumber = "5547988967108"; // Altere para o número de WhatsApp da pizzaria
       const whatsappUrl = `https://wa.me/${pizzeriaWhatsappNumber}?text=${encodeURIComponent(orderDetails)}`;
 
       window.open(whatsappUrl, '_blank');
