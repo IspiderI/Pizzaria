@@ -295,7 +295,7 @@ const Index = () => {
   const filteredAddOnsForDisplay = filterSimpleItemsForSectionDisplay(allAddOns);
 
   // Definições para resolver os erros de compilação
-  const anyPizzaFlavorFiltered = filteredTraditionalPizzaFlavorsForDisplay.length > 0 || filteredSpecialPizzaFlavorsForSectionDisplay.length > 0 || filteredDessertPizzaFlavorsForSectionDisplay.length > 0;
+  const anyPizzaFlavorFiltered = filteredTraditionalPizzaFlavorsForDisplay.length > 0 || filteredSpecialPizzaFlavorsForDisplay.length > 0 || filteredDessertPizzaFlavorsForDisplay.length > 0;
   const anyOtherItemFiltered = filteredDrinksForDisplay.length > 0 || filteredPastelsForDisplay.length > 0 || filteredPortionsForDisplay.length > 0 || filteredAddOnsForDisplay.length > 0;
   
   const isPastelEspecialFiltered = pastelEspecialItem && pastelEspecialSizes.length > 0 && (searchTerm === '' || pastelEspecialItem.name.toLowerCase().includes(searchTerm.toLowerCase()));
