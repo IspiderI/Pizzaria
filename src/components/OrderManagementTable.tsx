@@ -94,14 +94,14 @@ const OrderManagementTable = () => {
     const channel = supabase
       .channel('public:orders')
       .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'orders' }, (payload) => {
-        console.log('Novo pedido recebido:', payload.new);
+        console.log('Novo pedido recebido em tempo real:', payload.new);
         setOrders((prevOrders) => [payload.new as Order, ...prevOrders].sort((a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime()));
         toast.success(`Novo pedido recebido de ${payload.new.customer_name}!`);
       })
       .on('postgres_changes', { event: 'DELETE', schema: 'public', table: 'orders' }, (payload) => {
-        console.log('Pedido excluído:', payload.old.id);
+        console.log('Real-time DELETE event received for order:', payload.old.id); // Log mais específico
         setOrders((prevOrders) => prevOrders.filter(order => order.id !== payload.old.id));
-        toast.info(`Pedido ${payload.old.id.substring(0, 8)}... foi excluído.`);
+        toast.success(`Pedido ${payload.old.id.substring(0, 8)}... excluído automaticamente.`); // Toast mais explícito
       })
       .subscribe();
 
@@ -124,8 +124,8 @@ const OrderManagementTable = () => {
       console.error("Erro ao excluir pedido:", error);
       toast.error("Falha ao excluir pedido.");
     } else {
-      toast.success("Pedido excluído com sucesso!");
-      // A atualização da UI será feita pelo listener em tempo real
+      // Removido o toast.success aqui. A atualização da UI e o toast de sucesso
+      // serão feitos pelo listener em tempo real.
     }
     setIsDeleting(false);
     setOrderToDelete(null);
