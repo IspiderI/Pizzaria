@@ -120,11 +120,11 @@ const Index = () => {
           setCompanyInfo(companyData as CompanyInfo);
         }
 
-        // Fetch Pizza Flavors - REMOVIDO O FILTRO is_visible para depuração
+        // Fetch Pizza Flavors - FILTRO is_visible REATIVADO
         const { data: pizzaFlavorsData, error: pizzaFlavorsError } = await supabase
           .from('pizza_flavors')
           .select('*')
-          // .eq('is_visible', true) // <--- FILTRO REMOVIDO TEMPORARIAMENTE
+          .eq('is_visible', true) // <--- FILTRO REATIVADO
           .order('name', { ascending: true });
 
         if (pizzaFlavorsError) throw pizzaFlavorsError;
@@ -147,11 +147,11 @@ const Index = () => {
         setAllSpecialPizzaFlavors(specialFlavors);
         setAllDessertPizzaFlavors(dessertFlavors);
 
-        // Fetch Simple Menu Items - REMOVIDO O FILTRO is_visible para depuração
+        // Fetch Simple Menu Items - FILTRO is_visible REATIVADO
         const { data: simpleItemsData, error: simpleItemsError } = await supabase
           .from('simple_menu_items')
           .select('*')
-          // .eq('is_visible', true) // <--- FILTRO REMOVIDO TEMPORARIAMENTE
+          .eq('is_visible', true) // <--- FILTRO REATIVADO
           .order('name', { ascending: true });
 
         if (simpleItemsError) throw simpleItemsError;
