@@ -60,7 +60,7 @@ const MenuItem = ({ pizzaCategoryName, availableFlavors, sizes, borderOptions, i
         availableFlavors={availableFlavors}
         sizes={sizes}
         borderOptions={borderOptions}
-        image={image} {/* Corrigido: baseImage -> image */}
+        image={image}
       />
     </>
   );
