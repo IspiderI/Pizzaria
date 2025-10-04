@@ -118,6 +118,12 @@ const Index = () => {
   const [pastelEspecialSizes, setPastelEspecialSizes] = useState<CustomizableItemSize[]>([]);
   const [isPastelEspecialModalOpen, setIsPastelEspecialModalOpen] = useState(false);
 
+  // Estados para o Pastel Tradicional personalizável (NOVO)
+  const [pastelTradicionalItem, setPastelTradicionalItem] = useState<SimpleMenuItem | null>(null);
+  const [pastelTradicionalSizes, setPastelTradicionalSizes] = useState<CustomizableItemSize[]>([]);
+  const [isPastelTradicionalModalOpen, setIsPastelTradicionalModalOpen] = useState(false);
+
+
   useEffect(() => {
     const fetchMenuAndCompanyData = async () => {
       setIsLoading(true);
@@ -167,9 +173,10 @@ const Index = () => {
         const portions = simpleItemsData.filter(item => item.category === 'portion') as SimpleMenuItem[];
         const addOns = simpleItemsData.filter(item => item.category === 'add_on') as SimpleMenuItem[];
 
-        // Separar o "Pastel Especial" dos outros pastéis
+        // Separar o "Pastel Especial" e "Pastel Tradicional" dos outros pastéis
         const pastelEspecial = pastels.find(item => item.name === 'Pastel Especial');
-        const otherPastels = pastels.filter(item => item.name !== 'Pastel Especial');
+        const pastelTradicional = pastels.find(item => item.name === 'Pastel Tradicional');
+        const otherPastels = pastels.filter(item => item.name !== 'Pastel Especial' && item.name !== 'Pastel Tradicional');
 
         if (pastelEspecial) {
           setPastelEspecialItem(pastelEspecial);
@@ -188,6 +195,26 @@ const Index = () => {
             setPastelEspecialSizes(sizesData as CustomizableItemSize[]);
           }
         }
+
+        // NOVO: Lógica para Pastel Tradicional
+        if (pastelTradicional) {
+          setPastelTradicionalItem(pastelTradicional);
+          // Fetch sizes for "Pastel Tradicional"
+          const { data: sizesData, error: sizesError } = await supabase
+            .from('customizable_item_sizes')
+            .select('*')
+            .eq('item_id', pastelTradicional.id)
+            .eq('is_visible', true)
+            .order('price', { ascending: true });
+
+          if (sizesError) {
+            console.error("Erro ao carregar tamanhos do Pastel Tradicional:", sizesError);
+            toast.error("Falha ao carregar tamanhos do Pastel Tradicional.");
+          } else if (sizesData) {
+            setPastelTradicionalSizes(sizesData as CustomizableItemSize[]);
+          }
+        }
+
         setAllPastels(otherPastels); // Apenas outros pastéis
         setAllDrinks(drinks);
         setAllPortions(portions);
@@ -229,9 +256,14 @@ const Index = () => {
   const filteredPortionsForDisplay = filterSimpleItemsForSectionDisplay(allPortions);
   const filteredAddOnsForDisplay = filterSimpleItemsForSectionDisplay(allAddOns);
 
+  // Definições para resolver os erros de compilação
   const anyPizzaFlavorFiltered = filteredTraditionalPizzaFlavorsForDisplay.length > 0 || filteredSpecialPizzaFlavorsForDisplay.length > 0 || filteredDessertPizzaFlavorsForDisplay.length > 0;
   const anyOtherItemFiltered = filteredDrinksForDisplay.length > 0 || filteredPastelsForDisplay.length > 0 || filteredPortionsForDisplay.length > 0 || filteredAddOnsForDisplay.length > 0;
-  const allItemsFiltered = anyPizzaFlavorFiltered || anyOtherItemFiltered || (pastelEspecialItem && pastelEspecialSizes.length > 0 && (searchTerm === '' || pastelEspecialItem.name.toLowerCase().includes(searchTerm.toLowerCase())));
+  
+  const isPastelEspecialFiltered = pastelEspecialItem && pastelEspecialSizes.length > 0 && (searchTerm === '' || pastelEspecialItem.name.toLowerCase().includes(searchTerm.toLowerCase()));
+  const isPastelTradicionalFiltered = pastelTradicionalItem && pastelTradicionalSizes.length > 0 && (searchTerm === '' || pastelTradicionalItem.name.toLowerCase().includes(searchTerm.toLowerCase()));
+
+  const allItemsFiltered = anyPizzaFlavorFiltered || anyOtherItemFiltered || isPastelEspecialFiltered || isPastelTradicionalFiltered;
 
   return (
     <div className="min-h-screen relative">
@@ -350,22 +382,39 @@ const Index = () => {
               </section>
             )}
 
-            {(searchTerm === '' || (pastelEspecialItem && pastelEspecialItem.name.toLowerCase().includes(searchTerm.toLowerCase()))) && pastelEspecialItem && pastelEspecialSizes.length > 0 && (
+            {(searchTerm === '' || isPastelEspecialFiltered || isPastelTradicionalFiltered || filteredPastelsForDisplay.length > 0) && (
               <section id="pastels-section" className="mb-12">
                 <h3 className="text-3xl font-bold text-center mb-8 text-foreground">Pastéis</h3>
                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+                  {/* Card para o Pastel Tradicional que abre o modal (NOVO) */}
+                  {pastelTradicionalItem && pastelTradicionalSizes.length > 0 && (searchTerm === '' || pastelTradicionalItem.name.toLowerCase().includes(searchTerm.toLowerCase())) && (
+                    <Card className="relative overflow-hidden group cursor-pointer hover:shadow-lg transition-shadow duration-300" onClick={() => setIsPastelTradicionalModalOpen(true)}>
+                      <CardHeader className="p-0">
+                        <img src={pastelTradicionalItem.image} alt={pastelTradicionalItem.name} className="w-full h-48 object-cover" />
+                      </CardHeader>
+                      <CardContent className="p-4">
+                        <CardTitle className="text-xl font-semibold mb-2">{pastelTradicionalItem.name}</CardTitle>
+                        <p className="text-muted-foreground text-sm">
+                          {pastelTradicionalItem.description}
+                        </p>
+                      </CardContent>
+                    </Card>
+                  )}
+
                   {/* Card para o Pastel Especial que abre o modal */}
-                  <Card className="relative overflow-hidden group cursor-pointer hover:shadow-lg transition-shadow duration-300" onClick={() => setIsPastelEspecialModalOpen(true)}>
-                    <CardHeader className="p-0">
-                      <img src={pastelEspecialItem.image} alt={pastelEspecialItem.name} className="w-full h-48 object-cover" />
-                    </CardHeader>
-                    <CardContent className="p-4">
-                      <CardTitle className="text-xl font-semibold mb-2">{pastelEspecialItem.name}</CardTitle>
-                      <p className="text-muted-foreground text-sm">
-                        {pastelEspecialItem.description}
-                      </p>
-                    </CardContent>
-                  </Card>
+                  {pastelEspecialItem && pastelEspecialSizes.length > 0 && (searchTerm === '' || pastelEspecialItem.name.toLowerCase().includes(searchTerm.toLowerCase())) && (
+                    <Card className="relative overflow-hidden group cursor-pointer hover:shadow-lg transition-shadow duration-300" onClick={() => setIsPastelEspecialModalOpen(true)}>
+                      <CardHeader className="p-0">
+                        <img src={pastelEspecialItem.image} alt={pastelEspecialItem.name} className="w-full h-48 object-cover" />
+                      </CardHeader>
+                      <CardContent className="p-4">
+                        <CardTitle className="text-xl font-semibold mb-2">{pastelEspecialItem.name}</CardTitle>
+                        <p className="text-muted-foreground text-sm">
+                          {pastelEspecialItem.description}
+                        </p>
+                      </CardContent>
+                    </Card>
+                  )}
 
                   {/* Outros pastéis */}
                   {filteredPastelsForDisplay.map((pastel) => (
@@ -448,6 +497,16 @@ const Index = () => {
           onClose={() => setIsPastelEspecialModalOpen(false)}
           item={pastelEspecialItem}
           sizes={pastelEspecialSizes}
+        />
+      )}
+
+      {/* NOVO: Modal para Pastel Tradicional */}
+      {pastelTradicionalItem && (
+        <CustomizableSimpleItemModal
+          isOpen={isPastelTradicionalModalOpen}
+          onClose={() => setIsPastelTradicionalModalOpen(false)}
+          item={pastelTradicionalItem}
+          sizes={pastelTradicionalSizes}
         />
       )}
     </div>
