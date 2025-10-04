@@ -172,20 +172,26 @@ const Index = () => {
           .order('name', { ascending: true });
 
         if (simpleItemsError) throw simpleItemsError;
+        console.log("Fetched simpleItemsData (all visible simple items):", simpleItemsData); // NEW DEBUG LOG
 
         const drinks = simpleItemsData.filter(item => item.category === 'drink') as SimpleMenuItem[];
         const pastels = simpleItemsData.filter(item => item.category === 'pastel') as SimpleMenuItem[];
         const portions = simpleItemsData.filter(item => item.category === 'portion') as SimpleMenuItem[];
         const addOns = simpleItemsData.filter(item => item.category === 'add_on') as SimpleMenuItem[];
 
+        console.log("Filtered pastels (before finding customizable):", pastels); // NEW DEBUG LOG
+        console.log("Filtered portions (before finding customizable):", portions); // NEW DEBUG LOG
+
         // Separar o "Pastel Especial" e "Pastel Tradicional" dos outros pastéis
         const pastelEspecial = pastels.find(item => item.name === 'Pastel Especial');
         const pastelTradicional = pastels.find(item => item.name === 'Pastel Tradicional');
         const otherPastels = pastels.filter(item => item.name !== 'Pastel Especial' && item.name !== 'Pastel Tradicional');
 
+        console.log("Found pastelEspecial item:", pastelEspecial); // NEW DEBUG LOG
+        console.log("Found pastelTradicional item:", pastelTradicional); // NEW DEBUG LOG
+
         if (pastelEspecial) {
           setPastelEspecialItem(pastelEspecial);
-          console.log("Pastel Especial encontrado:", pastelEspecial); // DEBUG
           // Fetch sizes for "Pastel Especial"
           const { data: sizesData, error: sizesError } = await supabase
             .from('customizable_item_sizes')
@@ -206,7 +212,6 @@ const Index = () => {
         // Lógica para Pastel Tradicional
         if (pastelTradicional) {
           setPastelTradicionalItem(pastelTradicional);
-          console.log("Pastel Tradicional encontrado:", pastelTradicional); // DEBUG
           // Fetch sizes for "Pastel Tradicional"
           const { data: sizesData, error: sizesError } = await supabase
             .from('customizable_item_sizes')
@@ -228,9 +233,10 @@ const Index = () => {
         const batataFrita = portions.find(item => item.name === 'Batata Frita');
         const otherPortions = portions.filter(item => item.name !== 'Batata Frita');
 
+        console.log("Found batataFrita item:", batataFrita); // NEW DEBUG LOG
+
         if (batataFrita) {
           setBatataFritaItem(batataFrita);
-          console.log("Batata Frita encontrada:", batataFrita); // DEBUG
           const { data: sizesData, error: sizesError } = await supabase
             .from('customizable_item_sizes')
             .select('*')
@@ -289,7 +295,7 @@ const Index = () => {
   const filteredAddOnsForDisplay = filterSimpleItemsForSectionDisplay(allAddOns);
 
   // Definições para resolver os erros de compilação
-  const anyPizzaFlavorFiltered = filteredTraditionalPizzaFlavorsForDisplay.length > 0 || filteredSpecialPizzaFlavorsForDisplay.length > 0 || filteredDessertPizzaFlavorsForDisplay.length > 0;
+  const anyPizzaFlavorFiltered = filteredTraditionalPizzaFlavorsForDisplay.length > 0 || filteredSpecialPizzaFlavorsForSectionDisplay.length > 0 || filteredDessertPizzaFlavorsForSectionDisplay.length > 0;
   const anyOtherItemFiltered = filteredDrinksForDisplay.length > 0 || filteredPastelsForDisplay.length > 0 || filteredPortionsForDisplay.length > 0 || filteredAddOnsForDisplay.length > 0;
   
   const isPastelEspecialFiltered = pastelEspecialItem && pastelEspecialSizes.length > 0 && (searchTerm === '' || pastelEspecialItem.name.toLowerCase().includes(searchTerm.toLowerCase()));
