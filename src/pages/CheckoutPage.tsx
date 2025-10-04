@@ -14,7 +14,7 @@ import { toast } from 'sonner';
 import { supabase } from '@/integrations/supabase/client';
 import PageBackground from '@/components/PageBackground';
 import { Separator } from "@/components/ui/separator";
-import axios from 'axios'; // Importar axios
+import axios from 'axios';
 
 interface DeliveryNeighborhood {
   id: string;
@@ -30,10 +30,10 @@ const CheckoutPage = () => {
   const [customerName, setCustomerName] = useState('');
   const [customerPhone, setCustomerPhone] = useState('');
   const [deliveryOption, setDeliveryOption] = useState('delivery'); // 'delivery' ou 'pickup'
-  const [cep, setCep] = useState(''); // Novo estado para o CEP
-  const [streetAddress, setStreetAddress] = useState(''); // Parte da rua do endereço
-  const [addressNumber, setAddressNumber] = useState(''); // Número do endereço
-  const [addressComplement, setAddressComplement] = useState(''); // Complemento do endereço
+  const [cep, setCep] = useState('');
+  const [streetAddress, setStreetAddress] = useState('');
+  const [addressNumber, setAddressNumber] = useState('');
+  const [addressComplement, setAddressComplement] = useState('');
   const [selectedNeighborhood, setSelectedNeighborhood] = useState<DeliveryNeighborhood | null>(null);
   const [notes, setNotes] = useState('');
   const [paymentMethod, setPaymentMethod] = useState('cash'); // 'cash' ou 'card'
@@ -41,8 +41,8 @@ const CheckoutPage = () => {
   const [deliveryFee, setDeliveryFee] = useState(0);
   const [availableNeighborhoods, setAvailableNeighborhoods] = useState<DeliveryNeighborhood[]>([]);
   const [isLoading, setIsLoading] = useState(false);
-  const [isSearchingCep, setIsSearchingCep] = useState(false); // Estado para busca de CEP
-  const [cepError, setCepError] = useState<string | null>(null); // Estado para erro do CEP
+  const [isSearchingCep, setIsSearchingCep] = useState(false);
+  const [cepError, setCepError] = useState<string | null>(null);
 
   useEffect(() => {
     if (cart.length === 0) {
@@ -78,7 +78,7 @@ const CheckoutPage = () => {
   }, [deliveryOption, selectedNeighborhood]);
 
   const handleCepChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const rawCep = e.target.value.replace(/\D/g, ''); // Remove tudo que não é dígito
+    const rawCep = e.target.value.replace(/\D/g, '');
     setCep(rawCep);
     if (rawCep.length === 8) {
       fetchAddressByCep(rawCep);
@@ -113,7 +113,7 @@ const CheckoutPage = () => {
         } else {
           setSelectedNeighborhood(null);
           setDeliveryFee(0);
-          toast.warn(`Bairro "${data.bairro}" não encontrado ou não disponível para entrega. Por favor, selecione um bairro.`);
+          toast.info(`Bairro "${data.bairro}" não encontrado ou não disponível para entrega. Por favor, verifique o CEP ou entre em contato.`);
         }
       }
     } catch (error) {
@@ -139,7 +139,7 @@ const CheckoutPage = () => {
     let fullDeliveryAddress = '';
     if (deliveryOption === 'delivery') {
       if (!streetAddress || !addressNumber || !selectedNeighborhood) {
-        toast.error("Por favor, preencha o endereço completo (rua, número) e selecione um bairro.");
+        toast.error("Por favor, preencha o endereço completo (rua, número) e certifique-se de que um bairro foi selecionado automaticamente pelo CEP.");
         setIsLoading(false);
         return;
       }
@@ -280,8 +280,8 @@ const CheckoutPage = () => {
                       value={streetAddress}
                       onChange={(e) => setStreetAddress(e.target.value)}
                       placeholder="Rua, Cidade - UF"
-                      readOnly={isSearchingCep || streetAddress !== ''} // Torna readOnly se buscando ou já preenchido
-                      className={isSearchingCep || streetAddress !== '' ? "bg-gray-100 dark:bg-gray-800" : ""}
+                      readOnly={true}
+                      className="bg-gray-100 dark:bg-gray-800"
                     />
                   </div>
                   <div className="grid grid-cols-2 gap-4">
@@ -304,24 +304,17 @@ const CheckoutPage = () => {
                       />
                     </div>
                   </div>
-                  <div>
-                    <Label htmlFor="neighborhood">Bairro</Label>
-                    <RadioGroup
-                      value={selectedNeighborhood?.id}
-                      onValueChange={(value) => setSelectedNeighborhood(availableNeighborhoods.find(n => n.id === value) || null)}
-                      className="grid grid-cols-1 sm:grid-cols-2 gap-2"
-                    >
-                      {availableNeighborhoods.map(neighborhood => (
-                        <div key={neighborhood.id} className="flex items-center space-x-2 p-2 border rounded-md">
-                          <RadioGroupItem value={neighborhood.id} id={`neighborhood-${neighborhood.id}`} />
-                          <Label htmlFor={`neighborhood-${neighborhood.id}`} className="flex-1 cursor-pointer">
-                            <span className="font-medium">{neighborhood.name}</span>
-                            <span className="text-muted-foreground ml-2">(R$ {neighborhood.delivery_fee.toFixed(2)})</span>
-                          </Label>
-                        </div>
-                      ))}
-                    </RadioGroup>
-                  </div>
+                  {selectedNeighborhood && (
+                    <div>
+                      <Label htmlFor="selectedNeighborhoodDisplay">Bairro Selecionado</Label>
+                      <Input
+                        id="selectedNeighborhoodDisplay"
+                        value={`${selectedNeighborhood.name} (Taxa: R$ ${selectedNeighborhood.delivery_fee.toFixed(2)})`}
+                        readOnly
+                        className="bg-gray-100 dark:bg-gray-800"
+                      />
+                    </div>
+                  )}
                 </div>
               )}
 
