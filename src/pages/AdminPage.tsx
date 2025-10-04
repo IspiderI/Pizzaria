@@ -133,7 +133,7 @@ const AdminPage = () => {
               flavors={pizzaFlavors} // pizzaFlavors já estará filtrado pela função fetchPizzaFlavors
               isLoading={isLoadingFlavors}
               onEditFlavor={handleOpenPizzaFlavorModal}
-              onDeleteFlavor={handlePizzaFlavorSaved}
+              onRefreshFlavors={handlePizzaFlavorSaved} // Usando a função genérica de refresh
             />
           </TabsContent>
 

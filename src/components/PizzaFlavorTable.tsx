@@ -13,7 +13,7 @@ import {
 } from "@/components/ui/table";
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
-import { Edit, Trash2, Loader2 } from 'lucide-react';
+import { Edit, Trash2, Loader2, Eye, EyeOff } from 'lucide-react'; // Importar Eye e EyeOff
 import {
   AlertDialog,
   AlertDialogAction,
@@ -39,12 +39,13 @@ interface PizzaFlavorTableProps {
   flavors: PizzaFlavor[];
   isLoading: boolean;
   onEditFlavor: (flavor: PizzaFlavor) => void;
-  onDeleteFlavor: () => void; // Chamado após a exclusão para recarregar a lista
+  onRefreshFlavors: () => void; // Renomeado para ser mais genérico
 }
 
-const PizzaFlavorTable = ({ flavors, isLoading, onEditFlavor, onDeleteFlavor }: PizzaFlavorTableProps) => {
+const PizzaFlavorTable = ({ flavors, isLoading, onEditFlavor, onRefreshFlavors }: PizzaFlavorTableProps) => {
   const [flavorToDelete, setFlavorToDelete] = useState<string | null>(null);
   const [isDeleting, setIsDeleting] = useState(false);
+  const [isTogglingVisibility, setIsTogglingVisibility] = useState(false); // Novo estado para o toggle
 
   const handleDelete = async () => {
     if (!flavorToDelete) return;
@@ -60,10 +61,28 @@ const PizzaFlavorTable = ({ flavors, isLoading, onEditFlavor, onDeleteFlavor }: 
       toast.error(`Falha ao excluir sabor: ${error.message}`);
     } else {
       toast.success("Sabor excluído com sucesso!");
-      onDeleteFlavor(); // Recarrega a lista de sabores
+      onRefreshFlavors(); // Recarrega a lista de sabores
     }
     setIsDeleting(false);
     setFlavorToDelete(null);
+  };
+
+  const handleToggleVisibility = async (id: string, currentVisibility: boolean) => {
+    setIsTogglingVisibility(true);
+    const newVisibility = !currentVisibility;
+    const { error } = await supabase
+      .from('pizza_flavors')
+      .update({ is_visible: newVisibility })
+      .eq('id', id);
+
+    if (error) {
+      console.error("Erro ao alternar visibilidade:", error);
+      toast.error("Falha ao alternar visibilidade do sabor.");
+    } else {
+      toast.success(`Visibilidade do sabor atualizada para ${newVisibility ? 'visível' : 'oculto'}.`);
+      onRefreshFlavors(); // Recarrega a lista para refletir a mudança
+    }
+    setIsTogglingVisibility(false);
   };
 
   if (isLoading) {
@@ -89,7 +108,7 @@ const PizzaFlavorTable = ({ flavors, isLoading, onEditFlavor, onDeleteFlavor }: 
             <TableHead>Nome</TableHead>
             <TableHead>Descrição</TableHead>
             <TableHead>Categoria</TableHead>
-            <TableHead>Visível</TableHead>
+            <TableHead className="text-center">Visível</TableHead> {/* Coluna de visibilidade */}
             <TableHead className="text-right">Ações</TableHead>
           </TableRow>
         </TableHeader>
@@ -99,10 +118,16 @@ const PizzaFlavorTable = ({ flavors, isLoading, onEditFlavor, onDeleteFlavor }: 
               <TableCell className="font-medium">{flavor.name}</TableCell>
               <TableCell>{flavor.description || 'N/A'}</TableCell>
               <TableCell>{flavor.category}</TableCell>
-              <TableCell>
-                <Badge variant={flavor.is_visible ? 'default' : 'secondary'}>
-                  {flavor.is_visible ? 'Sim' : 'Não'}
-                </Badge>
+              <TableCell className="text-center">
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  onClick={() => handleToggleVisibility(flavor.id, flavor.is_visible)}
+                  disabled={isTogglingVisibility}
+                  className="mx-auto"
+                >
+                  {flavor.is_visible ? <Eye className="h-4 w-4 text-green-500" /> : <EyeOff className="h-4 w-4 text-red-500" />}
+                </Button>
               </TableCell>
               <TableCell className="text-right space-x-2">
                 <Button variant="outline" size="icon" onClick={() => onEditFlavor(flavor)}>
