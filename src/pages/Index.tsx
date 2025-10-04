@@ -13,7 +13,7 @@ import AddOnItem from "@/components/AddOnItem";
 import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
 import { Skeleton } from '@/components/ui/skeleton';
-import { Pizza, MapPin, Phone, Info } from 'lucide-react'; // Importar ícones adicionais
+import { Pizza, MapPin, Phone, Info } from 'lucide-react';
 
 // Interfaces para os dados do Supabase
 interface PizzaFlavor {
@@ -50,7 +50,7 @@ interface CompanyInfo {
   id: string;
   logo_url?: string;
   company_name: string;
-  slogan_text?: string; // Novo campo
+  slogan_text?: string;
   company_address?: string;
   company_phone?: string;
   obs_text?: string;
@@ -99,7 +99,7 @@ const Index = () => {
   const [allPastels, setAllPastels] = useState<SimpleMenuItem[]>([]);
   const [allPortions, setAllPortions] = useState<SimpleMenuItem[]>([]);
   const [allAddOns, setAllAddOns] = useState<SimpleMenuItem[]>([]);
-  const [companyInfo, setCompanyInfo] = useState<CompanyInfo | null>(null); // Estado para informações da empresa
+  const [companyInfo, setCompanyInfo] = useState<CompanyInfo | null>(null);
   const [isLoading, setIsLoading] = useState(true);
 
   useEffect(() => {
@@ -120,24 +120,28 @@ const Index = () => {
           setCompanyInfo(companyData as CompanyInfo);
         }
 
-        // Fetch Pizza Flavors
+        // Fetch Pizza Flavors - REMOVIDO O FILTRO is_visible para depuração
         const { data: pizzaFlavorsData, error: pizzaFlavorsError } = await supabase
           .from('pizza_flavors')
           .select('*')
-          .eq('is_visible', true) // Filtrar apenas visíveis
+          // .eq('is_visible', true) // <--- FILTRO REMOVIDO TEMPORARIAMENTE
           .order('name', { ascending: true });
 
         if (pizzaFlavorsError) throw pizzaFlavorsError;
 
         console.log("Dados brutos de sabores de pizza do Supabase:", pizzaFlavorsData);
 
+        if (pizzaFlavorsData.length === 0) {
+          toast.info("Nenhum sabor de pizza encontrado. Verifique o painel de administração para adicionar sabores.");
+        }
+
         const traditionalFlavors = pizzaFlavorsData.filter(f => f.category === 'traditional') as PizzaFlavor[];
         const specialFlavors = pizzaFlavorsData.filter(f => f.category === 'special') as PizzaFlavor[];
         const dessertFlavors = pizzaFlavorsData.filter(f => f.category === 'dessert') as PizzaFlavor[];
 
-        console.log("Sabores Tradicionais filtrados:", traditionalFlavors);
-        console.log("Sabores Especiais filtrados:", specialFlavors);
-        console.log("Sabores Doces filtrados:", dessertFlavors);
+        console.log("Sabores Tradicionais filtrados (Index.tsx):", traditionalFlavors);
+        console.log("Sabores Especiais filtrados (Index.tsx):", specialFlavors);
+        console.log("Sabores Doces filtrados (Index.tsx):", dessertFlavors);
 
         setAllTraditionalPizzaFlavors(traditionalFlavors);
         setAllSpecialPizzaFlavors(specialFlavors);
@@ -147,7 +151,7 @@ const Index = () => {
         const { data: simpleItemsData, error: simpleItemsError } = await supabase
           .from('simple_menu_items')
           .select('*')
-          .eq('is_visible', true) // Filtrar apenas visíveis
+          .eq('is_visible', true)
           .order('name', { ascending: true });
 
         if (simpleItemsError) throw simpleItemsError;
@@ -172,7 +176,6 @@ const Index = () => {
     document.getElementById(sectionId)?.scrollIntoView({ behavior: 'smooth' });
   };
 
-  // Filtra os sabores de pizza para exibição das SEÇÕES (não para o modal)
   const filterFlavorsForSectionDisplay = (flavors: PizzaFlavor[]) =>
     flavors.filter(flavor =>
       flavor.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
@@ -183,7 +186,6 @@ const Index = () => {
   const filteredSpecialPizzaFlavorsForDisplay = filterFlavorsForSectionDisplay(allSpecialPizzaFlavors);
   const filteredDessertPizzaFlavorsForDisplay = filterFlavorsForSectionDisplay(allDessertPizzaFlavors);
 
-  // Filtra outros itens do menu para exibição das SEÇÕES (não para o modal)
   const filterSimpleItemsForSectionDisplay = (items: SimpleMenuItem[]) =>
     items.filter(item =>
       item.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
@@ -195,14 +197,12 @@ const Index = () => {
   const filteredPortionsForDisplay = filterSimpleItemsForSectionDisplay(allPortions);
   const filteredAddOnsForDisplay = filterSimpleItemsForSectionDisplay(allAddOns);
 
-  // Verifica se há algum item filtrado para exibir a mensagem "Nenhum item encontrado"
   const anyPizzaFlavorFiltered = filteredTraditionalPizzaFlavorsForDisplay.length > 0 || filteredSpecialPizzaFlavorsForDisplay.length > 0 || filteredDessertPizzaFlavorsForDisplay.length > 0;
   const anyOtherItemFiltered = filteredDrinksForDisplay.length > 0 || filteredPastelsForDisplay.length > 0 || filteredPortionsForDisplay.length > 0 || filteredAddOnsForDisplay.length > 0;
   const allItemsFiltered = anyPizzaFlavorFiltered || anyOtherItemFiltered;
 
   return (
     <div className="min-h-screen relative">
-      {/* Plano de Fundo com Imagem e Desfoque */}
       <div
         className="fixed inset-0 z-0 bg-cover bg-center filter blur-md opacity-50"
         style={{ backgroundImage: `url('https://picsum.photos/seed/pizza-background/1920/1080')` }}
@@ -219,9 +219,6 @@ const Index = () => {
             )}
             <div className="flex flex-col items-start">
               <h1 className="text-2xl font-bold text-primary">{companyInfo?.company_name || 'Pizzaria Vô Maria'}</h1>
-              {/* Removido: {companyInfo?.slogan_text && (
-                <p className="text-sm text-muted-foreground italic">{companyInfo.slogan_text}</p>
-              )} */}
             </div>
           </div>
           <div className="flex items-center gap-4">
@@ -240,7 +237,6 @@ const Index = () => {
       <main className="container mx-auto p-4 py-8 relative z-10">
         {companyInfo && (
           <div className="bg-card p-6 rounded-lg shadow-md mb-10 text-center">
-            {/* Removido: <h2 className="text-3xl font-extrabold text-foreground mb-4">{companyInfo.company_name}</h2> */}
             {companyInfo.slogan_text && (
               <p className="text-xl text-primary mb-4 italic">{companyInfo.slogan_text}</p>
             )}
@@ -277,7 +273,6 @@ const Index = () => {
           </div>
         ) : (
           <>
-            {/* Seção de Pizzas Tradicionais */}
             {(searchTerm === '' || filteredTraditionalPizzaFlavorsForDisplay.length > 0) && (
               <section id="traditional-pizzas-section" className="mb-12">
                 <h3 className="text-3xl font-bold text-center mb-8 text-foreground">Pizzas Tradicionais</h3>
@@ -293,7 +288,6 @@ const Index = () => {
               </section>
             )}
 
-            {/* Seção de Pizzas Especiais */}
             {(searchTerm === '' || filteredSpecialPizzaFlavorsForDisplay.length > 0) && (
               <section id="special-pizzas-section" className="mb-12">
                 <h3 className="text-3xl font-bold text-center mb-8 text-foreground">Pizzas Especiais</h3>
@@ -309,7 +303,6 @@ const Index = () => {
               </section>
             )}
 
-            {/* Seção de Pizzas Doces */}
             {(searchTerm === '' || filteredDessertPizzaFlavorsForDisplay.length > 0) && (
               <section id="dessert-pizzas-section" className="mb-12">
                 <h3 className="text-3xl font-bold text-center mb-8 text-foreground">Pizzas Doces</h3>
@@ -325,7 +318,6 @@ const Index = () => {
               </section>
             )}
 
-            {/* Outros itens do menu (Pastéis, Porções, Adicionais, Bebidas) */}
             {filteredPastelsForDisplay.length > 0 && (
               <section id="pastels-section" className="mb-12">
                 <h3 className="text-3xl font-bold text-center mb-8 text-foreground">Pastéis</h3>
