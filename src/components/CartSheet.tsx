@@ -1,12 +1,13 @@
 "use client";
 
-import React from 'react';
+import React, { useState } from 'react';
 import {
   Sheet,
   SheetContent,
   SheetHeader,
   SheetTitle,
   SheetFooter,
+  SheetTrigger, // Importar SheetTrigger
 } from "@/components/ui/sheet";
 import { Button } from "@/components/ui/button";
 import { ScrollArea } from "@/components/ui/scroll-area";
@@ -16,23 +17,27 @@ import { Separator } from "@/components/ui/separator";
 import { useNavigate } from 'react-router-dom';
 
 const CartSheet = () => {
-  const { cart, updateQuantity, removeFromCart, cartItemCount, cartTotal } = useCart(); // Corrigido: cartItems -> cart, getTotalItems -> cartItemCount, getTotalPrice -> cartTotal
+  const { cart, updateQuantity, removeFromCart, cartItemCount, cartTotal } = useCart();
   const navigate = useNavigate();
+  const [isOpen, setIsOpen] = useState(false); // Estado para controlar a abertura do Sheet
 
   const handleCheckout = () => {
+    setIsOpen(false); // Fecha o Sheet antes de navegar
     navigate('/checkout');
   };
 
   return (
-    <Sheet>
-      <Button variant="outline" className="relative">
-        Carrinho ({cartItemCount}) {/* Corrigido: getTotalItems() -> cartItemCount */}
-        {cartItemCount > 0 && (
-          <span className="absolute -top-2 -right-2 bg-primary text-primary-foreground rounded-full h-5 w-5 flex items-center justify-center text-xs font-bold">
-            {cartItemCount}
-          </span>
-        )}
-      </Button>
+    <Sheet open={isOpen} onOpenChange={setIsOpen}> {/* Controlar o estado do Sheet */}
+      <SheetTrigger asChild> {/* Envolver o botão com SheetTrigger */}
+        <Button variant="outline" className="relative">
+          Carrinho ({cartItemCount})
+          {cartItemCount > 0 && (
+            <span className="absolute -top-2 -right-2 bg-primary text-primary-foreground rounded-full h-5 w-5 flex items-center justify-center text-xs font-bold">
+              {cartItemCount}
+            </span>
+          )}
+        </Button>
+      </SheetTrigger>
       <SheetContent className="flex flex-col">
         <SheetHeader>
           <SheetTitle>Seu Carrinho</SheetTitle>
@@ -93,7 +98,7 @@ const CartSheet = () => {
         <SheetFooter className="mt-auto p-4 border-t">
           <div className="flex justify-between items-center w-full mb-4">
             <span className="text-lg font-semibold">Total:</span>
-            <span className="text-xl font-bold text-primary">R$ {cartTotal.toFixed(2)}</span> {/* Corrigido: getTotalPrice() -> cartTotal */}
+            <span className="text-xl font-bold text-primary">R$ {cartTotal.toFixed(2)}</span>
           </div>
           <Button className="w-full" onClick={handleCheckout} disabled={cart.length === 0}>
             Finalizar Pedido
