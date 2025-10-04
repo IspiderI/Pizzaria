@@ -123,10 +123,15 @@ const Index = () => {
   const [pastelTradicionalSizes, setPastelTradicionalSizes] = useState<CustomizableItemSize[]>([]);
   const [isPastelTradicionalModalOpen, setIsPastelTradicionalModalOpen] = useState(false);
 
-  // NOVOS Estados para a Batata Frita personalizável
+  // Estados para a Batata Frita personalizável
   const [batataFritaItem, setBatataFritaItem] = useState<SimpleMenuItem | null>(null);
   const [batataFritaSizes, setBatataFritaSizes] = useState<CustomizableItemSize[]>([]);
   const [isBatataFritaModalOpen, setIsBatataFritaModalOpen] = useState(false);
+
+  // NOVOS Estados para a Água personalizável
+  const [aguaItem, setAguaItem] = useState<SimpleMenuItem | null>(null);
+  const [aguaSizes, setAguaSizes] = useState<CustomizableItemSize[]>([]);
+  const [isAguaModalOpen, setIsAguaModalOpen] = useState(false);
 
 
   useEffect(() => {
@@ -220,7 +225,7 @@ const Index = () => {
           }
         }
 
-        // NOVA Lógica para Batata Frita
+        // Lógica para Batata Frita
         const batataFrita = portions.find(item => item.name === 'Batata Frita');
         const otherPortions = portions.filter(item => item.name !== 'Batata Frita');
 
@@ -241,8 +246,29 @@ const Index = () => {
           }
         }
 
+        // NOVA Lógica para Água
+        const aguaBaseItem = drinks.find(item => item.name === 'Água');
+        const otherDrinks = drinks.filter(item => item.name !== 'Água' && item.name !== 'Água com Gás' && item.name !== 'Água sem Gás'); // Filtrar também as águas antigas
+
+        if (aguaBaseItem) {
+          setAguaItem(aguaBaseItem);
+          const { data: sizesData, error: sizesError } = await supabase
+            .from('customizable_item_sizes')
+            .select('*')
+            .eq('item_id', aguaBaseItem.id)
+            .eq('is_visible', true)
+            .order('price', { ascending: true });
+
+          if (sizesError) {
+            console.error("Erro ao carregar tamanhos da Água:", sizesError);
+            toast.error("Falha ao carregar tamanhos da Água.");
+          } else if (sizesData) {
+            setAguaSizes(sizesData as CustomizableItemSize[]);
+          }
+        }
+
         setAllPastels(otherPastels); // Apenas outros pastéis
-        setAllDrinks(drinks);
+        setAllDrinks(otherDrinks); // Apenas outras bebidas (sem as águas)
         setAllPortions(otherPortions); // Apenas outras porções
         setAllAddOns(addOns);
 
@@ -289,8 +315,9 @@ const Index = () => {
   const isPastelEspecialFiltered = pastelEspecialItem && pastelEspecialSizes.length > 0 && (searchTerm === '' || pastelEspecialItem.name.toLowerCase().includes(searchTerm.toLowerCase()));
   const isPastelTradicionalFiltered = pastelTradicionalItem && pastelTradicionalSizes.length > 0 && (searchTerm === '' || pastelTradicionalItem.name.toLowerCase().includes(searchTerm.toLowerCase()));
   const isBatataFritaFiltered = batataFritaItem && batataFritaSizes.length > 0 && (searchTerm === '' || batataFritaItem.name.toLowerCase().includes(searchTerm.toLowerCase()));
+  const isAguaFiltered = aguaItem && aguaSizes.length > 0 && (searchTerm === '' || aguaItem.name.toLowerCase().includes(searchTerm.toLowerCase())); // Novo filtro para Água
 
-  const allItemsFiltered = anyPizzaFlavorFiltered || anyOtherItemFiltered || isPastelEspecialFiltered || isPastelTradicionalFiltered || isBatataFritaFiltered;
+  const allItemsFiltered = anyPizzaFlavorFiltered || anyOtherItemFiltered || isPastelEspecialFiltered || isPastelTradicionalFiltered || isBatataFritaFiltered || isAguaFiltered; // Atualizado
 
   return (
     <div className="min-h-screen relative">
@@ -509,10 +536,26 @@ const Index = () => {
               </section>
             )}
 
-            {filteredDrinksForDisplay.length > 0 && (
+            {(searchTerm === '' || isAguaFiltered || filteredDrinksForDisplay.length > 0) && ( // Atualizado para incluir Água
               <section id="drinks-section">
                 <h3 className="text-3xl font-bold text-center mb-8 text-foreground">Bebidas</h3>
                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+                  {/* Card para a Água que abre o modal */}
+                  {aguaItem && aguaSizes.length > 0 && (searchTerm === '' || aguaItem.name.toLowerCase().includes(searchTerm.toLowerCase())) && (
+                    <Card className="relative overflow-hidden group cursor-pointer hover:shadow-lg transition-shadow duration-300" onClick={() => setIsAguaModalOpen(true)}>
+                      <CardHeader className="p-0">
+                        <img src={aguaItem.image} alt={aguaItem.name} className="w-full h-48 object-cover" />
+                      </CardHeader>
+                      <CardContent className="p-4">
+                        <CardTitle className="text-xl font-semibold mb-2">{aguaItem.name}</CardTitle>
+                        <p className="text-muted-foreground text-sm">
+                          {aguaItem.description}
+                        </p>
+                      </CardContent>
+                    </Card>
+                  )}
+
+                  {/* Outras bebidas */}
                   {filteredDrinksForDisplay.map((drink) => (
                     <DrinkItem
                       key={drink.id}
@@ -558,6 +601,15 @@ const Index = () => {
           onClose={() => setIsBatataFritaModalOpen(false)}
           item={batataFritaItem}
           sizes={batataFritaSizes}
+        />
+      )}
+
+      {aguaItem && (
+        <CustomizableSimpleItemModal
+          isOpen={isAguaModalOpen}
+          onClose={() => setIsAguaModalOpen(false)}
+          item={aguaItem}
+          sizes={aguaSizes}
         />
       )}
     </div>
