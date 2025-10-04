@@ -51,28 +51,28 @@ const PizzaCustomizationModal = ({
   const { addToCart } = useCart();
 
   const [selectedSize, setSelectedSize] = useState<PizzaSizeOption | undefined>(sizes[0]);
-  const [selectedFlavors, setSelectedFlavors] = useState<PizzaFlavor[]>([]);
+  const [selectedFlavors, setSelectedFlavations] = useState<PizzaFlavor[]>([]);
   const [selectedBorder, setSelectedBorder] = useState<PizzaBorderOption | undefined>(borderOptions[0]);
 
   // Resetar o estado quando o modal abre/fecha
   useEffect(() => {
     if (isOpen) {
       setSelectedSize(sizes[0]);
-      setSelectedFlavors([]);
+      setSelectedFlavations([]);
       setSelectedBorder(borderOptions[0]);
-      // O console.log aqui já foi verificado pelo usuário e está correto.
+      console.log(`Modal para ${pizzaCategoryName} aberto. Sabores disponíveis:`, availableFlavors); // Log adicionado aqui
     }
   }, [isOpen, sizes, borderOptions, pizzaCategoryName, availableFlavors]);
 
   const handleFlavorToggle = (flavor: PizzaFlavor, isChecked: boolean) => {
     if (isChecked) {
       if (selectedFlavors.length < (selectedSize?.maxFlavors || 1)) {
-        setSelectedFlavors((prev) => [...prev, flavor]);
+        setSelectedFlavations((prev) => [...prev, flavor]);
       } else {
         toast.error(`Você pode selecionar no máximo ${selectedSize?.maxFlavors || 1} sabor(es) para o tamanho ${selectedSize?.size || 'selecionado'}.`);
       }
     } else {
-      setSelectedFlavors((prev) => prev.filter((f) => f.id !== flavor.id));
+      setSelectedFlavations((prev) => prev.filter((f) => f.id !== flavor.id));
     }
   };
 
@@ -107,8 +107,8 @@ const PizzaCustomizationModal = ({
           <DialogTitle>Personalizar {pizzaCategoryName}</DialogTitle>
         </DialogHeader>
         <Separator />
-        <ScrollArea className="pr-4 h-[300px] border border-red-500"> {/* Alterado para h-[300px] e adicionado borda */}
-          <div className="grid gap-4 py-4 border border-blue-500"> {/* Adicionado borda */}
+        <ScrollArea className="pr-4 h-[300px]">
+          <div className="grid gap-4 py-4">
             {/* Tamanho da Pizza */}
             <div className="grid grid-cols-4 items-center gap-4">
               <Label htmlFor="size" className="text-right">
@@ -120,7 +120,7 @@ const PizzaCustomizationModal = ({
                   setSelectedSize(chosenSize);
                   // Se o novo tamanho tiver menos sabores máximos, remove os sabores selecionados em excesso
                   if (chosenSize && selectedFlavors.length > chosenSize.maxFlavors) {
-                    setSelectedFlavors(prev => prev.slice(0, chosenSize.maxFlavors));
+                    setSelectedFlavations(prev => prev.slice(0, chosenSize.maxFlavors));
                   }
                 }}
                 value={selectedSize?.size || ''}
@@ -175,7 +175,6 @@ const PizzaCustomizationModal = ({
                   <p className="text-muted-foreground text-sm">Nenhum sabor disponível para esta categoria.</p>
                 ) : (
                   availableFlavors.map((flavor) => {
-                    console.log("Rendering flavor:", flavor.name, flavor.id);
                     return (
                       <div key={flavor.id} className="flex items-center space-x-2">
                         <Checkbox

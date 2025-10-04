@@ -129,9 +129,19 @@ const Index = () => {
 
         if (pizzaFlavorsError) throw pizzaFlavorsError;
 
-        setAllTraditionalPizzaFlavors(pizzaFlavorsData.filter(f => f.category === 'traditional') as PizzaFlavor[]);
-        setAllSpecialPizzaFlavors(pizzaFlavorsData.filter(f => f.category === 'special') as PizzaFlavor[]);
-        setAllDessertPizzaFlavors(pizzaFlavorsData.filter(f => f.category === 'dessert') as PizzaFlavor[]);
+        console.log("Dados brutos de sabores de pizza do Supabase:", pizzaFlavorsData);
+
+        const traditionalFlavors = pizzaFlavorsData.filter(f => f.category === 'traditional') as PizzaFlavor[];
+        const specialFlavors = pizzaFlavorsData.filter(f => f.category === 'special') as PizzaFlavor[];
+        const dessertFlavors = pizzaFlavorsData.filter(f => f.category === 'dessert') as PizzaFlavor[];
+
+        console.log("Sabores Tradicionais filtrados:", traditionalFlavors);
+        console.log("Sabores Especiais filtrados:", specialFlavors);
+        console.log("Sabores Doces filtrados:", dessertFlavors);
+
+        setAllTraditionalPizzaFlavors(traditionalFlavors);
+        setAllSpecialPizzaFlavors(specialFlavors);
+        setAllDessertPizzaFlavors(dessertFlavors);
 
         // Fetch Simple Menu Items
         const { data: simpleItemsData, error: simpleItemsError } = await supabase
