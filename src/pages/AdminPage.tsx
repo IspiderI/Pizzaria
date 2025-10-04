@@ -5,14 +5,16 @@ import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Button } from "@/components/ui/button";
-import { PlusCircle } from 'lucide-react';
+import { PlusCircle, Search } from 'lucide-react'; // Importar Search icon
 import OrderManagementTable from '@/components/OrderManagementTable';
 import PizzaFlavorManager from '@/components/PizzaFlavorManager';
 import PizzaFlavorTable from '@/components/PizzaFlavorTable';
 import CompanyInfoManager from '@/components/CompanyInfoManager';
 import DeliveryNeighborhoodManager from '@/components/DeliveryNeighborhoodManager';
-import SimpleItemManager from '@/components/SimpleItemManager'; // Importar SimpleItemManager
+import SimpleItemManager from '@/components/SimpleItemManager';
 import PageBackground from '@/components/PageBackground';
+import { Input } from '@/components/ui/input'; // Importar Input
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'; // Importar Select
 
 interface PizzaFlavor {
   id: string;
@@ -29,13 +31,25 @@ const AdminPage = () => {
   const [editingPizzaFlavor, setEditingPizzaFlavor] = useState<PizzaFlavor | null>(null);
   const [pizzaFlavors, setPizzaFlavors] = useState<PizzaFlavor[]>([]);
   const [isLoadingFlavors, setIsLoadingFlavors] = useState(true);
+  const [searchTermFlavors, setSearchTermFlavors] = useState(''); // Novo estado para busca de sabores
+  const [selectedCategoryFlavors, setSelectedCategoryFlavors] = useState('all'); // Novo estado para filtro de categoria de sabores
 
   const fetchPizzaFlavors = async () => {
     setIsLoadingFlavors(true);
-    const { data, error } = await supabase
+    let query = supabase
       .from('pizza_flavors')
       .select('*')
       .order('name', { ascending: true });
+
+    if (selectedCategoryFlavors !== 'all') {
+      query = query.eq('category', selectedCategoryFlavors);
+    }
+
+    if (searchTermFlavors) {
+      query = query.or(`name.ilike.%${searchTermFlavors}%,description.ilike.%${searchTermFlavors}%`);
+    }
+
+    const { data, error } = await query;
 
     if (error) {
       console.error("Erro ao carregar sabores de pizza:", error);
@@ -50,7 +64,7 @@ const AdminPage = () => {
     if (activeTab === "pizza-flavors") {
       fetchPizzaFlavors();
     }
-  }, [activeTab]);
+  }, [activeTab, searchTermFlavors, selectedCategoryFlavors]); // Refetch quando a aba, busca ou categoria muda
 
   const handleOpenPizzaFlavorModal = (flavor?: PizzaFlavor) => {
     setEditingPizzaFlavor(flavor || null);
@@ -72,10 +86,10 @@ const AdminPage = () => {
         <h1 className="text-3xl font-bold mb-6">Painel de Administração</h1>
 
         <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
-          <TabsList className="grid w-full grid-cols-2 md:grid-cols-3 lg:grid-cols-5"> {/* Ajustado para 5 colunas */}
+          <TabsList className="grid w-full grid-cols-2 md:grid-cols-3 lg:grid-cols-5">
             <TabsTrigger value="orders">Controle de Pedidos</TabsTrigger>
             <TabsTrigger value="pizza-flavors">Sabores de Pizza</TabsTrigger>
-            <TabsTrigger value="other-items">Outros Itens do Cardápio</TabsTrigger> {/* Nova aba */}
+            <TabsTrigger value="other-items">Outros Itens do Cardápio</TabsTrigger>
             <TabsTrigger value="company-info">Informações da Empresa</TabsTrigger>
             <TabsTrigger value="delivery-neighborhoods">Bairros de Entrega</TabsTrigger>
           </TabsList>
@@ -92,27 +106,47 @@ const AdminPage = () => {
                 <PlusCircle className="mr-2 h-4 w-4" /> Adicionar Sabor
               </Button>
             </div>
+            <div className="flex flex-col md:flex-row gap-4 mb-4">
+              <div className="relative flex-1">
+                <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+                <Input
+                  type="text"
+                  placeholder="Buscar sabor por nome ou descrição..."
+                  className="pl-9"
+                  value={searchTermFlavors}
+                  onChange={(e) => setSearchTermFlavors(e.target.value)}
+                />
+              </div>
+              <Select onValueChange={setSelectedCategoryFlavors} value={selectedCategoryFlavors}>
+                <SelectTrigger className="w-full md:w-[180px]">
+                  <SelectValue placeholder="Filtrar por Categoria" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="all">Todas as Categorias</SelectItem>
+                  <SelectItem value="traditional">Tradicional</SelectItem>
+                  <SelectItem value="special">Especial</SelectItem>
+                  <SelectItem value="dessert">Doce</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
             <PizzaFlavorTable
-              flavors={pizzaFlavors}
+              flavors={pizzaFlavors} // pizzaFlavors já estará filtrado pela função fetchPizzaFlavors
               isLoading={isLoadingFlavors}
               onEditFlavor={handleOpenPizzaFlavorModal}
               onDeleteFlavor={handlePizzaFlavorSaved}
             />
           </TabsContent>
 
-          {/* Nova aba para Outros Itens do Cardápio */}
           <TabsContent value="other-items" className="mt-6">
             <h2 className="text-2xl font-semibold mb-4">Gerenciar Outros Itens do Cardápio</h2>
-            <SimpleItemManager /> {/* Renderiza o SimpleItemManager aqui */}
+            <SimpleItemManager />
           </TabsContent>
 
-          {/* Aba para Informações da Empresa */}
           <TabsContent value="company-info" className="mt-6">
             <h2 className="text-2xl font-semibold mb-4">Gerenciar Informações da Empresa</h2>
             <CompanyInfoManager />
           </TabsContent>
 
-          {/* Aba para Bairros de Entrega */}
           <TabsContent value="delivery-neighborhoods" className="mt-6">
             <h2 className="text-2xl font-semibold mb-4">Gerenciar Bairros de Entrega</h2>
             <DeliveryNeighborhoodManager />
