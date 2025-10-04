@@ -185,6 +185,7 @@ const Index = () => {
 
         if (pastelEspecial) {
           setPastelEspecialItem(pastelEspecial);
+          console.log("Pastel Especial encontrado:", pastelEspecial); // DEBUG
           // Fetch sizes for "Pastel Especial"
           const { data: sizesData, error: sizesError } = await supabase
             .from('customizable_item_sizes')
@@ -198,12 +199,14 @@ const Index = () => {
             toast.error("Falha ao carregar tamanhos do Pastel Especial.");
           } else if (sizesData) {
             setPastelEspecialSizes(sizesData as CustomizableItemSize[]);
+            console.log("Tamanhos do Pastel Especial:", sizesData); // DEBUG
           }
         }
 
         // Lógica para Pastel Tradicional
         if (pastelTradicional) {
           setPastelTradicionalItem(pastelTradicional);
+          console.log("Pastel Tradicional encontrado:", pastelTradicional); // DEBUG
           // Fetch sizes for "Pastel Tradicional"
           const { data: sizesData, error: sizesError } = await supabase
             .from('customizable_item_sizes')
@@ -217,6 +220,7 @@ const Index = () => {
             toast.error("Falha ao carregar tamanhos do Pastel Tradicional.");
           } else if (sizesData) {
             setPastelTradicionalSizes(sizesData as CustomizableItemSize[]);
+            console.log("Tamanhos do Pastel Tradicional:", sizesData); // DEBUG
           }
         }
 
@@ -226,6 +230,7 @@ const Index = () => {
 
         if (batataFrita) {
           setBatataFritaItem(batataFrita);
+          console.log("Batata Frita encontrada:", batataFrita); // DEBUG
           const { data: sizesData, error: sizesError } = await supabase
             .from('customizable_item_sizes')
             .select('*')
@@ -238,6 +243,7 @@ const Index = () => {
             toast.error("Falha ao carregar tamanhos da Batata Frita.");
           } else if (sizesData) {
             setBatataFritaSizes(sizesData as CustomizableItemSize[]);
+            console.log("Tamanhos da Batata Frita:", sizesData); // DEBUG
           }
         }
 
