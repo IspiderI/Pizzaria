@@ -176,6 +176,7 @@ const Index = () => {
         // Separar o "Pastel Especial" e "Pastel Tradicional" dos outros pastéis
         const pastelEspecial = pastels.find(item => item.name === 'Pastel Especial');
         const pastelTradicional = pastels.find(item => item.name === 'Pastel Tradicional');
+        // Filtra os pastéis que não são nem "Pastel Especial" nem "Pastel Tradicional"
         const otherPastels = pastels.filter(item => item.name !== 'Pastel Especial' && item.name !== 'Pastel Tradicional');
 
         if (pastelEspecial) {
