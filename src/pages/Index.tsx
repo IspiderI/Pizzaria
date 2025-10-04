@@ -10,10 +10,12 @@ import { Input } from "@/components/ui/input";
 import PastelItem from "@/components/PastelItem";
 import PortionItem from "@/components/PortionItem";
 import AddOnItem from "@/components/AddOnItem";
+import CustomizableSimpleItemModal from "@/components/CustomizableSimpleItemModal"; // Importar o novo modal
 import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Pizza, MapPin, Phone, Info } from 'lucide-react';
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"; // Importar Card
 
 // Interfaces para os dados do Supabase
 interface PizzaFlavor {
@@ -32,6 +34,15 @@ interface SimpleMenuItem {
   price: number;
   image: string;
   category: string;
+  is_visible: boolean;
+}
+
+interface CustomizableItemSize {
+  id: string;
+  item_id: string;
+  size_name: string;
+  price: number;
+  description?: string;
   is_visible: boolean;
 }
 
@@ -102,6 +113,11 @@ const Index = () => {
   const [companyInfo, setCompanyInfo] = useState<CompanyInfo | null>(null);
   const [isLoading, setIsLoading] = useState(true);
 
+  // Estados para o Pastel Especial personalizável
+  const [pastelEspecialItem, setPastelEspecialItem] = useState<SimpleMenuItem | null>(null);
+  const [pastelEspecialSizes, setPastelEspecialSizes] = useState<CustomizableItemSize[]>([]);
+  const [isPastelEspecialModalOpen, setIsPastelEspecialModalOpen] = useState(false);
+
   useEffect(() => {
     const fetchMenuAndCompanyData = async () => {
       setIsLoading(true);
@@ -124,24 +140,14 @@ const Index = () => {
         const { data: pizzaFlavorsData, error: pizzaFlavorsError } = await supabase
           .from('pizza_flavors')
           .select('*')
-          .eq('is_visible', true) // <--- FILTRO REATIVADO
+          .eq('is_visible', true)
           .order('name', { ascending: true });
 
         if (pizzaFlavorsError) throw pizzaFlavorsError;
 
-        console.log("Dados brutos de sabores de pizza do Supabase:", pizzaFlavorsData);
-
-        if (pizzaFlavorsData.length === 0) {
-          toast.info("Nenhum sabor de pizza encontrado. Verifique o painel de administração para adicionar sabores.");
-        }
-
         const traditionalFlavors = pizzaFlavorsData.filter(f => f.category === 'traditional') as PizzaFlavor[];
         const specialFlavors = pizzaFlavorsData.filter(f => f.category === 'special') as PizzaFlavor[];
         const dessertFlavors = pizzaFlavorsData.filter(f => f.category === 'dessert') as PizzaFlavor[];
-
-        console.log("Sabores Tradicionais filtrados (Index.tsx):", traditionalFlavors);
-        console.log("Sabores Especiais filtrados (Index.tsx):", specialFlavors);
-        console.log("Sabores Doces filtrados (Index.tsx):", dessertFlavors);
 
         setAllTraditionalPizzaFlavors(traditionalFlavors);
         setAllSpecialPizzaFlavors(specialFlavors);
@@ -151,25 +157,39 @@ const Index = () => {
         const { data: simpleItemsData, error: simpleItemsError } = await supabase
           .from('simple_menu_items')
           .select('*')
-          .eq('is_visible', true) // <--- FILTRO REATIVADO
+          .eq('is_visible', true)
           .order('name', { ascending: true });
 
         if (simpleItemsError) throw simpleItemsError;
-
-        console.log("Dados brutos de itens simples do Supabase:", simpleItemsData);
 
         const drinks = simpleItemsData.filter(item => item.category === 'drink') as SimpleMenuItem[];
         const pastels = simpleItemsData.filter(item => item.category === 'pastel') as SimpleMenuItem[];
         const portions = simpleItemsData.filter(item => item.category === 'portion') as SimpleMenuItem[];
         const addOns = simpleItemsData.filter(item => item.category === 'add_on') as SimpleMenuItem[];
 
-        console.log("Bebidas filtradas (Index.tsx):", drinks);
-        console.log("Pastéis filtrados (Index.tsx):", pastels);
-        console.log("Porções filtradas (Index.tsx):", portions);
-        console.log("Adicionais filtrados (Index.tsx):", addOns);
+        // Separar o "Pastel Especial" dos outros pastéis
+        const pastelEspecial = pastels.find(item => item.name === 'Pastel Especial');
+        const otherPastels = pastels.filter(item => item.name !== 'Pastel Especial');
 
+        if (pastelEspecial) {
+          setPastelEspecialItem(pastelEspecial);
+          // Fetch sizes for "Pastel Especial"
+          const { data: sizesData, error: sizesError } = await supabase
+            .from('customizable_item_sizes')
+            .select('*')
+            .eq('item_id', pastelEspecial.id)
+            .eq('is_visible', true)
+            .order('price', { ascending: true });
+
+          if (sizesError) {
+            console.error("Erro ao carregar tamanhos do Pastel Especial:", sizesError);
+            toast.error("Falha ao carregar tamanhos do Pastel Especial.");
+          } else if (sizesData) {
+            setPastelEspecialSizes(sizesData as CustomizableItemSize[]);
+          }
+        }
+        setAllPastels(otherPastels); // Apenas outros pastéis
         setAllDrinks(drinks);
-        setAllPastels(pastels);
         setAllPortions(portions);
         setAllAddOns(addOns);
 
@@ -211,7 +231,7 @@ const Index = () => {
 
   const anyPizzaFlavorFiltered = filteredTraditionalPizzaFlavorsForDisplay.length > 0 || filteredSpecialPizzaFlavorsForDisplay.length > 0 || filteredDessertPizzaFlavorsForDisplay.length > 0;
   const anyOtherItemFiltered = filteredDrinksForDisplay.length > 0 || filteredPastelsForDisplay.length > 0 || filteredPortionsForDisplay.length > 0 || filteredAddOnsForDisplay.length > 0;
-  const allItemsFiltered = anyPizzaFlavorFiltered || anyOtherItemFiltered;
+  const allItemsFiltered = anyPizzaFlavorFiltered || anyOtherItemFiltered || (pastelEspecialItem && pastelEspecialSizes.length > 0 && (searchTerm === '' || pastelEspecialItem.name.toLowerCase().includes(searchTerm.toLowerCase())));
 
   return (
     <div className="min-h-screen relative">
@@ -330,10 +350,24 @@ const Index = () => {
               </section>
             )}
 
-            {filteredPastelsForDisplay.length > 0 && (
+            {(searchTerm === '' || (pastelEspecialItem && pastelEspecialItem.name.toLowerCase().includes(searchTerm.toLowerCase()))) && pastelEspecialItem && pastelEspecialSizes.length > 0 && (
               <section id="pastels-section" className="mb-12">
                 <h3 className="text-3xl font-bold text-center mb-8 text-foreground">Pastéis</h3>
                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+                  {/* Card para o Pastel Especial que abre o modal */}
+                  <Card className="relative overflow-hidden group cursor-pointer hover:shadow-lg transition-shadow duration-300" onClick={() => setIsPastelEspecialModalOpen(true)}>
+                    <CardHeader className="p-0">
+                      <img src={pastelEspecialItem.image} alt={pastelEspecialItem.name} className="w-full h-48 object-cover" />
+                    </CardHeader>
+                    <CardContent className="p-4">
+                      <CardTitle className="text-xl font-semibold mb-2">{pastelEspecialItem.name}</CardTitle>
+                      <p className="text-muted-foreground text-sm">
+                        {pastelEspecialItem.description}
+                      </p>
+                    </CardContent>
+                  </Card>
+
+                  {/* Outros pastéis */}
                   {filteredPastelsForDisplay.map((pastel) => (
                     <PastelItem
                       key={pastel.id}
@@ -407,6 +441,15 @@ const Index = () => {
         )}
       </main>
       <MadeWithDyad />
+
+      {pastelEspecialItem && (
+        <CustomizableSimpleItemModal
+          isOpen={isPastelEspecialModalOpen}
+          onClose={() => setIsPastelEspecialModalOpen(false)}
+          item={pastelEspecialItem}
+          sizes={pastelEspecialSizes}
+        />
+      )}
     </div>
   );
 };

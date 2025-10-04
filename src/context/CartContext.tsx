@@ -39,6 +39,12 @@ interface SimpleMenuItem {
   description?: string;
   price: number;
   image: string;
+  // Adicionado para itens simples personalizáveis (como Pastel Especial)
+  selectedSizeOption?: {
+    size: string;
+    price: number;
+    maxFlavors?: number; // Opcional, pois pode não se aplicar a todos os itens simples
+  };
 }
 
 // Item como aparece no carrinho
@@ -46,7 +52,7 @@ interface CartItem {
   uniqueId: string; // Um ID único para esta combinação específica de pizza/tamanho/sabores/borda
   type: 'pizza' | 'simple';
   id: string; // ID do item original (para itens simples) ou baseId (para pizzas)
-  name: string; // Nome de exibição (ex: "Pizza Tradicional")
+  name: string; // Nome de exibição (ex: "Pizza Tradicional" ou "Pastel Especial")
   quantity: number;
   price: number; // Preço calculado para este item do carrinho
   image: string; // Imagem principal para exibição
@@ -78,8 +84,11 @@ export const CartProvider = ({ children }: { children: ReactNode }) => {
       // Para pizzas, crie um ID único baseado em baseId, tamanho, sabores ordenados e borda
       const flavorIds = item.selectedFlavors.map(f => f.id).sort().join('-');
       return `${item.baseId}-${item.selectedSizeOption.size}-${flavorIds}-${item.selectedBorderOption.name}`;
+    } else if (item.selectedSizeOption) {
+      // Para itens simples personalizáveis (como Pastel Especial com tamanho)
+      return `${item.id}-${item.selectedSizeOption.size}`;
     } else {
-      // Para itens simples, use o ID original
+      // Para itens simples normais
       return item.id;
     }
   };
@@ -133,18 +142,21 @@ export const CartProvider = ({ children }: { children: ReactNode }) => {
           }
           toast.success(`${toastMessage} adicionado ao carrinho!`);
         } else {
-          // Item de Menu Simples
+          // Item de Menu Simples (incluindo os personalizáveis com selectedSizeOption)
           newCartItem = {
             uniqueId,
             type: 'simple',
             id: item.id,
             name: item.name,
             quantity: 1,
-            price: item.price,
+            price: item.selectedSizeOption ? item.selectedSizeOption.price : item.price, // Usar preço do tamanho se for personalizável
             image: item.image,
             description: item.description,
+            selectedSize: item.selectedSizeOption?.size, // Adicionar o tamanho selecionado
           };
-          toast.success(`${newCartItem.name} adicionado ao carrinho!`);
+          let toastMessage = `${newCartItem.name}`;
+          if (newCartItem.selectedSize) toastMessage += ` (${newCartItem.selectedSize})`;
+          toast.success(`${toastMessage} adicionado ao carrinho!`);
         }
         return [...prevItems, newCartItem];
       }
@@ -211,6 +223,9 @@ export const CartProvider = ({ children }: { children: ReactNode }) => {
     </CartContext.Provider>
   );
 };
+
+// Adicionando displayName para melhor depuração no React DevTools
+CartProvider.displayName = "CartProvider";
 
 export const useCart = () => {
   const context = useContext(CartContext);
