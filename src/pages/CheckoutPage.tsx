@@ -9,11 +9,12 @@ import { Textarea } from '@/components/ui/textarea';
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 import { Label } from '@/components/ui/label';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { Loader2, MapPin, Phone, User, NotebookPen, DollarSign, CreditCard, Wallet } from 'lucide-react';
+import { Loader2, MapPin, Phone, User, NotebookPen, DollarSign, CreditCard, Wallet, Search } from 'lucide-react';
 import { toast } from 'sonner';
 import { supabase } from '@/integrations/supabase/client';
 import PageBackground from '@/components/PageBackground';
-import { Separator } from "@/components/ui/separator"; // Adicionado: Importação do Separator
+import { Separator } from "@/components/ui/separator";
+import axios from 'axios'; // Importar axios
 
 interface DeliveryNeighborhood {
   id: string;
@@ -29,7 +30,10 @@ const CheckoutPage = () => {
   const [customerName, setCustomerName] = useState('');
   const [customerPhone, setCustomerPhone] = useState('');
   const [deliveryOption, setDeliveryOption] = useState('delivery'); // 'delivery' ou 'pickup'
-  const [deliveryAddress, setDeliveryAddress] = useState('');
+  const [cep, setCep] = useState(''); // Novo estado para o CEP
+  const [streetAddress, setStreetAddress] = useState(''); // Parte da rua do endereço
+  const [addressNumber, setAddressNumber] = useState(''); // Número do endereço
+  const [addressComplement, setAddressComplement] = useState(''); // Complemento do endereço
   const [selectedNeighborhood, setSelectedNeighborhood] = useState<DeliveryNeighborhood | null>(null);
   const [notes, setNotes] = useState('');
   const [paymentMethod, setPaymentMethod] = useState('cash'); // 'cash' ou 'card'
@@ -37,6 +41,8 @@ const CheckoutPage = () => {
   const [deliveryFee, setDeliveryFee] = useState(0);
   const [availableNeighborhoods, setAvailableNeighborhoods] = useState<DeliveryNeighborhood[]>([]);
   const [isLoading, setIsLoading] = useState(false);
+  const [isSearchingCep, setIsSearchingCep] = useState(false); // Estado para busca de CEP
+  const [cepError, setCepError] = useState<string | null>(null); // Estado para erro do CEP
 
   useEffect(() => {
     if (cart.length === 0) {
@@ -71,6 +77,57 @@ const CheckoutPage = () => {
     }
   }, [deliveryOption, selectedNeighborhood]);
 
+  const handleCepChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const rawCep = e.target.value.replace(/\D/g, ''); // Remove tudo que não é dígito
+    setCep(rawCep);
+    if (rawCep.length === 8) {
+      fetchAddressByCep(rawCep);
+    } else {
+      setStreetAddress('');
+      setSelectedNeighborhood(null);
+      setDeliveryFee(0);
+      setCepError(null);
+    }
+  };
+
+  const fetchAddressByCep = async (cepValue: string) => {
+    setIsSearchingCep(true);
+    setCepError(null);
+    try {
+      const response = await axios.get(`https://viacep.com.br/ws/${cepValue}/json/`);
+      const data = response.data;
+
+      if (data.erro) {
+        setCepError("CEP não encontrado.");
+        toast.error("CEP não encontrado. Verifique o número digitado.");
+        setStreetAddress('');
+        setSelectedNeighborhood(null);
+        setDeliveryFee(0);
+      } else {
+        setStreetAddress(`${data.logradouro}, ${data.localidade} - ${data.uf}`);
+        const foundNeighborhood = availableNeighborhoods.find(n => n.name.toLowerCase() === data.bairro.toLowerCase());
+        if (foundNeighborhood) {
+          setSelectedNeighborhood(foundNeighborhood);
+          setDeliveryFee(foundNeighborhood.delivery_fee);
+          toast.success(`Bairro ${foundNeighborhood.name} selecionado automaticamente.`);
+        } else {
+          setSelectedNeighborhood(null);
+          setDeliveryFee(0);
+          toast.warn(`Bairro "${data.bairro}" não encontrado ou não disponível para entrega. Por favor, selecione um bairro.`);
+        }
+      }
+    } catch (error) {
+      console.error("Erro ao buscar CEP:", error);
+      setCepError("Erro ao buscar CEP. Tente novamente.");
+      toast.error("Erro ao buscar CEP. Tente novamente.");
+      setStreetAddress('');
+      setSelectedNeighborhood(null);
+      setDeliveryFee(0);
+    } finally {
+      setIsSearchingCep(false);
+    }
+  };
+
   const handlePlaceOrder = async () => {
     setIsLoading(true);
     if (!customerName || !customerPhone) {
@@ -79,10 +136,14 @@ const CheckoutPage = () => {
       return;
     }
 
-    if (deliveryOption === 'delivery' && (!deliveryAddress || !selectedNeighborhood)) {
-      toast.error("Por favor, preencha o endereço de entrega e selecione um bairro.");
-      setIsLoading(false);
-      return;
+    let fullDeliveryAddress = '';
+    if (deliveryOption === 'delivery') {
+      if (!streetAddress || !addressNumber || !selectedNeighborhood) {
+        toast.error("Por favor, preencha o endereço completo (rua, número) e selecione um bairro.");
+        setIsLoading(false);
+        return;
+      }
+      fullDeliveryAddress = `${streetAddress}, ${addressNumber}${addressComplement ? `, ${addressComplement}` : ''}, ${selectedNeighborhood.name}`;
     }
 
     if (paymentMethod === 'cash' && changeNeededFor !== null && changeNeededFor < (cartTotal + deliveryFee)) {
@@ -96,7 +157,7 @@ const CheckoutPage = () => {
         customer_name: customerName,
         customer_phone: customerPhone,
         delivery_option: deliveryOption,
-        delivery_address: deliveryOption === 'delivery' ? `${deliveryAddress}, ${selectedNeighborhood?.name}` : null,
+        delivery_address: deliveryOption === 'delivery' ? fullDeliveryAddress : null,
         notes: notes,
         total_price: cartTotal + deliveryFee,
         status: 'pending',
@@ -124,7 +185,7 @@ const CheckoutPage = () => {
         description: item.description,
         selected_border: item.selected_border,
         selected_flavors: item.selected_flavors,
-        hasBacon: item.hasBacon, // Incluir hasBacon aqui
+        hasBacon: item.hasBacon,
       }));
 
       const { error: orderItemsError } = await supabase
@@ -197,13 +258,51 @@ const CheckoutPage = () => {
                 <div className="space-y-4">
                   <CardTitle className="flex items-center gap-2 text-lg"><MapPin className="h-4 w-4" /> Endereço de Entrega</CardTitle>
                   <div>
-                    <Label htmlFor="deliveryAddress">Endereço</Label>
+                    <Label htmlFor="cep">CEP</Label>
+                    <div className="relative">
+                      <Input
+                        id="cep"
+                        value={cep}
+                        onChange={handleCepChange}
+                        placeholder="Digite seu CEP"
+                        maxLength={8}
+                        className={cepError ? "border-red-500" : ""}
+                        disabled={isSearchingCep}
+                      />
+                      {isSearchingCep && <Loader2 className="absolute right-3 top-1/2 -translate-y-1/2 h-4 w-4 animate-spin text-muted-foreground" />}
+                    </div>
+                    {cepError && <p className="text-red-500 text-sm mt-1">{cepError}</p>}
+                  </div>
+                  <div>
+                    <Label htmlFor="streetAddress">Rua, Cidade, Estado</Label>
                     <Input
-                      id="deliveryAddress"
-                      value={deliveryAddress}
-                      onChange={(e) => setDeliveryAddress(e.target.value)}
-                      placeholder="Rua, Número, Complemento"
+                      id="streetAddress"
+                      value={streetAddress}
+                      onChange={(e) => setStreetAddress(e.target.value)}
+                      placeholder="Rua, Cidade - UF"
+                      readOnly={isSearchingCep || streetAddress !== ''} // Torna readOnly se buscando ou já preenchido
+                      className={isSearchingCep || streetAddress !== '' ? "bg-gray-100 dark:bg-gray-800" : ""}
                     />
+                  </div>
+                  <div className="grid grid-cols-2 gap-4">
+                    <div>
+                      <Label htmlFor="addressNumber">Número</Label>
+                      <Input
+                        id="addressNumber"
+                        value={addressNumber}
+                        onChange={(e) => setAddressNumber(e.target.value)}
+                        placeholder="Número"
+                      />
+                    </div>
+                    <div>
+                      <Label htmlFor="addressComplement">Complemento (Opcional)</Label>
+                      <Input
+                        id="addressComplement"
+                        value={addressComplement}
+                        onChange={(e) => setAddressComplement(e.target.value)}
+                        placeholder="Apto, Bloco, etc."
+                      />
+                    </div>
                   </div>
                   <div>
                     <Label htmlFor="neighborhood">Bairro</Label>
