@@ -7,7 +7,7 @@ import {
   SheetHeader,
   SheetTitle,
   SheetFooter,
-  SheetTrigger, // Importar SheetTrigger
+  SheetTrigger,
 } from "@/components/ui/sheet";
 import { Button } from "@/components/ui/button";
 import { ScrollArea } from "@/components/ui/scroll-area";
@@ -19,23 +19,26 @@ import { useNavigate } from 'react-router-dom';
 const CartSheet = () => {
   const { cart, updateQuantity, removeFromCart, cartItemCount, cartTotal } = useCart();
   const navigate = useNavigate();
-  const [isOpen, setIsOpen] = useState(false); // Estado para controlar a abertura do Sheet
+  const [isOpen, setIsOpen] = useState(false);
 
   const handleCheckout = () => {
-    setIsOpen(false); // Fecha o Sheet antes de navegar
+    setIsOpen(false);
     navigate('/checkout');
   };
 
   return (
-    <Sheet open={isOpen} onOpenChange={setIsOpen}> {/* Controlar o estado do Sheet */}
-      <SheetTrigger asChild> {/* Envolver o botão com SheetTrigger */}
+    <Sheet open={isOpen} onOpenChange={setIsOpen}>
+      <SheetTrigger asChild>
         <Button variant="outline" className="relative">
-          Carrinho ({cartItemCount})
-          {cartItemCount > 0 && (
-            <span className="absolute -top-2 -right-2 bg-primary text-primary-foreground rounded-full h-5 w-5 flex items-center justify-center text-xs font-bold">
-              {cartItemCount}
-            </span>
-          )}
+          {/* Conteúdo do botão envolvido em um único span */}
+          <span>
+            Carrinho ({cartItemCount})
+            {cartItemCount > 0 && (
+              <span className="absolute -top-2 -right-2 bg-primary text-primary-foreground rounded-full h-5 w-5 flex items-center justify-center text-xs font-bold">
+                {cartItemCount}
+              </span>
+            )}
+          </span>
         </Button>
       </SheetTrigger>
       <SheetContent className="flex flex-col">
