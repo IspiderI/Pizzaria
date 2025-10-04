@@ -9,7 +9,9 @@ import { PlusCircle } from 'lucide-react';
 import OrderManagementTable from '@/components/OrderManagementTable';
 import PizzaFlavorManager from '@/components/PizzaFlavorManager';
 import PizzaFlavorTable from '@/components/PizzaFlavorTable';
-import PageBackground from '@/components/PageBackground'; // Importar PageBackground
+import CompanyInfoManager from '@/components/CompanyInfoManager'; // Importar CompanyInfoManager
+import DeliveryNeighborhoodManager from '@/components/DeliveryNeighborhoodManager'; // Importar DeliveryNeighborhoodManager
+import PageBackground from '@/components/PageBackground';
 
 interface PizzaFlavor {
   id: string;
@@ -64,7 +66,7 @@ const AdminPage = () => {
   };
 
   return (
-    <PageBackground> {/* Envolvendo o conteúdo com PageBackground */}
+    <PageBackground>
       <div className="container mx-auto p-4">
         <h1 className="text-3xl font-bold mb-6">Painel de Administração</h1>
 
@@ -72,7 +74,8 @@ const AdminPage = () => {
           <TabsList className="grid w-full grid-cols-2 md:grid-cols-3 lg:grid-cols-4">
             <TabsTrigger value="orders">Controle de Pedidos</TabsTrigger>
             <TabsTrigger value="pizza-flavors">Sabores de Pizza</TabsTrigger>
-            {/* Adicione mais TabsTrigger conforme necessário */}
+            <TabsTrigger value="company-info">Informações da Empresa</TabsTrigger> {/* Nova aba */}
+            <TabsTrigger value="delivery-neighborhoods">Bairros de Entrega</TabsTrigger> {/* Nova aba */}
           </TabsList>
 
           <TabsContent value="orders" className="mt-6">
@@ -93,6 +96,18 @@ const AdminPage = () => {
               onEditFlavor={handleOpenPizzaFlavorModal}
               onDeleteFlavor={handlePizzaFlavorSaved}
             />
+          </TabsContent>
+
+          {/* Nova aba para Informações da Empresa */}
+          <TabsContent value="company-info" className="mt-6">
+            <h2 className="text-2xl font-semibold mb-4">Gerenciar Informações da Empresa</h2>
+            <CompanyInfoManager />
+          </TabsContent>
+
+          {/* Nova aba para Bairros de Entrega */}
+          <TabsContent value="delivery-neighborhoods" className="mt-6">
+            <h2 className="text-2xl font-semibold mb-4">Gerenciar Bairros de Entrega</h2>
+            <DeliveryNeighborhoodManager />
           </TabsContent>
         </Tabs>
 
