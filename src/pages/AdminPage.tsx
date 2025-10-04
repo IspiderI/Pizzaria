@@ -8,7 +8,8 @@ import { Button } from "@/components/ui/button";
 import { PlusCircle } from 'lucide-react';
 import OrderManagementTable from '@/components/OrderManagementTable';
 import PizzaFlavorManager from '@/components/PizzaFlavorManager';
-import PizzaFlavorTable from '@/components/PizzaFlavorTable'; // Importar PizzaFlavorTable
+import PizzaFlavorTable from '@/components/PizzaFlavorTable';
+import PageBackground from '@/components/PageBackground'; // Importar PageBackground
 
 interface PizzaFlavor {
   id: string;
@@ -63,44 +64,46 @@ const AdminPage = () => {
   };
 
   return (
-    <div className="container mx-auto p-4">
-      <h1 className="text-3xl font-bold mb-6">Painel de Administração</h1>
+    <PageBackground> {/* Envolvendo o conteúdo com PageBackground */}
+      <div className="container mx-auto p-4">
+        <h1 className="text-3xl font-bold mb-6">Painel de Administração</h1>
 
-      <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
-        <TabsList className="grid w-full grid-cols-2 md:grid-cols-3 lg:grid-cols-4">
-          <TabsTrigger value="orders">Controle de Pedidos</TabsTrigger>
-          <TabsTrigger value="pizza-flavors">Sabores de Pizza</TabsTrigger>
-          {/* Adicione mais TabsTrigger conforme necessário */}
-        </TabsList>
+        <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
+          <TabsList className="grid w-full grid-cols-2 md:grid-cols-3 lg:grid-cols-4">
+            <TabsTrigger value="orders">Controle de Pedidos</TabsTrigger>
+            <TabsTrigger value="pizza-flavors">Sabores de Pizza</TabsTrigger>
+            {/* Adicione mais TabsTrigger conforme necessário */}
+          </TabsList>
 
-        <TabsContent value="orders" className="mt-6">
-          <h2 className="text-2xl font-semibold mb-4">Gerenciar Pedidos</h2>
-          <OrderManagementTable />
-        </TabsContent>
+          <TabsContent value="orders" className="mt-6">
+            <h2 className="text-2xl font-semibold mb-4">Gerenciar Pedidos</h2>
+            <OrderManagementTable />
+          </TabsContent>
 
-        <TabsContent value="pizza-flavors" className="mt-6">
-          <div className="flex justify-between items-center mb-4">
-            <h2 className="text-2xl font-semibold">Gerenciar Sabores de Pizza</h2>
-            <Button onClick={() => handleOpenPizzaFlavorModal()}>
-              <PlusCircle className="mr-2 h-4 w-4" /> Adicionar Sabor
-            </Button>
-          </div>
-          <PizzaFlavorTable
-            flavors={pizzaFlavors}
-            isLoading={isLoadingFlavors}
-            onEditFlavor={handleOpenPizzaFlavorModal}
-            onDeleteFlavor={handlePizzaFlavorSaved} // onDeleteFlavor também deve recarregar a lista
-          />
-        </TabsContent>
-      </Tabs>
+          <TabsContent value="pizza-flavors" className="mt-6">
+            <div className="flex justify-between items-center mb-4">
+              <h2 className="text-2xl font-semibold">Gerenciar Sabores de Pizza</h2>
+              <Button onClick={() => handleOpenPizzaFlavorModal()}>
+                <PlusCircle className="mr-2 h-4 w-4" /> Adicionar Sabor
+              </Button>
+            </div>
+            <PizzaFlavorTable
+              flavors={pizzaFlavors}
+              isLoading={isLoadingFlavors}
+              onEditFlavor={handleOpenPizzaFlavorModal}
+              onDeleteFlavor={handlePizzaFlavorSaved}
+            />
+          </TabsContent>
+        </Tabs>
 
-      <PizzaFlavorManager
-        isOpen={isPizzaFlavorModalOpen}
-        onClose={handleClosePizzaFlavorModal}
-        editingFlavor={editingPizzaFlavor}
-        onFlavorSaved={handlePizzaFlavorSaved}
-      />
-    </div>
+        <PizzaFlavorManager
+          isOpen={isPizzaFlavorModalOpen}
+          onClose={handleClosePizzaFlavorModal}
+          editingFlavor={editingPizzaFlavor}
+          onFlavorSaved={handlePizzaFlavorSaved}
+        />
+      </div>
+    </PageBackground>
   );
 };
 
