@@ -1,65 +1,71 @@
 "use client";
 
 import React from 'react';
-import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger, SheetFooter } from "@/components/ui/sheet";
+import {
+  Sheet,
+  SheetContent,
+  SheetHeader,
+  SheetTitle,
+  SheetFooter,
+} from "@/components/ui/sheet";
 import { Button } from "@/components/ui/button";
 import { ScrollArea } from "@/components/ui/scroll-area";
+import { useCart } from '@/context/CartContext';
+import { Trash2, Plus, Minus } from 'lucide-react';
 import { Separator } from "@/components/ui/separator";
-import { useCart } from "@/context/CartContext";
-import { ShoppingCart, Minus, Plus, Trash2 } from "lucide-react";
-import { Link } from "react-router-dom";
+import { useNavigate } from 'react-router-dom';
 
 const CartSheet = () => {
-  const { cartItems, updateQuantity, removeFromCart, getTotalItems, getTotalPrice } = useCart();
+  const { cart, updateQuantity, removeFromCart, cartItemCount, cartTotal } = useCart(); // Corrigido: cartItems -> cart, getTotalItems -> cartItemCount, getTotalPrice -> cartTotal
+  const navigate = useNavigate();
+
+  const handleCheckout = () => {
+    navigate('/checkout');
+  };
 
   return (
     <Sheet>
-      <SheetTrigger asChild>
-        <Button variant="outline" size="icon" className="relative">
-          <ShoppingCart className="h-5 w-5" />
-          {getTotalItems() > 0 && (
-            <span className="absolute -top-2 -right-2 bg-primary text-primary-foreground rounded-full h-5 w-5 flex items-center justify-center text-xs">
-              {getTotalItems()}
-            </span>
-          )}
-        </Button>
-      </SheetTrigger>
+      <Button variant="outline" className="relative">
+        Carrinho ({cartItemCount}) {/* Corrigido: getTotalItems() -> cartItemCount */}
+        {cartItemCount > 0 && (
+          <span className="absolute -top-2 -right-2 bg-primary text-primary-foreground rounded-full h-5 w-5 flex items-center justify-center text-xs font-bold">
+            {cartItemCount}
+          </span>
+        )}
+      </Button>
       <SheetContent className="flex flex-col">
         <SheetHeader>
-          <SheetTitle>Seu Carrinho ({getTotalItems()})</SheetTitle>
+          <SheetTitle>Seu Carrinho</SheetTitle>
         </SheetHeader>
-        <Separator />
-        <ScrollArea className="flex-1 py-4">
-          {cartItems.length === 0 ? (
-            <p className="text-center text-muted-foreground">Seu carrinho está vazio.</p>
+        <ScrollArea className="flex-1 pr-4">
+          {cart.length === 0 ? (
+            <p className="text-center text-muted-foreground mt-8">Seu carrinho está vazio.</p>
           ) : (
             <div className="space-y-4">
-              {cartItems.map((item) => (
-                <div key={item.uniqueId} className="flex items-start gap-4">
-                  <img src={item.image} alt={item.name} className="w-16 h-16 object-cover rounded-md flex-shrink-0" />
-                  <div className="flex-1 flex flex-col">
-                    <h4 className="font-medium">
-                      {item.name}
-                      {item.selectedSize && <span className="text-sm text-muted-foreground"> ({item.selectedSize})</span>}
-                    </h4>
-                    {item.selectedFlavors && item.selectedFlavors.length > 0 && (
-                      <div className="text-sm text-muted-foreground ml-2">
-                        {item.selectedFlavors.map((flavor, index) => (
-                          <p key={index}>- {flavor.name}</p>
-                        ))}
-                      </div>
+              {cart.map((item, index) => (
+                <div key={`${item.id}-${item.selected_size}-${item.selected_flavors?.join('-')}-${item.selected_border}-${item.hasBacon}-${index}`} className="flex items-center space-x-4 border-b pb-4 last:border-b-0">
+                  {item.image && (
+                    <img src={item.image} alt={item.name} className="w-16 h-16 object-cover rounded-md" />
+                  )}
+                  <div className="flex-1">
+                    <p className="font-semibold">{item.name}</p>
+                    {item.selected_size && <p className="text-sm text-muted-foreground">{item.selected_size}</p>}
+                    {item.selected_flavors && item.selected_flavors.length > 0 && (
+                      <p className="text-xs text-muted-foreground">Sabores: {item.selected_flavors.join(', ')}</p>
                     )}
-                    {item.selectedBorder && item.selectedBorder.name !== "Sem Borda" && (
-                      <p className="text-sm text-muted-foreground ml-2">Borda: {item.selectedBorder.name}</p>
+                    {item.selected_border && item.selected_border !== "Sem Borda" && (
+                      <p className="text-xs text-muted-foreground">Borda: {item.selected_border}</p>
                     )}
-                    <p className="text-sm text-muted-foreground mt-1">R$ {item.price.toFixed(2)}</p>
+                    {item.hasBacon && (
+                      <p className="text-xs text-muted-foreground">c/ bacon</p>
+                    )}
+                    <p className="text-sm font-medium">R$ {(item.price * item.quantity).toFixed(2)}</p>
                   </div>
-                  <div className="flex items-center gap-2 flex-shrink-0">
+                  <div className="flex items-center space-x-2">
                     <Button
                       variant="outline"
                       size="icon"
-                      className="h-7 w-7"
-                      onClick={() => updateQuantity(item.uniqueId, item.quantity - 1)}
+                      onClick={() => updateQuantity(item.id, item.quantity - 1, item.selected_size, item.selected_flavors, item.selected_border, item.hasBacon)}
                     >
                       <Minus className="h-4 w-4" />
                     </Button>
@@ -67,18 +73,16 @@ const CartSheet = () => {
                     <Button
                       variant="outline"
                       size="icon"
-                      className="h-7 w-7"
-                      onClick={() => updateQuantity(item.uniqueId, item.quantity + 1)}
+                      onClick={() => updateQuantity(item.id, item.quantity + 1, item.selected_size, item.selected_flavors, item.selected_border, item.hasBacon)}
                     >
                       <Plus className="h-4 w-4" />
                     </Button>
                     <Button
-                      variant="destructive"
+                      variant="ghost"
                       size="icon"
-                      className="h-7 w-7"
-                      onClick={() => removeFromCart(item.uniqueId)}
+                      onClick={() => removeFromCart(item.id, item.selected_size, item.selected_flavors, item.selected_border, item.hasBacon)}
                     >
-                      <Trash2 className="h-4 w-4" />
+                      <Trash2 className="h-4 w-4 text-red-500" />
                     </Button>
                   </div>
                 </div>
@@ -86,17 +90,14 @@ const CartSheet = () => {
             </div>
           )}
         </ScrollArea>
-        <Separator />
-        <SheetFooter className="flex flex-col gap-2 p-4">
-          <div className="flex justify-between font-bold text-lg">
-            <span>Total:</span>
-            <span>R$ {getTotalPrice().toFixed(2)}</span>
+        <SheetFooter className="mt-auto p-4 border-t">
+          <div className="flex justify-between items-center w-full mb-4">
+            <span className="text-lg font-semibold">Total:</span>
+            <span className="text-xl font-bold text-primary">R$ {cartTotal.toFixed(2)}</span> {/* Corrigido: getTotalPrice() -> cartTotal */}
           </div>
-          <Link to="/checkout" className="w-full">
-            <Button className="w-full" disabled={cartItems.length === 0}>
-              Finalizar Pedido
-            </Button>
-          </Link>
+          <Button className="w-full" onClick={handleCheckout} disabled={cart.length === 0}>
+            Finalizar Pedido
+          </Button>
         </SheetFooter>
       </SheetContent>
     </Sheet>

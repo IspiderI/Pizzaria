@@ -1,20 +1,34 @@
 "use client";
 
 import React, { useState, useEffect } from 'react';
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "@/components/ui/dialog";
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogFooter,
+} from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Label } from "@/components/ui/label";
+import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Checkbox } from "@/components/ui/checkbox";
-import { ScrollArea } from "@/components/ui/scroll-area";
-import { Separator } from "@/components/ui/separator";
-import { useCart } from "@/context/CartContext";
-import { toast } from "sonner";
+import { useCart } from '@/context/CartContext';
+import { toast } from 'sonner';
+import { Plus, Minus } from 'lucide-react';
+
+interface PizzaFlavor {
+  id: string;
+  name: string;
+  description?: string;
+  image: string;
+  category: string;
+  is_visible: boolean;
+}
 
 interface PizzaSizeOption {
   size: string;
   price: number;
-  maxFlavors: number; // Nova propriedade para definir o máximo de sabores por tamanho
+  maxFlavors: number;
 }
 
 interface PizzaBorderOption {
@@ -22,21 +36,14 @@ interface PizzaBorderOption {
   price: number;
 }
 
-interface PizzaFlavor {
-  id: string;
-  name: string;
-  description?: string;
-  image: string;
-}
-
 interface PizzaCustomizationModalProps {
   isOpen: boolean;
   onClose: () => void;
-  pizzaCategoryName: string; // ex: "Pizzas Tradicionais"
+  pizzaCategoryName: string;
   availableFlavors: PizzaFlavor[];
   sizes: PizzaSizeOption[];
   borderOptions: PizzaBorderOption[];
-  baseImage: string; // Imagem genérica para a categoria
+  image: string;
 }
 
 const PizzaCustomizationModal = ({
@@ -46,164 +53,172 @@ const PizzaCustomizationModal = ({
   availableFlavors,
   sizes,
   borderOptions,
-  baseImage,
+  image,
 }: PizzaCustomizationModalProps) => {
   const { addToCart } = useCart();
+  const [selectedSize, setSelectedSize] = useState<PizzaSizeOption | null>(null);
+  const [selectedFlavors, setSelectedFlavors] = useState<PizzaFlavor[]>([]);
+  const [selectedBorder, setSelectedBorder] = useState<PizzaBorderOption | null>(null);
+  const [quantity, setQuantity] = useState(1);
 
-  const [selectedSize, setSelectedSize] = useState<PizzaSizeOption | undefined>(sizes[0]);
-  const [selectedFlavors, setSelectedFlavations] = useState<PizzaFlavor[]>([]);
-  const [selectedBorder, setSelectedBorder] = useState<PizzaBorderOption | undefined>(borderOptions[0]);
-
-  // Resetar o estado quando o modal abre/fecha
   useEffect(() => {
     if (isOpen) {
-      setSelectedSize(sizes[0]);
-      setSelectedFlavations([]);
-      setSelectedBorder(borderOptions[0]);
-      console.log(`Modal para ${pizzaCategoryName} aberto. Sabores disponíveis:`, availableFlavors); // Log adicionado aqui
+      setSelectedSize(sizes[0] || null); // Seleciona o primeiro tamanho por padrão
+      setSelectedFlavors([]);
+      setSelectedBorder(borderOptions[0] || null); // Seleciona a primeira borda por padrão
+      setQuantity(1);
     }
-  }, [isOpen, sizes, borderOptions, pizzaCategoryName, availableFlavors]);
+  }, [isOpen, sizes, borderOptions]);
 
-  const handleFlavorToggle = (flavor: PizzaFlavor, isChecked: boolean) => {
-    if (isChecked) {
-      if (selectedFlavors.length < (selectedSize?.maxFlavors || 1)) {
-        setSelectedFlavations((prev) => [...prev, flavor]);
+  const handleFlavorToggle = (flavor: PizzaFlavor) => {
+    setSelectedFlavors((prev) => {
+      const isSelected = prev.some((f) => f.id === flavor.id);
+      if (isSelected) {
+        return prev.filter((f) => f.id !== flavor.id);
       } else {
-        toast.error(`Você pode selecionar no máximo ${selectedSize?.maxFlavors || 1} sabor(es) para o tamanho ${selectedSize?.size || 'selecionado'}.`);
+        if (selectedSize && prev.length >= selectedSize.maxFlavors) {
+          toast.error(`Você pode selecionar no máximo ${selectedSize.maxFlavors} sabores para este tamanho.`);
+          return prev;
+        }
+        return [...prev, flavor];
       }
-    } else {
-      setSelectedFlavations((prev) => prev.filter((f) => f.id !== flavor.id));
-    }
+    });
   };
 
   const handleAddToCart = () => {
     if (!selectedSize) {
-      toast.error("Por favor, selecione um tamanho para a pizza.");
+      toast.error("Por favor, selecione um tamanho de pizza.");
       return;
     }
     if (selectedFlavors.length === 0) {
-      toast.error("Por favor, selecione pelo menos um sabor para a pizza.");
+      toast.error("Por favor, selecione pelo menos um sabor.");
       return;
     }
 
+    const flavorNames = selectedFlavors.map(f => f.name);
+    const itemDescription = `${selectedSize.size} - ${flavorNames.join(', ')}${selectedBorder && selectedBorder.name !== "Sem Borda" ? ` c/ Borda de ${selectedBorder.name}` : ''}`;
+
+    const itemPrice = selectedSize.price + (selectedBorder ? selectedBorder.price : 0);
+
     addToCart({
-      baseId: pizzaCategoryName.toLowerCase().replace(/\s/g, '-'), // ID único para a categoria
-      categoryName: pizzaCategoryName,
-      selectedSizeOption: selectedSize,
-      selectedFlavors: selectedFlavors,
-      selectedBorderOption: selectedBorder || borderOptions[0], // Garante uma borda padrão
-      image: baseImage,
+      id: pizzaCategoryName.toLowerCase().replace(/\s/g, '-'), // Usar categoryName como id base
+      name: pizzaCategoryName,
+      image: image,
+      selected_size: selectedSize.size,
+      selected_flavors: flavorNames,
+      selected_border: selectedBorder?.name,
+      quantity: quantity,
+      price: itemPrice,
+      description: itemDescription,
     });
+    toast.success(`${quantity}x ${pizzaCategoryName} adicionada ao carrinho!`);
     onClose();
   };
 
-  const currentPrice = (selectedSize?.price || 0) + (selectedBorder?.price || 0);
-  const maxFlavors = selectedSize?.maxFlavors || 1;
+  const currentPrice = (selectedSize ? selectedSize.price : 0) + (selectedBorder ? selectedBorder.price : 0);
+  const totalPrice = currentPrice * quantity;
 
   return (
     <Dialog open={isOpen} onOpenChange={onClose}>
-      <DialogContent className="sm:max-w-[425px] max-h-[90vh] flex flex-col">
+      <DialogContent className="sm:max-w-[600px] max-h-[90vh] flex flex-col">
         <DialogHeader>
           <DialogTitle>Personalizar {pizzaCategoryName}</DialogTitle>
         </DialogHeader>
-        <Separator />
-        <ScrollArea className="pr-4 h-[300px]">
-          <div className="grid gap-4 py-4">
-            {/* Tamanho da Pizza */}
-            <div className="grid grid-cols-4 items-center gap-4">
-              <Label htmlFor="size" className="text-right">
-                Tamanho
-              </Label>
-              <Select
-                onValueChange={(value) => {
-                  const chosenSize = sizes.find((s) => s.size === value);
-                  setSelectedSize(chosenSize);
-                  // Se o novo tamanho tiver menos sabores máximos, remove os sabores selecionados em excesso
-                  if (chosenSize && selectedFlavors.length > chosenSize.maxFlavors) {
-                    setSelectedFlavations(prev => prev.slice(0, chosenSize.maxFlavors));
-                  }
-                }}
-                value={selectedSize?.size || ''}
-              >
-                <SelectTrigger id="size" className="col-span-3">
-                  <SelectValue placeholder="Selecione o tamanho" />
-                </SelectTrigger>
-                <SelectContent>
-                  {sizes.map((sizeOption) => (
-                    <SelectItem key={sizeOption.size} value={sizeOption.size}>
-                      {sizeOption.size} - R$ {sizeOption.price.toFixed(2)} ({sizeOption.maxFlavors} sabor{sizeOption.maxFlavors > 1 ? 'es' : ''})
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            </div>
+        <div className="flex-1 overflow-y-auto p-4 space-y-4">
+          {image && (
+            <img src={image} alt={pizzaCategoryName} className="w-full h-48 object-cover rounded-md mb-4" />
+          )}
 
-            {/* Opções de Borda */}
-            <div className="grid grid-cols-4 items-center gap-4">
-              <Label htmlFor="border" className="text-right">
-                Borda
-              </Label>
-              <Select
-                onValueChange={(value) => {
-                  const chosenBorder = borderOptions.find((b) => b.name === value);
-                  setSelectedBorder(chosenBorder);
-                }}
-                value={selectedBorder?.name || ''}
-              >
-                <SelectTrigger id="border" className="col-span-3">
-                  <SelectValue placeholder="Selecione a borda" />
-                </SelectTrigger>
-                <SelectContent>
-                  {borderOptions.map((borderOption) => (
-                    <SelectItem key={borderOption.name} value={borderOption.name}>
-                      {borderOption.name} {borderOption.price > 0 ? `- R$ ${borderOption.price.toFixed(2)}` : ''}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            </div>
+          {/* Seleção de Tamanho */}
+          <div>
+            <Label className="text-base font-semibold mb-2 block">Tamanho:</Label>
+            <RadioGroup
+              value={selectedSize?.size}
+              onValueChange={(value) => setSelectedSize(sizes.find(s => s.size === value) || null)}
+              className="grid grid-cols-2 gap-2"
+            >
+              {sizes.map((size) => (
+                <div key={size.size} className="flex items-center space-x-2 p-2 border rounded-md">
+                  <RadioGroupItem value={size.size} id={`size-${size.size}`} />
+                  <Label htmlFor={`size-${size.size}`} className="flex-1 cursor-pointer">
+                    <span className="font-medium">{size.size}</span>
+                    <span className="text-muted-foreground ml-2">R$ {size.price.toFixed(2)}</span>
+                  </Label>
+                </div>
+              ))}
+            </RadioGroup>
+          </div>
 
-            <Separator />
-
-            {/* Seleção de Sabores */}
-            <div>
-              <Label className="text-lg font-semibold mb-2 block">
-                Sabores ({selectedFlavors.length}/{maxFlavors})
-              </Label>
-              <div className="grid grid-cols-1 gap-2">
-                {availableFlavors.length === 0 ? (
-                  <p className="text-muted-foreground text-sm">Nenhum sabor disponível para esta categoria.</p>
-                ) : (
-                  availableFlavors.map((flavor) => {
-                    return (
-                      <div key={flavor.id} className="flex items-center space-x-2">
-                        <Checkbox
-                          id={`flavor-${flavor.id}`}
-                          checked={selectedFlavors.some((f) => f.id === flavor.id)}
-                          onCheckedChange={(isChecked: boolean) => handleFlavorToggle(flavor, isChecked)}
-                          disabled={!selectedFlavors.some((f) => f.id === flavor.id) && selectedFlavors.length >= maxFlavors}
-                        />
-                        <label
-                          htmlFor={`flavor-${flavor.id}`}
-                          className="text-sm font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70"
-                        >
-                          {flavor.name}
-                          {flavor.description && <span className="text-muted-foreground text-xs ml-2">({flavor.description})</span>}
-                        </label>
-                      </div>
-                    );
-                  })
-                )}
-              </div>
+          {/* Seleção de Sabores */}
+          <div>
+            <Label className="text-base font-semibold mb-2 block">
+              Sabores ({selectedFlavors.length}/{selectedSize?.maxFlavors || 0}):
+            </Label>
+            <div className="grid grid-cols-2 gap-2 max-h-48 overflow-y-auto pr-2">
+              {availableFlavors.map((flavor) => (
+                <div key={flavor.id} className="flex items-center space-x-2 p-2 border rounded-md">
+                  <Checkbox
+                    id={`flavor-${flavor.id}`}
+                    checked={selectedFlavors.some((f) => f.id === flavor.id)}
+                    onCheckedChange={() => handleFlavorToggle(flavor)}
+                    disabled={selectedSize ? (selectedFlavors.length >= selectedSize.maxFlavors && !selectedFlavors.some((f) => f.id === flavor.id)) : true}
+                  />
+                  <Label htmlFor={`flavor-${flavor.id}`} className="flex-1 cursor-pointer">
+                    <span className="font-medium">{flavor.name}</span>
+                    {flavor.description && <span className="text-muted-foreground text-sm block">{flavor.description}</span>}
+                  </Label>
+                </div>
+              ))}
             </div>
           </div>
-        </ScrollArea>
-        <DialogFooter className="flex flex-col gap-2 pt-4">
-          <div className="flex justify-between font-bold text-lg">
-            <span>Preço Total:</span>
-            <span>R$ {currentPrice.toFixed(2)}</span>
+
+          {/* Seleção de Borda */}
+          <div>
+            <Label className="text-base font-semibold mb-2 block">Borda:</Label>
+            <RadioGroup
+              value={selectedBorder?.name}
+              onValueChange={(value) => setSelectedBorder(borderOptions.find(b => b.name === value) || null)}
+              className="grid grid-cols-2 gap-2"
+            >
+              {borderOptions.map((border) => (
+                <div key={border.name} className="flex items-center space-x-2 p-2 border rounded-md">
+                  <RadioGroupItem value={border.name} id={`border-${border.name}`} />
+                  <Label htmlFor={`border-${border.name}`} className="flex-1 cursor-pointer">
+                    <span className="font-medium">{border.name}</span>
+                    {border.price > 0 && <span className="text-muted-foreground ml-2">R$ {border.price.toFixed(2)}</span>}
+                  </Label>
+                </div>
+              ))}
+            </RadioGroup>
           </div>
-          <Button onClick={handleAddToCart} className="w-full" disabled={selectedFlavors.length === 0}>
+
+          <div className="flex items-center justify-between mt-4">
+            <Label className="text-base font-semibold">Quantidade:</Label>
+            <div className="flex items-center space-x-2">
+              <Button
+                variant="outline"
+                size="icon"
+                onClick={() => setQuantity(prev => Math.max(1, prev - 1))}
+              >
+                <Minus className="h-4 w-4" />
+              </Button>
+              <span className="w-8 text-center font-medium">{quantity}</span>
+              <Button
+                variant="outline"
+                size="icon"
+                onClick={() => setQuantity(prev => prev + 1)}
+              >
+                <Plus className="h-4 w-4" />
+              </Button>
+            </div>
+          </div>
+        </div>
+        <DialogFooter className="flex flex-col sm:flex-row sm:justify-between p-4 border-t">
+          <div className="flex items-center justify-between sm:justify-start sm:space-x-4 mb-2 sm:mb-0">
+            <span className="text-lg font-semibold">Total:</span>
+            <span className="text-xl font-bold text-primary">R$ {totalPrice.toFixed(2)}</span>
+          </div>
+          <Button onClick={handleAddToCart} disabled={!selectedSize || selectedFlavors.length === 0}>
             Adicionar ao Carrinho
           </Button>
         </DialogFooter>

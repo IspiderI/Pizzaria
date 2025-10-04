@@ -1,8 +1,9 @@
 "use client";
 
-import React, { useState, useEffect } from 'react';
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import PizzaCustomizationModal from './PizzaCustomizationModal'; // Importar o modal
+import React, { useState } from 'react';
+import { Card, CardContent, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import PizzaCustomizationModal from './PizzaCustomizationModal';
 
 interface PizzaFlavor {
   id: string;
@@ -35,10 +36,6 @@ interface MenuItemProps {
 const MenuItem = ({ pizzaCategoryName, availableFlavors, sizes, borderOptions, image }: MenuItemProps) => {
   const [isModalOpen, setIsModalOpen] = useState(false);
 
-  useEffect(() => {
-    console.log(`MenuItem para "${pizzaCategoryName}" recebeu sabores:`, availableFlavors);
-  }, [availableFlavors, pizzaCategoryName]);
-
   return (
     <>
       <Card className="relative overflow-hidden group cursor-pointer hover:shadow-lg transition-shadow duration-300" onClick={() => setIsModalOpen(true)}>
@@ -48,9 +45,12 @@ const MenuItem = ({ pizzaCategoryName, availableFlavors, sizes, borderOptions, i
         <CardContent className="p-4">
           <CardTitle className="text-xl font-semibold mb-2">{pizzaCategoryName}</CardTitle>
           <p className="text-muted-foreground text-sm">
-            Clique para personalizar sua pizza com os sabores disponíveis.
+            Escolha entre {availableFlavors.length} sabores deliciosos.
           </p>
         </CardContent>
+        <CardFooter className="p-4 pt-0">
+          <Button className="w-full">Personalizar</Button>
+        </CardFooter>
       </Card>
 
       <PizzaCustomizationModal
@@ -60,7 +60,7 @@ const MenuItem = ({ pizzaCategoryName, availableFlavors, sizes, borderOptions, i
         availableFlavors={availableFlavors}
         sizes={sizes}
         borderOptions={borderOptions}
-        baseImage={image}
+        image={image} {/* Corrigido: baseImage -> image */}
       />
     </>
   );
