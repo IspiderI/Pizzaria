@@ -13,7 +13,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from '
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage, FormDescription } from '@/components/ui/form';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
-import { Pencil, Trash2, PlusCircle, Loader2, Eye, EyeOff } from 'lucide-react';
+import { Pencil, Trash2, PlusCircle, Loader2, Eye, EyeOff, Search } from 'lucide-react'; // Importar Search icon
 import { Skeleton } from '@/components/ui/skeleton';
 import { Switch } from '@/components/ui/switch'; // Importar o componente Switch
 
@@ -50,6 +50,7 @@ const SimpleItemManager = () => {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [selectedCategory, setSelectedCategory] = useState<string>('all'); // Novo estado para o filtro de categoria
   const [itemCount, setItemCount] = useState(0); // Novo estado para a contagem de itens
+  const [searchTerm, setSearchTerm] = useState(''); // Novo estado para o termo de busca
 
   const form = useForm<SimpleItemFormValues>({
     resolver: zodResolver(formSchema),
@@ -74,6 +75,10 @@ const SimpleItemManager = () => {
       query = query.eq('category', selectedCategory);
     }
 
+    if (searchTerm) {
+      query = query.or(`name.ilike.%${searchTerm}%,description.ilike.%${searchTerm}%`);
+    }
+
     const { data, count, error } = await query; // Obter count do retorno
 
     if (error) {
@@ -90,7 +95,7 @@ const SimpleItemManager = () => {
 
   useEffect(() => {
     fetchItems();
-  }, [selectedCategory]); // Refetch quando a categoria selecionada muda
+  }, [selectedCategory, searchTerm]); // Refetch quando a categoria ou o termo de busca muda
 
   const handleOpenModal = (item: SimpleMenuItem | null = null) => {
     setEditingItem(item);
@@ -212,6 +217,17 @@ const SimpleItemManager = () => {
         <Button onClick={() => handleOpenModal()} className="flex items-center gap-2">
           <PlusCircle className="h-4 w-4" /> Adicionar Novo Item
         </Button>
+      </div>
+
+      <div className="relative flex-1">
+        <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+        <Input
+          type="text"
+          placeholder="Buscar item por nome ou descrição..."
+          className="pl-9"
+          value={searchTerm}
+          onChange={(e) => setSearchTerm(e.target.value)}
+        />
       </div>
 
       {isLoading ? (
