@@ -37,6 +37,7 @@ const CheckoutPage = () => {
   const [selectedNeighborhood, setSelectedNeighborhood] = useState<DeliveryNeighborhood | null>(null);
   const [notes, setNotes] = useState('');
   const [paymentMethod, setPaymentMethod] = useState('cash'); // 'cash' ou 'card'
+  const [cardType, setCardType] = useState<'credit' | 'debit' | null>(null); // Novo estado para tipo de cartão
   const [changeNeededFor, setChangeNeededFor] = useState<number | null>(null);
   const [deliveryFee, setDeliveryFee] = useState(0);
   const [availableNeighborhoods, setAvailableNeighborhoods] = useState<DeliveryNeighborhood[]>([]);
@@ -76,6 +77,13 @@ const CheckoutPage = () => {
       setDeliveryFee(0);
     }
   }, [deliveryOption, selectedNeighborhood]);
+
+  // Reset cardType when payment method changes from 'card'
+  useEffect(() => {
+    if (paymentMethod !== 'card') {
+      setCardType(null);
+    }
+  }, [paymentMethod]);
 
   const handleCepChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const rawCep = e.target.value.replace(/\D/g, '');
@@ -152,6 +160,12 @@ const CheckoutPage = () => {
       return;
     }
 
+    if (paymentMethod === 'card' && !cardType) {
+      toast.error("Por favor, selecione o tipo de cartão (Crédito ou Débito).");
+      setIsLoading(false);
+      return;
+    }
+
     try {
       const orderData = {
         customer_name: customerName,
@@ -161,7 +175,7 @@ const CheckoutPage = () => {
         notes: notes,
         total_price: cartTotal + deliveryFee,
         status: 'pending',
-        payment_method: paymentMethod,
+        payment_method: paymentMethod === 'card' ? `${paymentMethod} (${cardType})` : paymentMethod, // Inclui tipo de cartão
         delivery_fee_applied: deliveryFee,
         change_needed_for: paymentMethod === 'cash' ? changeNeededFor : null,
       };
@@ -355,6 +369,22 @@ const CheckoutPage = () => {
                       onChange={(e) => setChangeNeededFor(parseFloat(e.target.value) || null)}
                       placeholder="Ex: 50.00"
                     />
+                  </div>
+                )}
+
+                {paymentMethod === 'card' && (
+                  <div className="mt-4">
+                    <Label className="mb-2 block">Tipo de Cartão</Label>
+                    <RadioGroup value={cardType || ''} onValueChange={(value: 'credit' | 'debit') => setCardType(value)} className="flex space-x-4">
+                      <div className="flex items-center space-x-2">
+                        <RadioGroupItem value="credit" id="credit" />
+                        <Label htmlFor="credit">Crédito</Label>
+                      </div>
+                      <div className="flex items-center space-x-2">
+                        <RadioGroupItem value="debit" id="debit" />
+                        <Label htmlFor="debit">Débito</Label>
+                      </div>
+                    </RadioGroup>
                   </div>
                 )}
               </div>
