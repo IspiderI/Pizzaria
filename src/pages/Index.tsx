@@ -133,10 +133,15 @@ const Index = () => {
   const [aguaSizes, setAguaSizes] = useState<CustomizableItemSize[]>([]);
   const [isAguaModalOpen, setIsAguaModalOpen] = useState(false);
 
-  // NOVOS Estados para a Coca-Cola personalizável
+  // Estados para a Coca-Cola personalizável
   const [cocaColaItem, setCocaColaItem] = useState<SimpleMenuItem | null>(null);
   const [cocaColaSizes, setCocaColaSizes] = useState<CustomizableItemSize[]>([]);
   const [isCocaColaModalOpen, setIsCocaColaModalOpen] = useState(false);
+
+  // NOVOS Estados para o Guaraná Antarctica personalizável
+  const [guaranaItem, setGuaranaItem] = useState<SimpleMenuItem | null>(null);
+  const [guaranaSizes, setGuaranaSizes] = useState<CustomizableItemSize[]>([]);
+  const [isGuaranaModalOpen, setIsGuaranaModalOpen] = useState(false);
 
 
   useEffect(() => {
@@ -273,7 +278,7 @@ const Index = () => {
           }
         }
 
-        // NOVA Lógica para Coca-Cola
+        // Lógica para Coca-Cola
         const cocaColaBaseItem = drinks.find(item => item.name === 'Coca-Cola');
         // Filtrar todas as Coca-Colas da lista de bebidas
         drinks = drinks.filter(item => !item.name.toLowerCase().includes('coca-cola'));
@@ -295,8 +300,31 @@ const Index = () => {
           }
         }
 
+        // NOVA Lógica para Guaraná Antarctica
+        const guaranaBaseItem = drinks.find(item => item.name === 'Guaraná Antarctica');
+        // Filtrar todos os Guaranás Antarctica da lista de bebidas
+        drinks = drinks.filter(item => !item.name.toLowerCase().includes('guaraná antarctica'));
+
+        if (guaranaBaseItem) {
+          setGuaranaItem(guaranaBaseItem);
+          const { data: sizesData, error: sizesError } = await supabase
+            .from('customizable_item_sizes')
+            .select('*')
+            .eq('item_id', guaranaBaseItem.id)
+            .eq('is_visible', true)
+            .order('price', { ascending: true });
+
+          if (sizesError) {
+            console.error("Erro ao carregar tamanhos do Guaraná Antarctica:", sizesError);
+            toast.error("Falha ao carregar tamanhos do Guaraná Antarctica.");
+          } else if (sizesData) {
+            setGuaranaSizes(sizesData as CustomizableItemSize[]);
+          }
+        }
+
+
         setAllPastels(otherPastels); // Apenas outros pastéis
-        setAllDrinks(drinks); // Bebidas restantes (sem águas e coca-colas)
+        setAllDrinks(drinks); // Bebidas restantes (sem águas, coca-colas e guaranás)
         setAllPortions(otherPortions); // Apenas outras porções
         setAllAddOns(addOns);
 
@@ -344,9 +372,10 @@ const Index = () => {
   const isPastelTradicionalFiltered = pastelTradicionalItem && pastelTradicionalSizes.length > 0 && (searchTerm === '' || pastelTradicionalItem.name.toLowerCase().includes(searchTerm.toLowerCase()));
   const isBatataFritaFiltered = batataFritaItem && batataFritaSizes.length > 0 && (searchTerm === '' || batataFritaItem.name.toLowerCase().includes(searchTerm.toLowerCase()));
   const isAguaFiltered = aguaItem && aguaSizes.length > 0 && (searchTerm === '' || aguaItem.name.toLowerCase().includes(searchTerm.toLowerCase()));
-  const isCocaColaFiltered = cocaColaItem && cocaColaSizes.length > 0 && (searchTerm === '' || cocaColaItem.name.toLowerCase().includes(searchTerm.toLowerCase())); // Novo filtro para Coca-Cola
+  const isCocaColaFiltered = cocaColaItem && cocaColaSizes.length > 0 && (searchTerm === '' || cocaColaItem.name.toLowerCase().includes(searchTerm.toLowerCase()));
+  const isGuaranaFiltered = guaranaItem && guaranaSizes.length > 0 && (searchTerm === '' || guaranaItem.name.toLowerCase().includes(searchTerm.toLowerCase())); // Novo filtro para Guaraná
 
-  const allItemsFiltered = anyPizzaFlavorFiltered || anyOtherItemFiltered || isPastelEspecialFiltered || isPastelTradicionalFiltered || isBatataFritaFiltered || isAguaFiltered || isCocaColaFiltered; // Atualizado
+  const allItemsFiltered = anyPizzaFlavorFiltered || anyOtherItemFiltered || isPastelEspecialFiltered || isPastelTradicionalFiltered || isBatataFritaFiltered || isAguaFiltered || isCocaColaFiltered || isGuaranaFiltered; // Atualizado
 
   return (
     <div className="min-h-screen relative">
@@ -565,7 +594,7 @@ const Index = () => {
               </section>
             )}
 
-            {(searchTerm === '' || isAguaFiltered || isCocaColaFiltered || filteredDrinksForDisplay.length > 0) && (
+            {(searchTerm === '' || isAguaFiltered || isCocaColaFiltered || isGuaranaFiltered || filteredDrinksForDisplay.length > 0) && (
               <section id="drinks-section">
                 <h3 className="text-3xl font-bold text-center mb-8 text-foreground">Bebidas</h3>
                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
@@ -594,6 +623,21 @@ const Index = () => {
                         <CardTitle className="text-xl font-semibold mb-2">{cocaColaItem.name}</CardTitle>
                         <p className="text-muted-foreground text-sm">
                           {cocaColaItem.description}
+                        </p>
+                      </CardContent>
+                    </Card>
+                  )}
+
+                  {/* NOVO Card para o Guaraná Antarctica que abre o modal */}
+                  {guaranaItem && guaranaSizes.length > 0 && (searchTerm === '' || guaranaItem.name.toLowerCase().includes(searchTerm.toLowerCase())) && (
+                    <Card className="relative overflow-hidden group cursor-pointer hover:shadow-lg transition-shadow duration-300" onClick={() => setIsGuaranaModalOpen(true)}>
+                      <CardHeader className="p-0">
+                        <img src={guaranaItem.image} alt={guaranaItem.name} className="w-full h-48 object-cover" />
+                      </CardHeader>
+                      <CardContent className="p-4">
+                        <CardTitle className="text-xl font-semibold mb-2">{guaranaItem.name}</CardTitle>
+                        <p className="text-muted-foreground text-sm">
+                          {guaranaItem.description}
                         </p>
                       </CardContent>
                     </Card>
@@ -663,6 +707,15 @@ const Index = () => {
           onClose={() => setIsCocaColaModalOpen(false)}
           item={cocaColaItem}
           sizes={cocaColaSizes}
+        />
+      )}
+
+      {guaranaItem && (
+        <CustomizableSimpleItemModal
+          isOpen={isGuaranaModalOpen}
+          onClose={() => setIsGuaranaModalOpen(false)}
+          item={guaranaItem}
+          sizes={guaranaSizes}
         />
       )}
     </div>
