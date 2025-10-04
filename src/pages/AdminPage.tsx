@@ -9,8 +9,9 @@ import { PlusCircle } from 'lucide-react';
 import OrderManagementTable from '@/components/OrderManagementTable';
 import PizzaFlavorManager from '@/components/PizzaFlavorManager';
 import PizzaFlavorTable from '@/components/PizzaFlavorTable';
-import CompanyInfoManager from '@/components/CompanyInfoManager'; // Importar CompanyInfoManager
-import DeliveryNeighborhoodManager from '@/components/DeliveryNeighborhoodManager'; // Importar DeliveryNeighborhoodManager
+import CompanyInfoManager from '@/components/CompanyInfoManager';
+import DeliveryNeighborhoodManager from '@/components/DeliveryNeighborhoodManager';
+import SimpleItemManager from '@/components/SimpleItemManager'; // Importar SimpleItemManager
 import PageBackground from '@/components/PageBackground';
 
 interface PizzaFlavor {
@@ -71,11 +72,12 @@ const AdminPage = () => {
         <h1 className="text-3xl font-bold mb-6">Painel de Administração</h1>
 
         <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
-          <TabsList className="grid w-full grid-cols-2 md:grid-cols-3 lg:grid-cols-4">
+          <TabsList className="grid w-full grid-cols-2 md:grid-cols-3 lg:grid-cols-5"> {/* Ajustado para 5 colunas */}
             <TabsTrigger value="orders">Controle de Pedidos</TabsTrigger>
             <TabsTrigger value="pizza-flavors">Sabores de Pizza</TabsTrigger>
-            <TabsTrigger value="company-info">Informações da Empresa</TabsTrigger> {/* Nova aba */}
-            <TabsTrigger value="delivery-neighborhoods">Bairros de Entrega</TabsTrigger> {/* Nova aba */}
+            <TabsTrigger value="other-items">Outros Itens do Cardápio</TabsTrigger> {/* Nova aba */}
+            <TabsTrigger value="company-info">Informações da Empresa</TabsTrigger>
+            <TabsTrigger value="delivery-neighborhoods">Bairros de Entrega</TabsTrigger>
           </TabsList>
 
           <TabsContent value="orders" className="mt-6">
@@ -98,13 +100,19 @@ const AdminPage = () => {
             />
           </TabsContent>
 
-          {/* Nova aba para Informações da Empresa */}
+          {/* Nova aba para Outros Itens do Cardápio */}
+          <TabsContent value="other-items" className="mt-6">
+            <h2 className="text-2xl font-semibold mb-4">Gerenciar Outros Itens do Cardápio</h2>
+            <SimpleItemManager /> {/* Renderiza o SimpleItemManager aqui */}
+          </TabsContent>
+
+          {/* Aba para Informações da Empresa */}
           <TabsContent value="company-info" className="mt-6">
             <h2 className="text-2xl font-semibold mb-4">Gerenciar Informações da Empresa</h2>
             <CompanyInfoManager />
           </TabsContent>
 
-          {/* Nova aba para Bairros de Entrega */}
+          {/* Aba para Bairros de Entrega */}
           <TabsContent value="delivery-neighborhoods" className="mt-6">
             <h2 className="text-2xl font-semibold mb-4">Gerenciar Bairros de Entrega</h2>
             <DeliveryNeighborhoodManager />
