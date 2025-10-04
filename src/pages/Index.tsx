@@ -128,10 +128,15 @@ const Index = () => {
   const [batataFritaSizes, setBatataFritaSizes] = useState<CustomizableItemSize[]>([]);
   const [isBatataFritaModalOpen, setIsBatataFritaModalOpen] = useState(false);
 
-  // NOVOS Estados para a Água personalizável
+  // Estados para a Água personalizável
   const [aguaItem, setAguaItem] = useState<SimpleMenuItem | null>(null);
   const [aguaSizes, setAguaSizes] = useState<CustomizableItemSize[]>([]);
   const [isAguaModalOpen, setIsAguaModalOpen] = useState(false);
+
+  // NOVOS Estados para a Coca-Cola personalizável
+  const [cocaColaItem, setCocaColaItem] = useState<SimpleMenuItem | null>(null);
+  const [cocaColaSizes, setCocaColaSizes] = useState<CustomizableItemSize[]>([]);
+  const [isCocaColaModalOpen, setIsCocaColaModalOpen] = useState(false);
 
 
   useEffect(() => {
@@ -178,7 +183,7 @@ const Index = () => {
 
         if (simpleItemsError) throw simpleItemsError;
 
-        const drinks = simpleItemsData.filter(item => item.category === 'drink') as SimpleMenuItem[];
+        let drinks = simpleItemsData.filter(item => item.category === 'drink') as SimpleMenuItem[];
         const pastels = simpleItemsData.filter(item => item.category === 'pastel') as SimpleMenuItem[];
         const portions = simpleItemsData.filter(item => item.category === 'portion') as SimpleMenuItem[];
         const addOns = simpleItemsData.filter(item => item.category === 'add_on') as SimpleMenuItem[];
@@ -246,9 +251,10 @@ const Index = () => {
           }
         }
 
-        // NOVA Lógica para Água
+        // Lógica para Água
         const aguaBaseItem = drinks.find(item => item.name === 'Água');
-        const otherDrinks = drinks.filter(item => item.name !== 'Água' && item.name !== 'Água com Gás' && item.name !== 'Água sem Gás'); // Filtrar também as águas antigas
+        // Filtrar as águas antigas da lista de bebidas
+        drinks = drinks.filter(item => item.name !== 'Água' && item.name !== 'Água com Gás' && item.name !== 'Água sem Gás');
 
         if (aguaBaseItem) {
           setAguaItem(aguaBaseItem);
@@ -267,8 +273,30 @@ const Index = () => {
           }
         }
 
+        // NOVA Lógica para Coca-Cola
+        const cocaColaBaseItem = drinks.find(item => item.name === 'Coca-Cola');
+        // Filtrar todas as Coca-Colas da lista de bebidas
+        drinks = drinks.filter(item => !item.name.toLowerCase().includes('coca-cola'));
+
+        if (cocaColaBaseItem) {
+          setCocaColaItem(cocaColaBaseItem);
+          const { data: sizesData, error: sizesError } = await supabase
+            .from('customizable_item_sizes')
+            .select('*')
+            .eq('item_id', cocaColaBaseItem.id)
+            .eq('is_visible', true)
+            .order('price', { ascending: true });
+
+          if (sizesError) {
+            console.error("Erro ao carregar tamanhos da Coca-Cola:", sizesError);
+            toast.error("Falha ao carregar tamanhos da Coca-Cola.");
+          } else if (sizesData) {
+            setCocaColaSizes(sizesData as CustomizableItemSize[]);
+          }
+        }
+
         setAllPastels(otherPastels); // Apenas outros pastéis
-        setAllDrinks(otherDrinks); // Apenas outras bebidas (sem as águas)
+        setAllDrinks(drinks); // Bebidas restantes (sem águas e coca-colas)
         setAllPortions(otherPortions); // Apenas outras porções
         setAllAddOns(addOns);
 
@@ -315,9 +343,10 @@ const Index = () => {
   const isPastelEspecialFiltered = pastelEspecialItem && pastelEspecialSizes.length > 0 && (searchTerm === '' || pastelEspecialItem.name.toLowerCase().includes(searchTerm.toLowerCase()));
   const isPastelTradicionalFiltered = pastelTradicionalItem && pastelTradicionalSizes.length > 0 && (searchTerm === '' || pastelTradicionalItem.name.toLowerCase().includes(searchTerm.toLowerCase()));
   const isBatataFritaFiltered = batataFritaItem && batataFritaSizes.length > 0 && (searchTerm === '' || batataFritaItem.name.toLowerCase().includes(searchTerm.toLowerCase()));
-  const isAguaFiltered = aguaItem && aguaSizes.length > 0 && (searchTerm === '' || aguaItem.name.toLowerCase().includes(searchTerm.toLowerCase())); // Novo filtro para Água
+  const isAguaFiltered = aguaItem && aguaSizes.length > 0 && (searchTerm === '' || aguaItem.name.toLowerCase().includes(searchTerm.toLowerCase()));
+  const isCocaColaFiltered = cocaColaItem && cocaColaSizes.length > 0 && (searchTerm === '' || cocaColaItem.name.toLowerCase().includes(searchTerm.toLowerCase())); // Novo filtro para Coca-Cola
 
-  const allItemsFiltered = anyPizzaFlavorFiltered || anyOtherItemFiltered || isPastelEspecialFiltered || isPastelTradicionalFiltered || isBatataFritaFiltered || isAguaFiltered; // Atualizado
+  const allItemsFiltered = anyPizzaFlavorFiltered || anyOtherItemFiltered || isPastelEspecialFiltered || isPastelTradicionalFiltered || isBatataFritaFiltered || isAguaFiltered || isCocaColaFiltered; // Atualizado
 
   return (
     <div className="min-h-screen relative">
@@ -536,7 +565,7 @@ const Index = () => {
               </section>
             )}
 
-            {(searchTerm === '' || isAguaFiltered || filteredDrinksForDisplay.length > 0) && ( // Atualizado para incluir Água
+            {(searchTerm === '' || isAguaFiltered || isCocaColaFiltered || filteredDrinksForDisplay.length > 0) && (
               <section id="drinks-section">
                 <h3 className="text-3xl font-bold text-center mb-8 text-foreground">Bebidas</h3>
                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
@@ -550,6 +579,21 @@ const Index = () => {
                         <CardTitle className="text-xl font-semibold mb-2">{aguaItem.name}</CardTitle>
                         <p className="text-muted-foreground text-sm">
                           {aguaItem.description}
+                        </p>
+                      </CardContent>
+                    </Card>
+                  )}
+
+                  {/* Card para a Coca-Cola que abre o modal */}
+                  {cocaColaItem && cocaColaSizes.length > 0 && (searchTerm === '' || cocaColaItem.name.toLowerCase().includes(searchTerm.toLowerCase())) && (
+                    <Card className="relative overflow-hidden group cursor-pointer hover:shadow-lg transition-shadow duration-300" onClick={() => setIsCocaColaModalOpen(true)}>
+                      <CardHeader className="p-0">
+                        <img src={cocaColaItem.image} alt={cocaColaItem.name} className="w-full h-48 object-cover" />
+                      </CardHeader>
+                      <CardContent className="p-4">
+                        <CardTitle className="text-xl font-semibold mb-2">{cocaColaItem.name}</CardTitle>
+                        <p className="text-muted-foreground text-sm">
+                          {cocaColaItem.description}
                         </p>
                       </CardContent>
                     </Card>
@@ -610,6 +654,15 @@ const Index = () => {
           onClose={() => setIsAguaModalOpen(false)}
           item={aguaItem}
           sizes={aguaSizes}
+        />
+      )}
+
+      {cocaColaItem && (
+        <CustomizableSimpleItemModal
+          isOpen={isCocaColaModalOpen}
+          onClose={() => setIsCocaColaModalOpen(false)}
+          item={cocaColaItem}
+          sizes={cocaColaSizes}
         />
       )}
     </div>
