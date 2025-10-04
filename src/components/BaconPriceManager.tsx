@@ -42,29 +42,36 @@ const BaconPriceManager = () => {
 
   const fetchBaconPrice = async () => {
     setIsLoading(true);
+    console.log("BaconPriceManager: Buscando preço do bacon...");
     const { data, error } = await supabase
       .from('bacon_price_setting')
-      .select('*')
+      .select('price')
       .eq('id', BACON_SETTING_ID)
       .single();
 
-    if (error && error.code !== 'PGRST116') { // PGRST116 means no rows found, which is handled by default value
-      console.error("Erro ao buscar preço do bacon:", error);
+    if (error && error.code !== 'PGRST116') { // PGRST116 significa que nenhuma linha foi encontrada
+      console.error("BaconPriceManager: Erro ao buscar preço do bacon:", error);
       toast.error("Falha ao carregar preço do bacon.");
+      form.reset({ price: 2.00 }); // Fallback para valor padrão
     } else if (data) {
       form.reset({ price: data.price });
+      console.log("BaconPriceManager: Preço do bacon carregado:", data.price);
     } else {
-      // If no data, ensure default is set and potentially insert it
-      form.reset({ price: 2.00 }); // Fallback default
-      // Optionally, insert the default value if it doesn't exist
-      const { error: insertError } = await supabase
+      // Nenhuma linha encontrada, insere o valor padrão
+      console.log("BaconPriceManager: Nenhum registro de preço do bacon encontrado, inserindo valor padrão.");
+      const { data: insertedData, error: insertError } = await supabase
         .from('bacon_price_setting')
         .insert({ id: BACON_SETTING_ID, price: 2.00 })
-        .select()
+        .select('price') // Seleciona o preço para atualizar o formulário
         .single();
-      if (insertError && insertError.code !== '23505') { // 23505 is unique violation, meaning it already exists
-        console.error("Erro ao inserir preço padrão do bacon:", insertError);
+
+      if (insertError) {
+        console.error("BaconPriceManager: Erro ao inserir preço padrão do bacon:", insertError);
         toast.error("Falha ao configurar preço padrão do bacon.");
+        form.reset({ price: 2.00 }); // Fallback para valor padrão
+      } else if (insertedData) {
+        form.reset({ price: insertedData.price });
+        console.log("BaconPriceManager: Preço padrão do bacon inserido:", insertedData.price);
       }
     }
     setIsLoading(false);
@@ -77,15 +84,21 @@ const BaconPriceManager = () => {
   const onSubmit = async (values: BaconPriceFormValues) => {
     setIsSubmitting(true);
     try {
+      console.log("BaconPriceManager: Tentando salvar preço do bacon:", values.price);
       const { error } = await supabase
         .from('bacon_price_setting')
         .update({ price: values.price })
         .eq('id', BACON_SETTING_ID);
 
-      if (error) throw error;
+      if (error) {
+        console.error("BaconPriceManager: Erro detalhado ao salvar preço do bacon:", error);
+        throw new Error(error.message);
+      }
       toast.success("Preço do bacon atualizado com sucesso!");
+      console.log("BaconPriceManager: Preço do bacon salvo com sucesso!");
+      // Não é necessário refetch aqui, o valor já está no formulário e o toast confirma o sucesso.
     } catch (error: any) {
-      console.error("Erro ao salvar preço do bacon:", error);
+      console.error("BaconPriceManager: Erro ao salvar preço do bacon:", error);
       toast.error(`Falha ao salvar preço do bacon: ${error.message || 'Tente novamente.'}`);
     } finally {
       setIsSubmitting(false);

@@ -13,15 +13,15 @@ import { Label } from "@/components/ui/label";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { useCart } from '@/context/CartContext';
 import { toast } from 'sonner';
-import { Plus, Minus, Loader2 } from 'lucide-react'; // Importar Loader2
+import { Plus, Minus, Loader2 } from 'lucide-react';
 import { Switch } from '@/components/ui/switch';
-import { supabase } from '@/integrations/supabase/client'; // Importar supabase client
+import { supabase } from '@/integrations/supabase/client';
 
 interface SimpleMenuItem {
   id: string;
   name: string;
   description?: string;
-  price: number; // Preço base, pode não ser usado diretamente se houver tamanhos
+  price: number;
   image: string;
   category: string;
   is_visible: boolean;
@@ -48,23 +48,25 @@ const CustomizableSimpleItemModal = ({ isOpen, onClose, item, sizes }: Customiza
   const [selectedSize, setSelectedSize] = useState<CustomizableItemSize | null>(null);
   const [quantity, setQuantity] = useState(1);
   const [hasBacon, setHasBacon] = useState(false);
-  const [baconPrice, setBaconPrice] = useState<number | null>(null); // Estado para o preço do bacon
-  const [isLoadingBaconPrice, setIsLoadingBaconPrice] = useState(true); // Estado de carregamento
+  const [baconPrice, setBaconPrice] = useState<number | null>(null);
+  const [isLoadingBaconPrice, setIsLoadingBaconPrice] = useState(true);
 
   useEffect(() => {
     const fetchBaconPrice = async () => {
       setIsLoadingBaconPrice(true);
+      console.log("CustomizableSimpleItemModal: Buscando preço do bacon...");
       const { data, error } = await supabase
         .from('bacon_price_setting')
         .select('price')
         .single();
 
       if (error) {
-        console.error("Erro ao carregar preço do bacon:", error);
+        console.error("CustomizableSimpleItemModal: Erro ao carregar preço do bacon no modal:", error);
         toast.error("Falha ao carregar preço do bacon.");
         setBaconPrice(2.00); // Fallback para valor padrão
       } else {
         setBaconPrice(data.price);
+        console.log("CustomizableSimpleItemModal: Preço do bacon carregado no modal:", data.price); // Log para depuração
       }
       setIsLoadingBaconPrice(false);
     };
@@ -93,7 +95,7 @@ const CustomizableSimpleItemModal = ({ isOpen, onClose, item, sizes }: Customiza
       image: item.image,
       selected_size: selectedSize.size_name,
       quantity: quantity,
-      price: selectedSize.price + (hasBacon ? baconPrice : 0), // Usa o preço do bacon carregado
+      price: selectedSize.price + (hasBacon ? baconPrice : 0),
       description: item.description,
       hasBacon: hasBacon,
     };
@@ -139,7 +141,6 @@ const CustomizableSimpleItemModal = ({ isOpen, onClose, item, sizes }: Customiza
             </div>
           )}
 
-          {/* Nova opção "c/ bacon" */}
           <div className="flex items-center justify-between space-x-2 p-2 border rounded-md">
             <Label htmlFor="has-bacon" className="flex-1 cursor-pointer text-base font-medium">
               c/ bacon {isLoadingBaconPrice ? (
