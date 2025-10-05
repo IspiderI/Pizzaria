@@ -70,7 +70,7 @@ const CustomizableSimpleItemModal = ({ isOpen, onClose, item, sizes }: Customiza
       quantity: quantity,
       price: selectedSize.price, // Removido: lógica do bacon
       description: item.description,
-      // Removido: hasBacon
+      // Removido: hasbacon
     };
 
     addToCart(itemToAdd);

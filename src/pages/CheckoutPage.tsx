@@ -199,7 +199,7 @@ const CheckoutPage = () => {
         description: item.description,
         selected_border: item.selected_border,
         selected_flavors: item.selected_flavors,
-        hasBacon: item.hasBacon,
+        hasbacon: item.hasbacon, // Corrigido para 'hasbacon'
       }));
 
       const { error: orderItemsError } = await supabase
@@ -398,7 +398,7 @@ const CheckoutPage = () => {
             </CardHeader>
             <CardContent className="space-y-3">
               {cart.map((item, index) => (
-                <div key={`${item.id}-${item.selected_size}-${item.selected_flavors?.join('-')}-${item.selected_border}-${item.hasBacon}-${index}`} className="flex justify-between text-sm">
+                <div key={`${item.id}-${item.selected_size}-${item.selected_flavors?.join('-')}-${item.selected_border}-${item.hasbacon}-${index}`} className="flex justify-between text-sm">
                   <span>{item.quantity}x {item.name} {item.selected_size ? `(${item.selected_size})` : ''}</span>
                   <span>R$ {(item.price * item.quantity).toFixed(2)}</span>
                 </div>

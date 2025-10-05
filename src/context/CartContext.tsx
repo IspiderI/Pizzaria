@@ -14,14 +14,14 @@ export interface CartItem {
   quantity: number;
   price: number;
   description?: string;
-  hasBacon?: boolean; // Nova propriedade para a opção de bacon
+  hasbacon?: boolean; // Nova propriedade para a opção de bacon (corrigido para lowercase)
 }
 
 interface CartContextType {
   cart: CartItem[];
   addToCart: (item: CartItem) => void;
-  removeFromCart: (itemId: string, size?: string, flavors?: string[], border?: string, hasBacon?: boolean) => void;
-  updateQuantity: (itemId: string, newQuantity: number, size?: string, flavors?: string[], border?: string, hasBacon?: boolean) => void;
+  removeFromCart: (itemId: string, size?: string, flavors?: string[], border?: string, hasbacon?: boolean) => void;
+  updateQuantity: (itemId: string, newQuantity: number, size?: string, flavors?: string[], border?: string, hasbacon?: boolean) => void;
   clearCart: () => void;
   cartTotal: number;
   cartItemCount: number;
@@ -54,7 +54,7 @@ export const CartProvider = ({ children }: { children: ReactNode }) => {
           cartItem.selected_size === item.selected_size &&
           JSON.stringify(cartItem.selected_flavors) === JSON.stringify(item.selected_flavors) &&
           cartItem.selected_border === item.selected_border &&
-          cartItem.hasBacon === item.hasBacon // Incluir hasBacon na comparação
+          cartItem.hasbacon === item.hasbacon // Incluir hasbacon na comparação (corrigido)
       );
 
       if (existingItemIndex > -1) {
@@ -69,7 +69,7 @@ export const CartProvider = ({ children }: { children: ReactNode }) => {
     });
   };
 
-  const removeFromCart = (itemId: string, size?: string, flavors?: string[], border?: string, hasBacon?: boolean) => {
+  const removeFromCart = (itemId: string, size?: string, flavors?: string[], border?: string, hasbacon?: boolean) => {
     setCart((prevCart) =>
       prevCart.filter(
         (item) =>
@@ -78,16 +78,16 @@ export const CartProvider = ({ children }: { children: ReactNode }) => {
             item.selected_size === size &&
             JSON.stringify(item.selected_flavors) === JSON.stringify(flavors) &&
             item.selected_border === border &&
-            item.hasBacon === hasBacon // Incluir hasBacon na comparação
+            item.hasbacon === hasbacon // Incluir hasbacon na comparação (corrigido)
           )
       )
     );
     toast.info("Item removido do carrinho.");
   };
 
-  const updateQuantity = (itemId: string, newQuantity: number, size?: string, flavors?: string[], border?: string, hasBacon?: boolean) => {
+  const updateQuantity = (itemId: string, newQuantity: number, size?: string, flavors?: string[], border?: string, hasbacon?: boolean) => {
     if (newQuantity <= 0) {
-      removeFromCart(itemId, size, flavors, border, hasBacon);
+      removeFromCart(itemId, size, flavors, border, hasbacon);
       return;
     }
     setCart((prevCart) =>
@@ -96,7 +96,7 @@ export const CartProvider = ({ children }: { children: ReactNode }) => {
         item.selected_size === size &&
         JSON.stringify(item.selected_flavors) === JSON.stringify(flavors) &&
         item.selected_border === border &&
-        item.hasBacon === hasBacon // Incluir hasBacon na comparação
+        item.hasbacon === hasbacon // Incluir hasbacon na comparação (corrigido)
           ? { ...item, quantity: newQuantity }
           : item
       )

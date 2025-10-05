@@ -51,7 +51,7 @@ const CartSheet = () => {
           ) : (
             <div className="space-y-4">
               {cart.map((item, index) => (
-                <div key={`${item.id}-${item.selected_size}-${item.selected_flavors?.join('-')}-${item.selected_border}-${item.hasBacon}-${index}`} className="flex items-center space-x-4 border-b pb-4 last:border-b-0">
+                <div key={`${item.id}-${item.selected_size}-${item.selected_flavors?.join('-')}-${item.selected_border}-${item.hasbacon}-${index}`} className="flex items-center space-x-4 border-b pb-4 last:border-b-0">
                   {item.image && (
                     <img src={item.image} alt={item.name} className="w-16 h-16 object-cover rounded-md" />
                   )}
@@ -64,7 +64,7 @@ const CartSheet = () => {
                     {item.selected_border && item.selected_border !== "Sem Borda" && (
                       <p className="text-xs text-muted-foreground">Borda: {item.selected_border}</p>
                     )}
-                    {item.hasBacon && (
+                    {item.hasbacon && (
                       <p className="text-xs text-muted-foreground">c/ bacon</p>
                     )}
                     <p className="text-sm font-medium">R$ {(item.price * item.quantity).toFixed(2)}</p>
@@ -73,7 +73,7 @@ const CartSheet = () => {
                     <Button
                       variant="outline"
                       size="icon"
-                      onClick={() => updateQuantity(item.id, item.quantity - 1, item.selected_size, item.selected_flavors, item.selected_border, item.hasBacon)}
+                      onClick={() => updateQuantity(item.id, item.quantity - 1, item.selected_size, item.selected_flavors, item.selected_border, item.hasbacon)}
                     >
                       <Minus className="h-4 w-4" />
                     </Button>
@@ -81,14 +81,14 @@ const CartSheet = () => {
                     <Button
                       variant="outline"
                       size="icon"
-                      onClick={() => updateQuantity(item.id, item.quantity + 1, item.selected_size, item.selected_flavors, item.selected_border, item.hasBacon)}
+                      onClick={() => updateQuantity(item.id, item.quantity + 1, item.selected_size, item.selected_flavors, item.selected_border, item.hasbacon)}
                     >
                       <Plus className="h-4 w-4" />
                     </Button>
                     <Button
                       variant="ghost"
                       size="icon"
-                      onClick={() => removeFromCart(item.id, item.selected_size, item.selected_flavors, item.selected_border, item.hasBacon)}
+                      onClick={() => removeFromCart(item.id, item.selected_size, item.selected_flavors, item.selected_border, item.hasbacon)}
                     >
                       <Trash2 className="h-4 w-4 text-red-500" />
                     </Button>

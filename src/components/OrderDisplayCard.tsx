@@ -34,6 +34,7 @@ interface OrderItem {
   price: number;
   image?: string;
   description?: string;
+  hasbacon?: boolean; // Corrigido para 'hasbacon'
 }
 
 interface Order {
@@ -48,7 +49,7 @@ interface Order {
   payment_method: 'cash' | 'credit_card' | 'debit_card';
   created_at: string;
   change_needed_for?: number;
-  delivery_fee_applied?: number; // Adicionar a nova propriedade
+  delivery_fee_applied?: number;
   order_items: OrderItem[];
 }
 
@@ -158,6 +159,7 @@ const OrderDisplayCard = ({ order, onStatusChange, companyName }: OrderDisplayCa
                       ${item.selected_size ? ` (${item.selected_size})` : ''}
                       ${item.selected_flavors ? ` com ${item.selected_flavors}` : ''}
                       ${item.selected_border && item.selected_border !== "Sem Borda" ? ` (Borda: ${item.selected_border})` : ''}
+                      ${item.hasbacon ? ` (c/ bacon)` : ''} <!-- Corrigido para 'hasbacon' -->
                     </span>
                     <span>R$ ${(item.price * item.quantity).toFixed(2)}</span>
                   </div>
@@ -385,6 +387,7 @@ const OrderDisplayCard = ({ order, onStatusChange, companyName }: OrderDisplayCa
                     {item.selected_size && ` (${item.selected_size})`}
                     {item.selected_flavors && ` com ${item.selected_flavors}`}
                     {item.selected_border && item.selected_border !== "Sem Borda" && ` (Borda: ${item.selected_border})`}
+                    {item.hasbacon && ` (c/ bacon)`} {/* Corrigido para 'hasbacon' */}
                   </span>
                   <span>R$ ${(item.price * item.quantity).toFixed(2)}</span>
                 </div>
